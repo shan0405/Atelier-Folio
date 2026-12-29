@@ -1,449 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strokes Through Time — Arcade Edition</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;line-height:1.5;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px)}
-main{max-width:620px;margin:auto;padding:16px}
-h1{text-align:center;margin:8px 0;color:#7b2ff7}
-.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0002}
-button{font:inherit;border:0;border-radius:999px;padding:9px 15px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer;transition:transform .08s ease}
-button:active:not(:disabled){transform:scale(.96)}
-button.alt{background:#ff5c8a}
-button.ghost{background:#ece6f8;color:#2b1b3d}
-.center{text-align:center}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.pill{background:#f7f2ff;border-radius:12px;padding:8px;text-align:center}
-.pill b{display:block;font-size:1.15em;color:#7b2ff7}
-#wheelBox{position:relative;width:270px;height:270px;overflow:hidden;margin:auto}
-#wheel{display:block;width:270px;height:270px;border-radius:50%;pointer-events:none;transition:transform 2.6s cubic-bezier(.15,.7,.2,1)}
-#pointer{position:absolute;left:122px;top:-4px;line-height:1;color:#1d1030;text-shadow:0 0 3px #fff;font-size:26px}
-#example{width:100%;max-width:320px;background:#fffdf5;border:5px solid #ffb703;border-radius:12px}
-.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-weight:700}
-.tag.heat{background:#ff5c8a;color:#fff;animation:pulse .5s infinite alternate}
-@keyframes pulse{to{transform:scale(1.06)}}
-#time{font-size:46px;font-variant-numeric:tabular-nums;margin:4px}
-progress{width:100%;height:16px;accent-color:#ff5c8a}
-#passport button{background:#eee;color:#444}
-#passport button.done{background:#06d6a0;color:#043}
-textarea{width:100%;font:inherit;border-radius:10px;padding:8px}
-body.dark{background:#17111f;color:#f3eaff}
-body.dark .card,body.dark .pill{background:#2a2038;color:#f3eaff}
-body.dark h1,body.dark .pill b{color:#c9a4ff}
-body.dark button.ghost{background:#3b2d52;color:#f3eaff}
-.confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.2s linear forwards;pointer-events:none}
-@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 170px;margin:0;text-align:center}
-.padWrap{position:relative}
-.row canvas,#overlay,#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:10px}
-#pad{touch-action:none;cursor:crosshair}
-#fog{position:absolute;inset:0;border-radius:10px;background:rgba(27,17,38,.92);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700;pointer-events:none}
-#card{max-width:340px}
-label{display:block;margin:6px 0}input[type=range]{width:100%}
-.banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:700}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#wheel,.tag.heat{transition:none;animation:none}.confetti{display:none}}
-</style>
-</head>
-<body>
-<main>
-<h1>Strokes Through Time</h1>
-<p class="center">High-friction drawing rounds + live beat timer. Look at the world, not your memory.</p>
-<div class="center">
-  <button id="dark" class="ghost">Dark mode</button>
-  <button id="bigger" class="ghost">A+</button>
-  <button id="smaller" class="ghost">A-</button>
-  <button id="demo" class="alt" aria-pressed="false">Demo / Judge Mode</button>
-</div>
-
-<p class="banner" id="demoBanner" hidden>DEMO MODE: sample data. Real progress untouched.</p>
-<p class="banner" id="warn" role="alert" hidden></p>
-
-<div class="hud" aria-label="Session stats">
-  <div class="pill"><span id="xp">0</span><b>XP</b></div>
-  <div class="pill"><span id="combo">0x</span><b>Combo</b></div>
-  <div class="pill"><span id="streak">0d</span><b>Streak</b></div>
-  <div class="pill"><span id="mins">0m</span><b>Timed</b></div>
-</div>
-
-<div class="card center">
-  <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="540" height="540"></canvas></div>
-  <button id="spin">Spin</button>
-  <button id="mashup" class="alt">Mashup Remix</button>
-  <button id="daily" class="ghost">Daily</button>
-  <button id="boss" disabled>Boss (3 stamps)</button>
-</div>
-
-<div class="card" id="lesson" hidden>
-  <p class="banner" id="bossText" hidden></p>
-  <h2 id="name" tabindex="-1"></h2>
-  <span class="tag" id="level"></span>
-  <p class="center"><canvas id="example" width="320" height="260"></canvas></p>
-  <p id="story"></p>
-  <button id="read" class="ghost" aria-pressed="false">Read aloud</button>
-  <h3>Steps</h3><ol id="steps"></ol>
-  <p><b>Tip:</b> <span id="tip"></span></p>
-  <p><b>Subject:</b> <span id="object">a mug</span> <button id="newObject" class="ghost">Swap</button></p>
-
-  <div class="center">
-    <button class="len" data-s="15">15s Blitz</button>
-    <button class="len" data-s="60">1m</button>
-    <button class="len" data-s="180">3m</button>
-    <label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px"><input type="checkbox" id="beat" checked> Beat metronome</label>
-    <div id="time">1:00</div>
-    <button id="start">Start</button><button id="pause" class="ghost">Pause</button><button id="reset" class="ghost">Reset</button>
-  </div>
-
-  <h3>Scratchpad</h3>
-  <div class="padWrap">
-    <canvas id="pad" role="img" aria-label="Drawing scratchpad"></canvas>
-    <div id="fog" hidden>BLIND MODE ACTIVE<br>Eyes on the object. Reveal at 0:00.</div>
-  </div>
-  <label><input type="checkbox" id="noUndo"> Hardcore ink (no clearing)</label>
-  <button id="wipe" class="ghost">Clear</button>
-  <button id="revealNow" class="ghost" hidden>Peek early (-50 XP)</button>
-  <label>Or upload photo <input type="file" id="photo" accept="image/*"></label>
-
-  <div id="compare" hidden>
-    <p class="banner" id="scoreLine"></p>
-    <div class="row">
-      <figure><canvas id="ref"></canvas><figcaption>Reference</figcaption></figure>
-      <figure><canvas id="mine"></canvas><figcaption>Attempt</figcaption></figure>
-      <figure id="prevBox" hidden><canvas id="prev"></canvas><figcaption>Last run</figcaption></figure>
-    </div>
-    <canvas id="overlay"></canvas>
-    <label>Overlay opacity <input type="range" id="alpha" min="0" max="100" value="30"></label>
-  </div>
-
-  <label for="note">One thing your eyes caught:</label>
-  <textarea id="note" rows="2"></textarea>
-  <div class="center">
-    <button id="stamp" class="alt" disabled>Stamp (+XP)</button>
-    <button id="rematch" class="ghost" disabled>Rematch (beat your last run)</button>
-    <p id="stampMsg" role="status"></p>
-  </div>
-</div>
-
-<div class="card">
-  <h2>Passport</h2>
-  <progress id="bar" value="0"></progress>
-  <p id="count"></p>
-  <div id="passport"></div>
-  <p class="center"><canvas id="card"></canvas></p>
-  <button id="save">Download card</button>
-  <button id="share" class="ghost">Share</button>
-  <button id="clear" class="alt">Reset progress</button>
-</div>
-<p class="center"><small id="msg" role="status"></small></p>
-</main>
-
-<script>
-const T=[
-{n:"Hatching",l:"Easy",s:["Outline lightly","Pick a light side","Shade with parallel lines"],tip:"Tighter spacing = darker value.",x:"Parallel strokes build tone without blending."},
-{n:"Cross-hatching",l:"Easy",s:["Base hatch layer","Cross at an angle","Deepen cores"],tip:"Let ink dry before crossing.",x:"Intersecting line grids sculpt volume."},
-{n:"Pointillism",l:"Patient",s:["Light edge","Tap 2–3 colors","Cluster dots in shadow"],tip:"Vertical taps, zero dragging.",x:"Optical mixing happens in your retina."},
-{n:"Blind contour",l:"Hardcore",s:["Lock eyes on object","Never look at the pad","Trace slowly"],tip:"Ugly = honest.",x:"Breaks autopilot memory symbols."},
-{n:"Chiaroscuro",l:"Medium",s:["One side-light","Block darks first","Leave highlights raw"],tip:"Squint to kill detail.",x:"Dramatic contrast creates mass."},
-{n:"Gesture",l:"Blitz",s:["Find the tilt","Sweep full arm","Capture motion"],tip:"Lock your wrist out.",x:"Action before anatomy."},
-{n:"Continuous line",l:"Hardcore",s:["One entry point","Never lift pen","Loop back for depth"],tip:"Commit to wobbles.",x:"Unbroken path forces editing."},
-{n:"Scribble shading",l:"Easy",s:["Loose cage","Micro-loops in shadow","Leave paper gaps"],tip:"Feather-light pressure.",x:"Controlled chaos reads as texture."},
-{n:"Negative space",l:"Medium",s:["Frame the gap","Shade around handles","Keep object blank"],tip:"Draw the holes.",x:"Background edges fix proportions."},
-{n:"Silhouette",l:"Easy",s:["Pick strongest profile","Solid fill","Test readability"],tip:"Handle must read instantly.",x:"Information lives on the border."},
-{n:"Cross-contour",l:"Medium",s:["Outer shape","Wrap bands across","Follow curvature"],tip:"Echo the rim ellipse.",x:"Surface ribs prove 3D depth."},
-{n:"Grid method",l:"Medium",s:["Light squares","Copy 1 cell at a time","Ignore the whole"],tip:"Match intersections.",x:"Measurement trains observation."}
-];
-const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
-const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
-const $=id=>document.getElementById(id);
-const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let demo=false,S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,hasPad=false,hasPhoto=null,drawing=false,blindPeek=false,combo=0,lastRun=null;
-
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch{return d}};
-const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch{warn("Storage blocked; session only.");return false}};
-function warn(t){$("warn").textContent=t;$("warn").hidden=false}
-try{["done","notes","dark","size"].forEach(k=>{const v=localStorage.getItem(k);if(v!==null&&localStorage.getItem("stt_"+k)===null){localStorage.setItem("stt_"+k,v);localStorage.removeItem(k)}})}catch{}
-const readState=()=>({done:load("done",[]).filter(n=>T.some(t=>t.n===n)),notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),xp:load("xp",0)});
-
-const DPR=window.devicePixelRatio||1;
-function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
-
-function drawWheel(){
-  const c=setup($("wheel"),540,540),a=2*Math.PI/T.length;
-  T.forEach((t,i)=>{const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(270,270);c.arc(270,270,266,s,s+a);c.fillStyle=colors[i%6];c.fill();
-    c.save();c.translate(270,270);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 20px sans-serif";c.textAlign="right";c.fillText(t.n,250,7);c.restore()});
-}
-
-function mugPath(){const p=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");p.ellipse(145,60,65,18,0,0,Math.PI*2);return p}
-function drawExample(i,cv=$("example")){
-  const c=setup(cv,320,260),name=T[i].n;
-  c.clearRect(0,0,320,260);c.strokeStyle="#222";c.lineWidth=2.2;c.stroke(mugPath());
-  const h=new Path2D("M207 85 C275 80 268 180 201 175");c.stroke(h);
-  if(name.includes("hatching")){c.lineWidth=1.2;for(let x=140;x<290;x+=9){c.beginPath();c.moveTo(x,55);c.lineTo(x-55,220);c.stroke()}}
-  if(name==="Cross-hatching"){c.lineWidth=1.2;for(let x=110;x<250;x+=10){c.beginPath();c.moveTo(x,55);c.lineTo(x+75,215);c.stroke()}}
-  if(name==="Silhouette"){c.fillStyle="#222";c.fill(mugPath());c.lineWidth=16;c.stroke(h)}
-  if(name==="Grid method"){c.strokeStyle="#7b2ff766";c.lineWidth=1;for(let x=40;x<=280;x+=40){c.beginPath();c.moveTo(x,20);c.lineTo(x,240);c.stroke()}for(let y=20;y<=240;y+=40){c.beginPath();c.moveTo(40,y);c.lineTo(280,y);c.stroke()}}
-}
-
-const day=(d=new Date())=>d.toISOString().slice(0,10);
-function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
-function hud(){$("xp").textContent=S.xp;$("combo").textContent=combo+"x";$("streak").textContent=streak()+"d";$("mins").textContent=Math.floor(S.secs/60)+"m"}
-
-let audio=null;
-function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
-function tick(freq=520,dur=.06){if(!audio||!$("beat").checked)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
-
-const pad=$("pad");let pc;
-function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
-const pt=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*260/r.height]};
-function isBlind(){return !blindPeek && (T[current].n==="Blind contour" || remix==="Blind contour")}
-function syncFog(){const show=isBlind()&&Boolean(timer);$("fog").hidden=!show;$("revealNow").hidden=!show}
-
-pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);const[x,y]=pt(e);pc.beginPath();pc.moveTo(x,y);pc.lineTo(x+.1,y+.1);pc.stroke();hasPad=true;if($("noUndo").checked)$("wipe").disabled=true;syncFog()};
-pad.onpointermove=e=>{if(!drawing)return;const[x,y]=pt(e);pc.lineTo(x,y);pc.stroke()};
-pad.onpointerup=pad.onpointercancel=()=>{if(!drawing)return;drawing=false;compare()};
-
-const source=()=>hasPhoto||(hasPad?pad:null);
-function fit(c,img,w,h){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k)}
-
-function coverageScore(src){
-  const a=document.createElement("canvas");a.width=80;a.height=65;const ac=a.getContext("2d");
-  ac.fillStyle="#fff";ac.fillRect(0,0,80,65);fit(ac,src,80,65);
-  const b=document.createElement("canvas");b.width=80;b.height=65;const bc=b.getContext("2d");
-  bc.fillStyle="#fff";bc.fillRect(0,0,80,65);bc.strokeStyle="#000";bc.lineWidth=3;
-  bc.strokeRect(18,12,44,44);
-  const ad=ac.getImageData(0,0,80,65).data,bd=bc.getImageData(0,0,80,65).data;
-  let ink=0,hit=0;
-  for(let i=0;i<ad.length;i+=4){const dark=ad[i]<210;if(dark){ink++;if(bd[i]<120)hit++}}
-  return ink?Math.min(99,Math.round(hit/ink*180)+20):0;
-}
-
-function compare(){
-  const src=source();$("compare").hidden=!src;$("stamp").disabled=!src;if(!src)return;
-  drawExample(current,$("ref"));
-  const m=setup($("mine"),320,260);fit(m,src,320,260);
-  if(lastRun){$("prevBox").hidden=false;const p=setup($("prev"),320,260);fit(p,lastRun,320,260)}else $("prevBox").hidden=true;
-  const score=coverageScore(src);
-  $("scoreLine").textContent="Geometry coverage check (not AI): "+score+"% silhouette alignment";
-  overlay();
-}
-function overlay(){
-  const src=source();if(!src)return;
-  const o=setup($("overlay"),320,260);o.strokeStyle="#222";o.lineWidth=2;o.stroke(mugPath());
-  o.globalAlpha=$("alpha").value/100;fit(o,src,320,260);o.globalAlpha=1;
-}
-
-function open(i,boss=null,mixName=null){
-  stopTimer();clearTimeout(spinT);spinT=null;speechSynthesis?.cancel();
-  current=i;remix=mixName;blindPeek=false;
-  const t=T[i];$("lesson").hidden=false;
-  $("bossText").hidden=!boss;$("bossText").textContent=boss||"";
-  $("name").textContent=mixName?`${t.n} × ${mixName}`:t.n;
-  $("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
-  $("steps").innerHTML=t.s.map(x=>`<li>${x}</li>`).join("");
-  $("note").value=S.notes[t.n]||"";$("stampMsg").textContent="";
-  hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;
-  resetPad();drawExample(i);setLen(demo?15:60);compare();syncFog();
-  $("name").focus({preventScroll:true});
-}
-
-function showTime(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("level").classList.toggle("heat",Boolean(timer)&&left<=5)}
-function stopTimer(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);hud()}syncFog();showTime()}
-function setLen(s){stopTimer();len=left=s;showTime()}
-
-$("start").onclick=()=>{
-  if(timer)return;unlockAudio();if(!left)left=len;blindPeek=false;
-  timer=setInterval(()=>{left--;S.secs++;tick(left<=5?920:520,left<=5?.12:.04);showTime();hud();
-    if(!left){stopTimer();blindPeek=true;syncFog();compare();tick(740,.35);$("time").textContent="REVEALED!"}},1000);
-  syncFog();showTime();
-};
-$("pause").onclick=stopTimer;
-$("reset").onclick=()=>setLen(len);
-$("revealNow").onclick=()=>{blindPeek=true;S.xp=Math.max(0,S.xp-50);keep("xp",S.xp);syncFog();hud()};
-document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLen(+b.dataset.s));
-$("newObject").onclick=()=>{$("object").textContent=objects[Math.floor(Math.random()*objects.length)]};
-$("wipe").onclick=()=>{resetPad();compare()};
-$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);hasPhoto=im;compare()};im.src=u};
-$("alpha").oninput=overlay;
-
-$("spin").onclick=()=>{
-  if(spinT)return;stopTimer();
-  const i=Math.floor(Math.random()*T.length);
-  turn+=1440+((360-(i*(360/T.length)+15)-turn%360)+360)%360;
-  $("wheel").style.transform=`rotate(${turn}deg)`;
-  spinT=setTimeout(()=>open(i),REDUCE?80:2700);
-};
-$("mashup").onclick=()=>{
-  const a=Math.floor(Math.random()*T.length);
-  let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;
-  open(a,"MASHUP: obey BOTH rules at once.",T[b].n);
-};
-$("daily").onclick=()=>open(Math.floor(Date.now()/86400000)%T.length);
-$("boss").onclick=()=>open(3,"BOSS: Blind contour in 15s. No peeking.",null);
-
-$("stamp").onclick=()=>{
-  const src=source();if(!src)return;
-  const n=T[current].n;
-  const t=document.createElement("canvas");t.width=160;t.height=120;const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,src,160,120);
-  lastRun=t.toDataURL("image/jpeg",.75);
-  S.thumbs[n]=lastRun;
-  if(!S.done.includes(n))S.done.push(n);
-  if(!S.days.includes(day()))S.days.push(day());
-  combo++;const gain=(remix?150:100)*Math.min(4,combo);S.xp+=gain;
-  keep("done",S.done);keep("thumbs",S.thumbs);keep("days",S.days);keep("xp",S.xp);
-  $("rematch").disabled=false;
-  $("stampMsg").textContent=`+${gain} XP! Combo ${combo}x.`;
-  passport();
-  if(!REDUCE){for(let i=0;i<16;i++){const s=document.createElement("span");s.className="confetti";s.textContent="🎨";s.style.left=Math.random()*95+"vw";document.body.append(s);setTimeout(()=>s.remove(),2200)}}
-};
-
-$("rematch").onclick=()=>{const im=new Image();im.onload=()=>{lastRun=im;open(current,remix?"REMATCH MASHUP":null,remix)};im.src=lastRun||S.thumbs[T[current].n]||""};
-$("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
-$("read").onclick=()=>{const u=new SpeechSynthesisUtterance(T[current].x);speechSynthesis.cancel();speechSynthesis.speak(u)};
-
-function drawCard(){
-  const cv=$("card");cv.width=600;cv.height=240;const c=cv.getContext("2d");
-  c.fillStyle="#7b2ff7";c.fillRect(0,0,600,240);c.fillStyle="#fff";c.font="bold 28px sans-serif";
-  c.fillText("Strokes Through Time",28,54);c.font="20px sans-serif";
-  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${streak()}d streak`,28,96);
-  if(demo){c.fillStyle="#ffe066";c.fillText("DEMO DATA",28,210)}
-}
-function passport(){
-  $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b)});
-  $("bar").max=T.length;$("bar").value=S.done.length;
-  $("count").textContent=`${S.done.length}/${T.length} stamps · ${S.xp} XP`;
-  $("boss").disabled=S.done.length<3;hud();drawCard();
-}
-
-$("save").onclick=()=>{const a=document.createElement("a");a.href=$("card").toDataURL();a.download="passport.png";a.click();$("msg").textContent="Downloaded."};
-$("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps & ${S.xp} XP in Strokes Through Time.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
-$("clear").onclick=()=>{if(!confirm("Wipe progress?"))return;combo=0;lastRun=null;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
-$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,5).map(x=>x.n),notes:{},thumbs:{},days:[day()],secs:900,xp:650}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
-$("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
-let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
-$("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
-
-S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0);drawWheel();passport();
-</script>
-</body>
-</html>
-Prioritized Next Moves (What Actually Wins InovArt)
-Ship this single index.html to GitHub Pages first—don’t waste hackathon hours learning branches, PRs, or build tools before your demo works live.
-
-Record a 45-second screen+webcam clip of you doing Blind contour with the fogged pad and beat timer; judges decide off the video before they ever open DevTools.
-
-Add one real music/art hook if you have 30 minutes left: map the user’s final coverage score + combo to a 4-bar Web Audio synth loop so every stamp sounds different.
-
-Want to wire up that generative loop from the drawing’s stroke density, or write the 3-line DevPost pitch?
-
-remove scratchpad; add something more fun 8 more elemets. make a feature where u can add an object picture of your own and with code it will use the art type that u spin on that picture. do not use the word hardcore just hard
-
-Your HTML file is ready
-
-HTML icon
-index
- HTML 
-Here is what changed in this build:
-
-Scratchpad removed completely: replaced with a Photo-to-Art Engine that processes any uploaded image (or built-in mug, plant, and geometric star samples) in real time using HTML5 Canvas pixel manipulation.
-
-8 new styles added (20 total on the wheel): Halftone Pop, ASCII Art, Pixel Mosaic, Stained Glass, Neon Edge, Risograph, Thermal Heat, and Oil Pastel.
-
-Interactive controls: sliders for Style Intensity / Detail, Contrast / Threshold, and a Split Compare Reveal wipe bar to drag between original and transformed art, plus Re-roll variation and Save transformed PNG.
-
-Art + Music tie-in: Play image melody scans the center row of your transformed artwork and plays an 8-note synth melody based on pixel brightness.
-
-Difficulty labels cleaned up: zero instances of the old word—everything now uses Hard.
-
-Mashup Remix fuses two spun art styles in code simultaneously.
-
-Drop index.html into your GitHub repo and turn on GitHub Pages under Settings → Pages to get your live demo link.
-
-all types of art should be drawable with paper and pen/ pencil or paintable remove thermal
-
-Your HTML file is ready
-
-HTML icon
-index-v2
- HTML 
-Replaced the digital-only filters (Thermal Heat, ASCII, Halftone, Pixel Mosaic, Neon Edge, and Risograph) with traditional paper-and-paint styles so every single one of the 20 wheel entries can be drawn or painted by hand:
-
-Added traditional styles: Stippling, Watercolor Wash, Impasto, Charcoal Sketch, Ink Wash, and Fauvism (joining Stained Glass and Oil Pastel plus the original 12).
-
-Removed: Thermal Heat and all screen-only styles.
-
-Added a Medium label: every style card now explicitly lists what to grab (Pen/pencil on paper, Watercolor paint & wet paper, Thick acrylic/oil paint, etc.).
-
-Updated Boss Challenge: switched from Neon Edge to Charcoal Sketch.
-
-Rename index-v2.html to index.html when you upload it to GitHub Pages.
-
-
-
-
-
-
-
-Gemini is AI and can make mistakes.
-
-Analysing
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strokes Through Time — Traditional Media Edition</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;line-height:1.5;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px)}
-main{max-width:660px;margin:auto;padding:16px}
-h1{text-align:center;margin:8px 0;color:#7b2ff7}
-.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0002}
-button{font:inherit;border:0;border-radius:999px;padding:9px 15px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer;transition:transform .08s ease}
-button:active:not(:disabled){transform:scale(.96)}
-button.alt{background:#ff5c8a}
-button.ghost{background:#ece6f8;color:#2b1b3d}
-.center{text-align:center}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.pill{background:#f7f2ff;border-radius:12px;padding:8px;text-align:center}
-.pill b{display:block;font-size:1.15em;color:#7b2ff7}
-#wheelBox{position:relative;width:280px;height:280px;overflow:hidden;margin:auto}
-#wheel{display:block;width:280px;height:280px;border-radius:50%;pointer-events:none;transition:transform 2.6s cubic-bezier(.15,.7,.2,1)}
-#pointer{position:absolute;left:127px;top:-4px;line-height:1;color:#1d1030;text-shadow:0 0 3px #fff;font-size:26px}
-.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-weight:700}
-.tag.heat{background:#ff5c8a;color:#fff;animation:pulse .5s infinite alternate}
-@keyframes pulse{to{transform:scale(1.06)}}
-#time{font-size:44px;font-variant-numeric:tabular-nums;margin:4px}
-progress{width:100%;height:16px;accent-color:#ff5c8a}
-#passport button{background:#eee;color:#444;font-size:.88em;padding:7px 11px}
-#passport button.done{background:#06d6a0;color:#043}
-textarea{width:100%;font:inherit;border-radius:10px;padding:8px}
-body.dark{background:#17111f;color:#f3eaff}
-body.dark .card,body.dark .pill{background:#2a2038;color:#f3eaff}
-body.dark h1,body.dark .pill b{color:#c9a4ff}
-body.dark button.ghost{background:#3b2d52;color:#f3eaff}
-.confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.2s linear forwards;pointer-events:none}
-@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>figure{flex:1 1 200px;margin:0;text-align:center}
-canvas.view,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:12px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-label{display:block;margin:4px 0;font-size:.92em}
-input[type=range]{width:100%}
-.banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:700}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#wheel,.tag.heat{transition:none;animation:none}.confetti{display:none}}
-</style>
-</head>
-<body>
-<main>
-<h1>Strokes Through Time</h1>
-<p class="center">Spin a traditional art style, upload any object photo, and preview how to draw or paint it on paper—complete with live audio feedback.</p>
 <div class="center">
   <button id="dark" class="ghost">Dark mode</button>
   <button id="bigger" class="ghost">A+</button>
@@ -463,7 +17,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 
 <div class="card center">
   <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="560" height="560"></canvas></div>
-  <button id="spin">Spin Style (20)</button>
+  <button id="spin">Spin Style (16)</button>
   <button id="mashup" class="alt">Mashup Remix</button>
   <button id="daily" class="ghost">Daily</button>
   <button id="boss" disabled>Boss (3 stamps)</button>
@@ -483,7 +37,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <input type="file" id="photo" accept="image/*" aria-label="Upload your object picture">
     <button id="sampleMug" class="ghost">Use built-in mug</button>
     <button id="samplePlant" class="ghost">Use built-in plant</button>
-    <button id="sampleCat" class="ghost">Use built-in geometric star</button>
+    <button id="sampleStar" class="ghost">Use built-in geometric star</button>
   </div>
 
   <h3>2. Live Art Engine (paper/paint preview)</h3>
@@ -492,13 +46,8 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <figure><canvas id="artOut" class="view" width="320" height="240"></canvas><figcaption id="artLabel">Transformed</figcaption></figure>
   </div>
 
-  <div class="controls">
-    <label>Style Intensity / Detail <input type="range" id="detail" min="4" max="20" value="10"></label>
-    <label>Contrast / Threshold <input type="range" id="contrast" min="60" max="200" value="125"></label>
-    <label>Split Compare Reveal <input type="range" id="split" min="0" max="100" value="100"></label>
-    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="beat" checked> Synth beat & sound FX</label>
-  </div>
-  <div class="center">
+  <div class="center" style="margin-top:10px">
+    <label style="display:inline-flex;align-items:center;gap:6px;margin-right:10px"><input type="checkbox" id="beat" checked> Synth beat &amp; sound FX</label>
     <button id="reRender" class="ghost">Re-roll variation</button>
     <button id="dlArt" class="ghost">Save transformed PNG</button>
     <button id="soundArt" class="alt">Play image melody</button>
@@ -522,10 +71,17 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 </div>
 
 <div class="card">
-  <h2>Passport (20 Styles)</h2>
+  <h2>Art Passport (16 Hand-Drawn Styles)</h2>
   <progress id="bar" value="0"></progress>
   <p id="count"></p>
+  <p><b>Rank:</b> <span id="rank">Sketchbook Rookie</span></p>
+  <div class="badges" id="badges"></div>
+  <h3>Passport Checklist</h3>
+  <div class="checklist" id="checklist"></div>
+  <h3>Quick Open</h3>
   <div id="passport"></div>
+  <h3>Stamp Wall</h3>
+  <div class="stampsGrid" id="stampWall"></div>
   <p class="center"><canvas id="card"></canvas></p>
   <button id="save">Download card</button>
   <button id="share" class="ghost">Share</button>
@@ -536,28 +92,24 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 
 <script>
 const T=[
-{n:"Hatching",l:"Easy",m:"Pen or pencil on paper",tip:"Tighter line spacing reads as deeper shadow.",x:"Parallel strokes build tone without blending."},
-{n:"Cross-hatching",l:"Easy",m:"Fine pen or sharp pencil on paper",tip:"Crossing layers lock in dark core shadows.",x:"Intersecting line grids sculpt volume."},
-{n:"Pointillism",l:"Patient",m:"Colored pens, markers, or paint dots",tip:"Dots blend optically when you step back.",x:"Georges Seurat pioneered pure color dots."},
-{n:"Blind contour",l:"Hard",m:"Pen or pencil on paper",tip:"Jittery wandering lines capture raw honesty.",x:"Traces edges without autopilot symmetry."},
-{n:"Chiaroscuro",l:"Medium",m:"Charcoal, soft pencil, or acrylic paint",tip:"Strong light/dark split creates instant drama.",x:"Caravaggio turned ordinary scenes theatrical."},
-{n:"Gesture",l:"Blitz",m:"Marker, charcoal, or soft pencil",tip:"Loose overlapping arcs imply fast motion.",x:"Action and flow before tiny details."},
-{n:"Continuous line",l:"Hard",m:"Pen or pencil on paper",tip:"One unbroken path links the entire form.",x:"Pablo Picasso distilled animals into single strokes."},
-{n:"Scribble shading",l:"Easy",m:"Ballpoint pen or pencil",tip:"Dense micro-loops pool inside shadows.",x:"Giacometti used restless loops to feel alive."},
-{n:"Negative space",l:"Medium",m:"Black marker, ink, or charcoal",tip:"Invert focus—highlight what surrounds the object.",x:"Seeing background shapes sharpens proportions."},
-{n:"Silhouette",l:"Easy",m:"Black ink, marker, or paint",tip:"Solid crisp borders test instant readability.",x:"Pure outline carries maximum visual weight."},
-{n:"Cross-contour",l:"Medium",m:"Pen or pencil on paper",tip:"Ribbed lines wrap like topographic bands.",x:"Curving stripes prove 3D volume."},
-{n:"Grid method",l:"Medium",m:"Pencil, ruler, and paper",tip:"Break complex photos into bite-size tiles.",x:"Renaissance artists measured with squared frames."},
-{n:"Stippling",l:"Patient",m:"Fine-liner pen or ink brush",tip:"Pure dot density creates smooth shadow gradients.",x:"Classic pen-and-ink shading using tiny stipple dots."},
-{n:"Watercolor Wash",l:"Fun",m:"Watercolor paint & wet paper",tip:"Soft pigment bleeds and pooled edges give life.",x:"Transparent layered washes let the white paper glow."},
-{n:"Impasto",l:"Fun",m:"Thick acrylic/oil paint or palette knife",tip:"Short heavy dabs capture light and texture.",x:"Van Gogh built bold ridges of paint right on canvas."},
-{n:"Stained Glass",l:"Medium",m:"Markers or paint + black outline pen",tip:"Dark leading borders isolate vivid color cells.",x:"Cathedral windows turn light into geometry."},
-{n:"Charcoal Sketch",l:"Hard",m:"Vine/compressed charcoal on textured paper",tip:"Block darks fast and smudge soft midtones.",x:"High-contrast smudged strokes feel expressive and bold."},
-{n:"Ink Wash",l:"Medium",m:"Ink, brush, and diluted water on paper",tip:"Fade dark ink into misty gray shadows.",x:"East Asian sumi-e masters painted mood with one color."},
-{n:"Fauvism",l:"Fun",m:"Bright gouache, acrylic, or oil pastels",tip:"Swap realistic colors for fearless electric hues.",x:"Matisse & the Fauves painted light with pure emotion."},
-{n:"Oil Pastel",l:"Easy",m:"Oil pastels or wax crayons on paper",tip:"Short angled dabs mimic thick waxy pigment.",x:"Broad strokes catch texture and warmth."}
+{n:"Hatching",l:"Easy",g:"line",m:"Pen or pencil on paper",tip:"Tighter line spacing reads as deeper shadow.",x:"Parallel strokes build tone without blending."},
+{n:"Cross-hatching",l:"Easy",g:"line",m:"Fine pen or sharp pencil on paper",tip:"Crossing layers lock in dark core shadows.",x:"Intersecting line grids sculpt volume."},
+{n:"Pointillism",l:"Patient",g:"dot",m:"Colored pens, markers, or paint dots",tip:"Dots blend optically when you step back.",x:"Georges Seurat pioneered pure color dots."},
+{n:"Blind contour",l:"Hard",g:"line",m:"Pen or pencil on paper",tip:"Jittery wandering lines capture raw honesty.",x:"Traces edges without autopilot symmetry."},
+{n:"Chiaroscuro",l:"Medium",g:"paint",m:"Charcoal, soft pencil, or acrylic paint",tip:"Strong light/dark split creates instant drama.",x:"Caravaggio turned ordinary scenes theatrical."},
+{n:"Gesture",l:"Blitz",g:"line",m:"Marker, charcoal, or soft pencil",tip:"Loose overlapping arcs imply fast motion.",x:"Action and flow before tiny details."},
+{n:"Continuous line",l:"Hard",g:"line",m:"Pen or pencil on paper",tip:"One unbroken path links the entire form.",x:"Pablo Picasso distilled animals into single strokes."},
+{n:"Scribble shading",l:"Easy",g:"line",m:"Ballpoint pen or pencil",tip:"Dense micro-loops pool inside shadows.",x:"Giacometti used restless loops to feel alive."},
+{n:"Negative space",l:"Medium",g:"paint",m:"Black marker, ink, or charcoal",tip:"Invert focus—highlight what surrounds the object.",x:"Seeing background shapes sharpens proportions."},
+{n:"Silhouette",l:"Easy",g:"paint",m:"Black ink, marker, or paint",tip:"Solid crisp borders test instant readability.",x:"Pure outline carries maximum visual weight."},
+{n:"Cross-contour",l:"Medium",g:"line",m:"Pen or pencil on paper",tip:"Ribbed lines wrap like topographic bands.",x:"Curving stripes prove 3D volume."},
+{n:"Grid method",l:"Medium",g:"line",m:"Pencil, ruler, and paper",tip:"Break complex photos into bite-size tiles.",x:"Renaissance artists measured with squared frames."},
+{n:"Stippling",l:"Patient",g:"dot",m:"Fine-liner pen or ink brush",tip:"Pure dot density creates smooth shadow gradients.",x:"Classic pen-and-ink shading using tiny stipple dots."},
+{n:"Watercolor Wash",l:"Fun",g:"paint",m:"Watercolor paint & wet paper",tip:"Soft pigment bleeds and pooled edges give life.",x:"Transparent layered washes let the white paper glow."},
+{n:"Impasto",l:"Fun",g:"paint",m:"Thick acrylic/oil paint or palette knife",tip:"Short heavy dabs capture light and texture.",x:"Van Gogh built bold ridges of paint right on canvas."},
+{n:"Charcoal Sketch",l:"Hard",g:"paint",m:"Vine/compressed charcoal on textured paper",tip:"Block darks fast and smudge soft midtones.",x:"High-contrast smudged strokes feel expressive and bold."}
 ];
-const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607","#f15bb5","#00bbf9","#00f5d4","#fee440"];
+const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607","#f15bb5","#00bbf9"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let demo=false,S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,combo=0,seed=1;
@@ -566,7 +118,15 @@ let srcCanvas=document.createElement("canvas");srcCanvas.width=320;srcCanvas.hei
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch{return d}};
 const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch{warn("Storage blocked; session only.");return false}};
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
-const readState=()=>({done:load("done",[]).filter(n=>T.some(t=>t.n===n)),notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),xp:load("xp",0)});
+const readState=()=>({
+  done:load("done",[]).filter(n=>T.some(t=>t.n===n)),
+  notes:load("notes",{}),
+  thumbs:load("thumbs",{}),
+  days:load("days",[]),
+  secs:load("secs",0),
+  xp:load("xp",0),
+  checks:load("checks",{})
+});
 
 const DPR=window.devicePixelRatio||1;
 function drawWheel(){
@@ -577,7 +137,7 @@ function drawWheel(){
     const s=-Math.PI/2+i*a;
     c.beginPath();c.moveTo(280,280);c.arc(280,280,274,s,s+a);c.fillStyle=colors[i%colors.length];c.fill();
     c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";
-    c.font="bold 14px sans-serif";c.textAlign="right";c.fillText(t.n,258,5);c.restore();
+    c.font="bold 15px sans-serif";c.textAlign="right";c.fillText(t.n,258,5);c.restore();
   });
 }
 
@@ -588,7 +148,6 @@ function hud(){$("xp").textContent=S.xp;$("combo").textContent=combo+"x";$("stre
 let audio=null;
 function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
 function tick(freq=520,dur=.06){if(!audio||!$("beat").checked)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
-
 function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 
 function drawSample(kind){
@@ -621,7 +180,7 @@ function syncOrigAndRender(){
   renderArt();
 }
 
-function applyStyleToCanvas(name,src,outCtx,w,h,step,thr){
+function applyStyleToCanvas(name,src,outCtx,w,h,step=10,thr=125){
   const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;
   const tc=tmp.getContext("2d");tc.drawImage(src,0,0,w,h);
   const d=tc.getImageData(0,0,w,h).data;
@@ -736,9 +295,7 @@ function applyStyleToCanvas(name,src,outCtx,w,h,step,thr){
     for(let k=0;k<360;k++){
       const x=rand()*w,y=rand()*h,[r,g,b]=rgb(x|0,y|0);
       outCtx.fillStyle=`rgba(${r},${g},${b},.24)`;
-      outCtx.beginPath();
-      outCtx.ellipse(x,y,step*1.4+rand()*12,step+rand()*8,rand()*3,0,7);
-      outCtx.fill();
+      outCtx.beginPath();outCtx.ellipse(x,y,step*1.4+rand()*12,step+rand()*8,rand()*3,0,7);outCtx.fill();
     }
   }else if(name==="Impasto"){
     for(let y=0;y<h;y+=Math.max(5,step-1))for(let x=0;x<w;x+=Math.max(5,step-1)){
@@ -746,15 +303,9 @@ function applyStyleToCanvas(name,src,outCtx,w,h,step,thr){
       outCtx.save();outCtx.translate(x,y);outCtx.rotate((lum(x,y)/255-.5)*1.4);
       outCtx.fillStyle=`rgb(${Math.min(255,r+20)},${Math.min(255,g+20)},${Math.min(255,b+20)})`;
       outCtx.fillRect(-step*.7,-step*.32,step*1.4,step*.64);
-      outCtx.strokeStyle=`rgba(0,0,0,.18)`;outCtx.lineWidth=1;
+      outCtx.strokeStyle="rgba(0,0,0,.18)";outCtx.lineWidth=1;
       outCtx.strokeRect(-step*.7,-step*.32,step*1.4,step*.64);
       outCtx.restore();
-    }
-  }else if(name==="Stained Glass"){
-    outCtx.strokeStyle="#120b1f";outCtx.lineWidth=2;
-    for(let y=0;y<h;y+=step*1.6)for(let x=0;x<w;x+=step*1.6){
-      const [r,g,b]=rgb(x,y);outCtx.fillStyle=`rgb(${r},${g},${b})`;
-      outCtx.beginPath();outCtx.rect(x+(rand()-.5)*4,y+(rand()-.5)*4,step*1.5,step*1.5);outCtx.fill();outCtx.stroke();
     }
   }else if(name==="Charcoal Sketch"){
     outCtx.fillStyle="#f4efe6";outCtx.fillRect(0,0,w,h);
@@ -766,46 +317,19 @@ function applyStyleToCanvas(name,src,outCtx,w,h,step,thr){
         outCtx.fillRect(x+(rand()-.5)*3,y+(rand()-.5)*3,step*.9,step*.65);
       }
     }
-  }else if(name==="Ink Wash"){
-    const img=outCtx.createImageData(w,h);
-    for(let i=0;i<d.length;i+=4){
-      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-      const q=l>thr+35?248:l>thr-15?175:l>thr-55?95:32;
-      img.data[i]=q;img.data[i+1]=q;img.data[i+2]=Math.min(255,q+6);img.data[i+3]=255;
-    }
-    outCtx.putImageData(img,0,0);
-  }else if(name==="Fauvism"){
-    const palette=[[255,59,107],[255,190,11],[6,214,160],[0,187,249],[131,56,236]];
-    const img=outCtx.createImageData(w,h);
-    for(let i=0;i<d.length;i+=4){
-      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-      const p=palette[Math.min(palette.length-1,Math.floor(l/256*palette.length))];
-      img.data[i]=p[0];img.data[i+1]=p[1];img.data[i+2]=p[2];img.data[i+3]=255;
-    }
-    outCtx.putImageData(img,0,0);
-  }else if(name==="Oil Pastel"){
-    for(let y=0;y<h;y+=step*.8)for(let x=0;x<w;x+=step*.8){
-      const [r,g,b]=rgb(x|0,y|0);outCtx.strokeStyle=`rgb(${r},${g},${b})`;outCtx.lineWidth=step*.65;
-      outCtx.beginPath();outCtx.moveTo(x-4,y+4);outCtx.lineTo(x+step*.5,y-3);outCtx.stroke();
-    }
   }
 }
 
 function renderArt(){
   const cv=$("artOut"),c=cv.getContext("2d");
-  const w=320,h=240,step=+$("detail").value,thr=+$("contrast").value,split=+$("split").value/100;
+  const w=320,h=240;
   seed=Math.max(1,seed);
-  const layer=document.createElement("canvas");layer.width=w;layer.height=h;
-  const lc=layer.getContext("2d");
-  applyStyleToCanvas(T[current].n,srcCanvas,lc,w,h,step,thr);
+  applyStyleToCanvas(T[current].n,srcCanvas,c,w,h,10,125);
   if(remix){
-    lc.globalAlpha=.48;
-    applyStyleToCanvas(remix,srcCanvas,lc,w,h,step,thr);
-    lc.globalAlpha=1;
+    const layer=document.createElement("canvas");layer.width=w;layer.height=h;
+    applyStyleToCanvas(remix,srcCanvas,layer.getContext("2d"),w,h,10,125);
+    c.globalAlpha=.48;c.drawImage(layer,0,0);c.globalAlpha=1;
   }
-  c.clearRect(0,0,w,h);c.drawImage(srcCanvas,0,0,w,h);
-  c.save();c.beginPath();c.rect(0,0,w*split,h);c.clip();c.drawImage(layer,0,0);c.restore();
-  if(split>0&&split<1){c.strokeStyle="#ff5c8a";c.lineWidth=2;c.beginPath();c.moveTo(w*split,0);c.lineTo(w*split,h);c.stroke()}
   $("artLabel").textContent=remix?`${T[current].n} × ${remix}`:T[current].n;
 }
 
@@ -824,8 +348,7 @@ $("photo").onchange=()=>{
 };
 $("sampleMug").onclick=()=>drawSample("mug");
 $("samplePlant").onclick=()=>drawSample("plant");
-$("sampleCat").onclick=()=>drawSample("star");
-["detail","contrast","split"].forEach(id=>$(id).oninput=renderArt);
+$("sampleStar").onclick=()=>drawSample("star");
 $("reRender").onclick=()=>{seed=Math.floor(Math.random()*99999)+1;renderArt()};
 $("dlArt").onclick=()=>{const a=document.createElement("a");a.href=$("artOut").toDataURL("image/png");a.download=`${T[current].n.toLowerCase().replace(/\s+/g,"-")}.png`;a.click()};
 
@@ -877,10 +400,10 @@ $("spin").onclick=()=>{
 $("mashup").onclick=()=>{
   const a=Math.floor(Math.random()*T.length);
   let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;
-  open(a,"MASHUP: two styles fused in code.",T[b].n);
+  open(a,"MASHUP: two hand-drawn styles fused.",T[b].n);
 };
 $("daily").onclick=()=>open(Math.floor(Date.now()/86400000)%T.length);
-$("boss").onclick=()=>open(16,"BOSS: Charcoal Sketch at high detail in 15s.",null);
+$("boss").onclick=()=>open(15,"BOSS: Charcoal Sketch in 15s.",null);
 
 $("stamp").onclick=()=>{
   const n=T[current].n;
@@ -899,11 +422,84 @@ $("stamp").onclick=()=>{
 $("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
 $("read").onclick=()=>{const u=new SpeechSynthesisUtterance(T[current].x);speechSynthesis.cancel();speechSynthesis.speak(u)};
 
+const CHECKLIST_ITEMS=[
+  ["line3","Stamp 3 line-based styles"],
+  ["dot2","Stamp both dot styles"],
+  ["paint3","Stamp 3 paint/value styles"],
+  ["streak2","Reach a 2-day streak"],
+  ["notes2","Write 2 reflection notes"],
+  ["half","Collect 8+ stamps"]
+];
+
+function rankName(){
+  const p=S.done.length/T.length;
+  if(p===1)return"Grandmaster of Paper";
+  if(p>=.75)return"Atelier Archivist";
+  if(p>=.4)return"Studio Explorer";
+  if(p>=.15)return"Ink Apprentice";
+  return"Sketchbook Rookie";
+}
+
+function renderPassportExtras(){
+  const lineCnt=T.filter(t=>t.g==="line"&&S.done.includes(t.n)).length;
+  const dotCnt=T.filter(t=>t.g==="dot"&&S.done.includes(t.n)).length;
+  const paintCnt=T.filter(t=>t.g==="paint"&&S.done.includes(t.n)).length;
+  const noteCnt=Object.values(S.notes).filter(v=>v&&v.trim().length>0).length;
+  const autoDone={
+    line3:lineCnt>=3,
+    dot2:dotCnt>=2,
+    paint3:paintCnt>=3,
+    streak2:streak()>=2,
+    notes2:noteCnt>=2,
+    half:S.done.length>=8
+  };
+
+  $("rank").textContent=rankName();
+  const badges=[
+    ["Line Keeper",lineCnt>=3],
+    ["Dot Master",dotCnt>=2],
+    ["Colorist",paintCnt>=3],
+    ["Century Club",S.xp>=500],
+    ["Full Book",S.done.length===T.length]
+  ];
+  $("badges").innerHTML=badges.map(([label,ok])=>`<span class="badge ${ok?"":"locked"}">${ok?"★ ":"🔒 "}${label}</span>`).join("");
+
+  $("checklist").innerHTML="";
+  CHECKLIST_ITEMS.forEach(([key,label])=>{
+    const checked=Boolean(S.checks[key]||autoDone[key]);
+    const wrap=document.createElement("label");
+    wrap.className="chk"+(checked?" done":"");
+    const box=document.createElement("input");
+    box.type="checkbox";box.checked=checked;
+    box.onchange=()=>{
+      S.checks[key]=box.checked;
+      if(box.checked){S.xp+=25;keep("xp",S.xp)}
+      keep("checks",S.checks);
+      passport();
+    };
+    wrap.append(box,document.createTextNode(label));
+    $("checklist").append(wrap);
+  });
+
+  $("stampWall").innerHTML="";
+  T.forEach((t,i)=>{
+    const got=S.done.includes(t.n);
+    const tile=document.createElement("button");
+    tile.type="button";
+    tile.className="stampTile"+(got?" got":"");
+    const imgHtml=got&&S.thumbs[t.n]?`<img src="${S.thumbs[t.n]}" alt="${t.n} stamp">`:`<div style="height:78px;display:flex;align-items:center;justify-content:center;font-size:1.5em">${got?"✓":"?"}</div>`;
+    tile.innerHTML=`${imgHtml}<b>${t.n}</b><br><span style="opacity:.75">${t.l}</span>`;
+    tile.onclick=()=>open(i);
+    $("stampWall").append(tile);
+  });
+}
+
 function drawCard(){
   const cv=$("card");cv.width=600;cv.height=240;const c=cv.getContext("2d");
   c.fillStyle="#7b2ff7";c.fillRect(0,0,600,240);c.fillStyle="#fff";c.font="bold 28px sans-serif";
   c.fillText("Strokes Through Time",28,54);c.font="20px sans-serif";
-  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${streak()}d streak`,28,96);
+  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${rankName()}`,28,96);
+  c.fillText(`Streak: ${streak()}d · Notes: ${Object.values(S.notes).filter(v=>v&&v.trim()).length}`,28,132);
   if(demo){c.fillStyle="#ffe066";c.fillText("DEMO DATA",28,210)}
 }
 function passport(){
@@ -911,13 +507,14 @@ function passport(){
   T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b)});
   $("bar").max=T.length;$("bar").value=S.done.length;
   $("count").textContent=`${S.done.length}/${T.length} stamps · ${S.xp} XP`;
-  $("boss").disabled=S.done.length<3;hud();drawCard();
+  $("boss").disabled=S.done.length<3;
+  renderPassportExtras();hud();drawCard();
 }
 
 $("save").onclick=()=>{const a=document.createElement("a");a.href=$("card").toDataURL();a.download="passport.png";a.click();$("msg").textContent="Downloaded."};
 $("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps & ${S.xp} XP in Strokes Through Time.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
-$("clear").onclick=()=>{if(!confirm("Wipe progress?"))return;combo=0;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
-$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,8).map(x=>x.n),notes:{},thumbs:{},days:[day()],secs:900,xp:950}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
+$("clear").onclick=()=>{if(!confirm("Wipe progress?"))return;combo=0;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0,checks:{}};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
+$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,6).map(x=>x.n),notes:{"Hatching":"Tighter spacing on mug"},thumbs:{},days:[day(),day(new Date(Date.now()-86400000))],secs:900,xp:750,checks:{line3:true}}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
 let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
 $("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
