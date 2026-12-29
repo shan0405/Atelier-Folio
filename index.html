@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strokes Through Time</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 40px 16px; }
+    button { font-size: 20px; padding: 12px 24px; }
+    h2 { font-size: 32px; }
+  </style>
+</head>
+<body>
+  <h1>Strokes Through Time</h1>
+  <button id="spin">Spin</button>
+  <h2 id="result">Tap to get a technique</h2>
+
+  <script>
+    const techniques = ["Hatching", "Pointillism", "Blind contour",
+                        "Chiaroscuro", "Gesture", "Continuous line"];
+
+    document.getElementById("spin").onclick = function () {
+      const number = Math.floor(Math.random() * techniques.length);
+      document.getElementById("result").textContent = techniques[number];
+    };
+  </script>
+</body>
+</html>
