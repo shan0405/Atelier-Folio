@@ -3,46 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strokes Through Time — Arcade Edition</title>
+<title>Strokes Through Time — Arcade Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;line-height:1.5;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px)}
-main{max-width:620px;margin:auto;padding:16px}
-h1{text-align:center;margin:8px 0;color:#7b2ff7}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px)}
+main{max-width:680px;margin:auto;padding:16px}
+h1{text-align:center;margin:8px 0;color:#7b2ff7;letter-spacing:-0.5px}
+h2,h3{margin:10px 0 6px}
 .card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0002}
-button{font:inherit;border:0;border-radius:999px;padding:9px 15px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer;transition:transform .08s ease}
+button{font:inherit;border:0;border-radius:999px;padding:9px 15px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer;transition:transform .08s ease,opacity .15s}
 button:active:not(:disabled){transform:scale(.96)}
 button.alt{background:#ff5c8a}
+button.mint{background:#06d6a0;color:#053b2b;font-weight:700}
 button.ghost{background:#ece6f8;color:#2b1b3d}
 .center{text-align:center}
 .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
 .pill{background:#f7f2ff;border-radius:12px;padding:8px;text-align:center}
-.pill b{display:block;font-size:1.15em;color:#7b2ff7}
+.pill b{display:block;font-size:.82em;color:#7b2ff7;text-transform:uppercase;letter-spacing:.5px}
+.pill span{font-size:1.15em;font-weight:800}
 #wheelBox{position:relative;width:270px;height:270px;overflow:hidden;margin:auto}
 #wheel{display:block;width:270px;height:270px;border-radius:50%;pointer-events:none;transition:transform 2.6s cubic-bezier(.15,.7,.2,1)}
 #pointer{position:absolute;left:122px;top:-4px;line-height:1;color:#1d1030;text-shadow:0 0 3px #fff;font-size:26px}
 #example{width:100%;max-width:320px;background:#fffdf5;border:5px solid #ffb703;border-radius:12px}
-.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-weight:700}
+.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-weight:700;font-size:.88em}
 .tag.heat{background:#ff5c8a;color:#fff;animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.06)}}
-#time{font-size:46px;font-variant-numeric:tabular-nums;margin:4px}
+#time{font-size:48px;font-variant-numeric:tabular-nums;margin:4px;font-weight:800;color:#7b2ff7}
 progress{width:100%;height:16px;accent-color:#ff5c8a}
 #passport button{background:#eee;color:#444}
-#passport button.done{background:#06d6a0;color:#043}
-textarea{width:100%;font:inherit;border-radius:10px;padding:8px}
+#passport button.done{background:#06d6a0;color:#043;font-weight:700}
+textarea{width:100%;font:inherit;border-radius:10px;padding:8px;border:1px solid #ccc}
 body.dark{background:#17111f;color:#f3eaff}
-body.dark .card,body.dark .pill{background:#2a2038;color:#f3eaff}
-body.dark h1,body.dark .pill b{color:#c9a4ff}
+body.dark .card,body.dark .pill,body.dark .slot,body.dark .badge,body.dark .shopItem{background:#2a2038;color:#f3eaff}
+body.dark h1,body.dark .pill b,body.dark #time{color:#c9a4ff}
 body.dark button.ghost{background:#3b2d52;color:#f3eaff}
 .confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.2s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 170px;margin:0;text-align:center}
-.padWrap{position:relative}
-.row canvas,#overlay,#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:10px}
-#pad{touch-action:none;cursor:crosshair}
-#fog{position:absolute;inset:0;border-radius:10px;background:rgba(27,17,38,.92);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700;pointer-events:none}
-#card{max-width:340px}
-label{display:block;margin:6px 0}input[type=range]{width:100%}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.slot{background:#f7f2ff;border:2px dashed #7b2ff7;border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:.95em}
+.slot small{display:block;font-size:.72em;opacity:.7;text-transform:uppercase;margin-bottom:4px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.swatch{flex:1 1 70px;height:52px;border-radius:10px;border:2px solid #0001;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:4px;font-size:.72em;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.badge{background:#f5f0ff;border-radius:12px;padding:8px;text-align:center;font-size:.82em;opacity:.4;filter:grayscale(1)}
+.badge.unlocked{opacity:1;filter:none;border:2px solid #ffb703;font-weight:700}
+.badge i{display:block;font-style:normal;font-size:1.6em;margin-bottom:2px}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}
+.shopItem{background:#f7f2ff;border-radius:12px;padding:10px;text-align:center}
+.quizBox{background:#fff8e6;color:#2b1b3d;border-radius:12px;padding:12px;margin:10px 0;border:2px solid #ffb703}
+body.dark .quizBox{background:#3a2f1d;color:#f3eaff}
+.sliders label{display:block;margin:8px 0;font-size:.92em}
+.sliders input[type=range]{width:100%;accent-color:#ff5c8a}
+.previewImg{max-width:100%;max-height:220px;border-radius:12px;border:3px solid #7b2ff7;display:block;margin:8px auto}
+#card{width:100%;max-width:520px;height:auto;border-radius:12px;border:2px solid #7b2ff7}
 .banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:700}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
@@ -52,11 +65,12 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 <body>
 <main>
 <h1>Strokes Through Time</h1>
-<p class="center">High-friction drawing rounds + live beat timer. Look at the world, not your memory.</p>
+<p class="center">No canvas lag—draw on real paper, spin the slot machine, jam to the synth beat &amp; collect badges.</p>
 <div class="center">
   <button id="dark" class="ghost">Dark mode</button>
   <button id="bigger" class="ghost">A+</button>
   <button id="smaller" class="ghost">A-</button>
+  <button id="vibeBtn" class="mint">▶ Play Studio Synth</button>
   <button id="demo" class="alt" aria-pressed="false">Demo / Judge Mode</button>
 </div>
 
@@ -70,66 +84,115 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   <div class="pill"><span id="mins">0m</span><b>Timed</b></div>
 </div>
 
+<!-- Wheel Card -->
 <div class="card center">
   <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="540" height="540"></canvas></div>
-  <button id="spin">Spin</button>
+  <button id="spin">Spin Technique</button>
   <button id="mashup" class="alt">Mashup Remix</button>
   <button id="daily" class="ghost">Daily</button>
   <button id="boss" disabled>Boss (3 stamps)</button>
 </div>
 
+<!-- Element 2: Mystery Prompt Slot Machine -->
+<div class="card">
+  <h3>🎰 Mystery Prompt Slot Machine</h3>
+  <div class="slots">
+    <div class="slot"><small>Subject</small><span id="slotObj">a mug</span></div>
+    <div class="slot"><small>Mood / Light</small><span id="slotMood">golden hour</span></div>
+    <div class="slot"><small>Wild Twist</small><span id="slotTwist">no erasing</span></div>
+  </div>
+  <div class="center">
+    <button id="rollSlots" class="alt">Pull Lever!</button>
+  </div>
+</div>
+
+<!-- Element 3: XP Power-Up Shop -->
+<div class="card">
+  <h3>⚡ Studio Power-Ups</h3>
+  <div class="shop">
+    <div class="shopItem">
+      <b>+30s Time Freeze</b><br><small>100 XP</small><br>
+      <button id="buyTime" class="ghost">Buy</button>
+    </div>
+    <div class="shopItem">
+      <b>2x XP Shield</b><br><small>150 XP</small><br>
+      <button id="buyDouble" class="ghost">Buy</button>
+    </div>
+    <div class="shopItem">
+      <b>Unlock Random Tip</b><br><small>50 XP</small><br>
+      <button id="buyTip" class="ghost">Buy</button>
+    </div>
+  </div>
+  <p class="center"><small id="shopStatus" role="status"></small></p>
+</div>
+
+<!-- Active Lesson Card (No Scratchpad!) -->
 <div class="card" id="lesson" hidden>
   <p class="banner" id="bossText" hidden></p>
   <h2 id="name" tabindex="-1"></h2>
   <span class="tag" id="level"></span>
+  <span class="tag" id="shieldTag" hidden style="background:#ffb703;color:#2b1b3d">2X XP ACTIVE</span>
   <p class="center"><canvas id="example" width="320" height="260"></canvas></p>
   <p id="story"></p>
-  <button id="read" class="ghost" aria-pressed="false">Read aloud</button>
+  <button id="read" class="ghost">Read aloud</button>
   <h3>Steps</h3><ol id="steps"></ol>
-  <p><b>Tip:</b> <span id="tip"></span></p>
-  <p><b>Subject:</b> <span id="object">a mug</span> <button id="newObject" class="ghost">Swap</button></p>
+  <p><b>Pro Tip:</b> <span id="tip"></span></p>
 
-  <div class="center">
+  <!-- Element 5: Color Palette Generator -->
+  <h3>🎨 Technique Color Palette (click to copy hex)</h3>
+  <div class="swatches" id="palette"></div>
+  <small id="copyMsg" role="status"></small>
+
+  <!-- Timer + Audio Beat -->
+  <div class="center" style="margin-top:12px">
     <button class="len" data-s="15">15s Blitz</button>
     <button class="len" data-s="60">1m</button>
     <button class="len" data-s="180">3m</button>
     <label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px"><input type="checkbox" id="beat" checked> Beat metronome</label>
     <div id="time">1:00</div>
-    <button id="start">Start</button><button id="pause" class="ghost">Pause</button><button id="reset" class="ghost">Reset</button>
+    <button id="start">Start Timer</button><button id="pause" class="ghost">Pause</button><button id="reset" class="ghost">Reset</button>
   </div>
 
-  <h3>Scratchpad</h3>
-  <div class="padWrap">
-    <canvas id="pad" role="img" aria-label="Drawing scratchpad"></canvas>
-    <div id="fog" hidden>BLIND MODE ACTIVE<br>Eyes on the object. Reveal at 0:00.</div>
+  <!-- Element 6: Quick-Fire Art Trivia -->
+  <div class="quizBox">
+    <h3>🧠 Quick-Fire Art Trivia (+75 XP)</h3>
+    <p id="quizQ"></p>
+    <div id="quizOpts"></div>
+    <small id="quizMsg" role="status"></small>
   </div>
-  <label><input type="checkbox" id="noUndo"> Hardcore ink (no clearing)</label>
-  <button id="wipe" class="ghost">Clear</button>
-  <button id="revealNow" class="ghost" hidden>Peek early (-50 XP)</button>
-  <label>Or upload photo <input type="file" id="photo" accept="image/*"></label>
 
-  <div id="compare" hidden>
-    <p class="banner" id="scoreLine"></p>
-    <div class="row">
-      <figure><canvas id="ref"></canvas><figcaption>Reference</figcaption></figure>
-      <figure><canvas id="mine"></canvas><figcaption>Attempt</figcaption></figure>
-      <figure id="prevBox" hidden><canvas id="prev"></canvas><figcaption>Last run</figcaption></figure>
-    </div>
-    <canvas id="overlay"></canvas>
-    <label>Overlay opacity <input type="range" id="alpha" min="0" max="100" value="30"></label>
+  <!-- Real-Paper Upload (replaces scratchpad) -->
+  <h3>📷 Show Your Real-Paper Artwork</h3>
+  <p><small>Draw with real pen, pencil, or marker on paper—then snap or upload a photo to unlock your stamp.</small></p>
+  <input type="file" id="photo" accept="image/*">
+  <img id="photoPreview" class="previewImg" hidden alt="Uploaded artwork preview">
+
+  <!-- Element 7: Vibe Rater Sliders -->
+  <div class="sliders">
+    <h3>🎚️ Studio Vibe Check</h3>
+    <label>Chaos ↔ Control: <span id="vChaosVal">50</span>%<input type="range" id="vChaos" min="0" max="100" value="50"></label>
+    <label>Speed ↔ Detail: <span id="vSpeedVal">50</span>%<input type="range" id="vSpeed" min="0" max="100" value="50"></label>
+    <label>Pride Level: <span id="vPrideVal">80</span>%<input type="range" id="vPride" min="0" max="100" value="80"></label>
   </div>
 
   <label for="note">One thing your eyes caught:</label>
-  <textarea id="note" rows="2"></textarea>
+  <textarea id="note" rows="2" placeholder="e.g., I made the mug handle way too small at first..."></textarea>
   <div class="center">
-    <button id="stamp" class="alt" disabled>Stamp (+XP)</button>
-    <button id="rematch" class="ghost" disabled>Rematch (beat your last run)</button>
+    <button id="stamp" class="alt" disabled>Stamp Passport (+XP)</button>
+    <button id="quickStamp" class="ghost">Done on paper? Quick Stamp (no photo)</button>
     <p id="stampMsg" role="status"></p>
   </div>
 </div>
 
+<!-- Element 4: Achievement Badges Wall -->
 <div class="card">
-  <h2>Passport</h2>
+  <h2>🏆 Achievement Badges</h2>
+  <div class="badges" id="badgesWall"></div>
+</div>
+
+<!-- Element 8: Passport & Dynamic Shareable Card -->
+<div class="card">
+  <h2>🛂 Passport &amp; Shareable Card</h2>
   <progress id="bar" value="0"></progress>
   <p id="count"></p>
   <div id="passport"></div>
@@ -143,30 +206,69 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 
 <script>
 const T=[
-{n:"Hatching",l:"Easy",s:["Outline lightly","Pick a light side","Shade with parallel lines"],tip:"Tighter spacing = darker value.",x:"Parallel strokes build tone without blending."},
-{n:"Cross-hatching",l:"Easy",s:["Base hatch layer","Cross at an angle","Deepen cores"],tip:"Let ink dry before crossing.",x:"Intersecting line grids sculpt volume."},
-{n:"Pointillism",l:"Patient",s:["Light edge","Tap 2–3 colors","Cluster dots in shadow"],tip:"Vertical taps, zero dragging.",x:"Optical mixing happens in your retina."},
-{n:"Blind contour",l:"Hardcore",s:["Lock eyes on object","Never look at the pad","Trace slowly"],tip:"Ugly = honest.",x:"Breaks autopilot memory symbols."},
-{n:"Chiaroscuro",l:"Medium",s:["One side-light","Block darks first","Leave highlights raw"],tip:"Squint to kill detail.",x:"Dramatic contrast creates mass."},
-{n:"Gesture",l:"Blitz",s:["Find the tilt","Sweep full arm","Capture motion"],tip:"Lock your wrist out.",x:"Action before anatomy."},
-{n:"Continuous line",l:"Hardcore",s:["One entry point","Never lift pen","Loop back for depth"],tip:"Commit to wobbles.",x:"Unbroken path forces editing."},
-{n:"Scribble shading",l:"Easy",s:["Loose cage","Micro-loops in shadow","Leave paper gaps"],tip:"Feather-light pressure.",x:"Controlled chaos reads as texture."},
-{n:"Negative space",l:"Medium",s:["Frame the gap","Shade around handles","Keep object blank"],tip:"Draw the holes.",x:"Background edges fix proportions."},
-{n:"Silhouette",l:"Easy",s:["Pick strongest profile","Solid fill","Test readability"],tip:"Handle must read instantly.",x:"Information lives on the border."},
-{n:"Cross-contour",l:"Medium",s:["Outer shape","Wrap bands across","Follow curvature"],tip:"Echo the rim ellipse.",x:"Surface ribs prove 3D depth."},
-{n:"Grid method",l:"Medium",s:["Light squares","Copy 1 cell at a time","Ignore the whole"],tip:"Match intersections.",x:"Measurement trains observation."}
+{n:"Hatching",l:"Easy",s:["Outline lightly","Pick a light side","Shade with parallel lines"],tip:"Tighter spacing = darker value.",x:"Parallel strokes build tone without blending.",
+ pal:["#2b2d42","#8d99ae","#edf2f4","#ef233c"],scale:[261.6,329.6,392.0,493.9],
+ q:"What makes hatching look darker?",opts:["Closer parallel lines","Wider paper","Bigger ruler"],a:0},
+{n:"Cross-hatching",l:"Easy",s:["Base hatch layer","Cross at an angle","Deepen cores"],tip:"Let ink dry before crossing.",x:"Intersecting line grids sculpt volume.",
+ pal:["#1d3557","#457b9d","#a8dadc","#e63946"],scale:[293.7,349.2,440.0,523.3],
+ q:"Cross-hatching layers lines to control what?",opts:["Paper size","Shadow depth","Frame weight"],a:1},
+{n:"Pointillism",l:"Patient",s:["Light edge","Tap 2–3 colors","Cluster dots in shadow"],tip:"Vertical taps, zero dragging.",x:"Optical mixing happens in your retina.",
+ pal:["#2457d6","#e63968","#f08c00","#06d6a0"],scale:[329.6,392.0,493.9,659.3],
+ q:"Who popularized Pointillism in the 1880s?",opts:["Georges Seurat","Pablo Picasso","Caravaggio"],a:0},
+{n:"Blind contour",l:"Hardcore",s:["Lock eyes on object","Never look at paper","Trace slowly"],tip:"Ugly = honest.",x:"Breaks autopilot memory symbols.",
+ pal:["#3c096c","#7b2ff7","#ff5c8a","#ffd166"],scale:[220.0,261.6,329.6,392.0],
+ q:"Where should your eyes stay during blind contour?",opts:["On your paper","On the object","Closed"],a:1},
+{n:"Chiaroscuro",l:"Medium",s:["One side-light","Block darks first","Leave highlights raw"],tip:"Squint to kill detail.",x:"Dramatic contrast creates mass.",
+ pal:["#141018","#6b5a48","#b59a70","#fff6dc"],scale:[196.0,233.1,293.7,349.2],
+ q:"Chiaroscuro literally translates from Italian as:",opts:["Light and dark","Fast and slow","Red and blue"],a:0},
+{n:"Gesture",l:"Blitz",s:["Find the tilt","Sweep full arm","Capture motion"],tip:"Lock your wrist out.",x:"Action before anatomy.",
+ pal:["#ff595e","#ffca3a","#8ac926","#1982c4"],scale:[349.2,440.0,523.3,659.3],
+ q:"Gesture drawings focus first on:",opts:["Tiny eyelashes","Energy and tilt","Exact shading"],a:1},
+{n:"Continuous line",l:"Hardcore",s:["One entry point","Never lift pen","Loop back for depth"],tip:"Commit to wobbles.",x:"Unbroken path forces editing.",
+ pal:["#22223b","#4a4e69","#9a8c98","#f2e9e4"],scale:[246.9,293.7,369.9,440.0],
+ q:"Which rule defines continuous line drawing?",opts:["Use 3 erasers","Never lift the pen","Only draw squares"],a:1},
+{n:"Scribble shading",l:"Easy",s:["Loose cage","Micro-loops in shadow","Leave paper gaps"],tip:"Feather-light pressure.",x:"Controlled chaos reads as texture.",
+ pal:["#264653","#2a9d8f","#e9c46a","#e76f51"],scale:[261.6,293.7,392.0,440.0],
+ q:"Scribble shading builds darkness by:",opts:["Loop density","Wet glue","Folding paper"],a:0},
+{n:"Negative space",l:"Medium",s:["Frame the gap","Shade around handles","Keep object blank"],tip:"Draw the holes.",x:"Background edges fix proportions.",
+ pal:["#0b090a","#660708","#ba181b","#f5f3f4"],scale:[233.1,277.2,349.2,415.3],
+ q:"In negative space drawing, you shade:",opts:["The background gaps","Only the center","Nothing"],a:0},
+{n:"Silhouette",l:"Easy",s:["Pick strongest profile","Solid fill","Test readability"],tip:"Handle must read instantly.",x:"Information lives on the border.",
+ pal:["#1b1b1e","#373f51","#a9bcd0","#d8dbe2"],scale:[220.0,277.2,329.6,440.0],
+ q:"A silhouette relies completely on:",opts:["Inner shading","Outer edge shape","Color dots"],a:1},
+{n:"Cross-contour",l:"Medium",s:["Outer shape","Wrap bands across","Follow curvature"],tip:"Echo the rim ellipse.",x:"Surface ribs prove 3D depth.",
+ pal:["#003049","#d62828","#f77f00","#fcbf49"],scale:[293.7,369.9,440.0,554.4],
+ q:"Cross-contour lines act like:",opts:["Rubber bands wrapped on form","Flat rulers","Erasers"],a:0},
+{n:"Grid method",l:"Medium",s:["Light squares","Copy 1 cell at a time","Ignore the whole"],tip:"Match intersections.",x:"Measurement trains observation.",
+ pal:["#1d3557","#4cc9f0","#7b2ff7","#f72585"],scale:[261.6,329.6,392.0,523.3],
+ q:"The grid method helps artists accurately copy:",opts:["Proportions","Paint smell","Music tempo"],a:0}
 ];
+
+const objs=["a mug","a spoon","your shoe","a key","a fruit","your left hand","a bottle","a leaf","headphones","a cactus"];
+const moods=["golden hour","neon rain","noir lamp","morning fog","dramatic spotlight","soft overcast"];
+const twists=["non-dominant hand","no erasing","zoomed in 3x","tiny thumbnail","standing up","eyes half-closed"];
+const secretTips=["Squint 80% to erase boring details.","Turn your reference upside down.","Use your whole shoulder, not fingers.","Leave 30% pure white paper untouched.","Draw the shadow before the object."];
+const BADGES=[
+ {id:"first",i:"🎉",n:"First Stamp",desc:"Complete 1 technique",ok:s=>s.done.length>=1},
+ {id:"three",i:"🔥",n:"Warm Up",desc:"Earn 3 stamps",ok:s=>s.done.length>=3},
+ {id:"half",i:"🧭",n:"Studio Explorer",desc:"Earn 6 stamps",ok:s=>s.done.length>=6},
+ {id:"master",i:"👑",n:"Grand Master",desc:"All 12 stamps!",ok:s=>s.done.length>=12},
+ {id:"quiz",i:"🧠",n:"Art Nerd",desc:"Ace a trivia question",ok:s=>s.quizWins>=1},
+ {id:"shop",i:"⚡",n:"Power Player",desc:"Buy a power-up",ok:s=>s.buys>=1},
+ {id:"photo",i:"📷",n:"Paper Purist",desc:"Upload real artwork",ok:s=>s.photos>=1},
+ {id:"xp500",i:"💎",n:"XP Hoarder",desc:"Reach 500 XP",ok:s=>s.xp>=500}
+];
+
 const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
-const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let demo=false,S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,hasPad=false,hasPhoto=null,drawing=false,blindPeek=false,combo=0,lastRun=null;
+let demo=false,S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,hasPhoto=null,combo=0,doubleXP=false,quizDone={};
+let audio=null,synthLoop=null,synthOn=false;
 
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch{return d}};
-const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch{warn("Storage blocked; session only.");return false}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt2_"+k))??d}catch{return d}};
+const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt2_"+k,JSON.stringify(v));return true}catch{warn("Storage blocked; session only.");return false}};
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
-try{["done","notes","dark","size"].forEach(k=>{const v=localStorage.getItem(k);if(v!==null&&localStorage.getItem("stt_"+k)===null){localStorage.setItem("stt_"+k,v);localStorage.removeItem(k)}})}catch{}
-const readState=()=>({done:load("done",[]).filter(n=>T.some(t=>t.n===n)),notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),xp:load("xp",0)});
+const readState=()=>({done:load("done",[]).filter(n=>T.some(t=>t.n===n)),notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),xp:load("xp",0),quizWins:load("quizWins",0),buys:load("buys",0),photos:load("photos",0)});
 
 const DPR=window.devicePixelRatio||1;
 function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
@@ -176,7 +278,6 @@ function drawWheel(){
   T.forEach((t,i)=>{const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(270,270);c.arc(270,270,266,s,s+a);c.fillStyle=colors[i%6];c.fill();
     c.save();c.translate(270,270);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 20px sans-serif";c.textAlign="right";c.fillText(t.n,250,7);c.restore()});
 }
-
 function mugPath(){const p=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");p.ellipse(145,60,65,18,0,0,Math.PI*2);return p}
 function drawExample(i,cv=$("example")){
   const c=setup(cv,320,260),name=T[i].n;
@@ -188,86 +289,116 @@ function drawExample(i,cv=$("example")){
   if(name==="Grid method"){c.strokeStyle="#7b2ff766";c.lineWidth=1;for(let x=40;x<=280;x+=40){c.beginPath();c.moveTo(x,20);c.lineTo(x,240);c.stroke()}for(let y=20;y<=240;y+=40){c.beginPath();c.moveTo(40,y);c.lineTo(280,y);c.stroke()}}
 }
 
+/* Element 1: Live Generative Studio Synth */
+function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
+function playNote(freq,dur=.22,vol=.05,type="triangle"){
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain();
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+dur);
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur);
+}
+function toggleSynth(){
+  unlockAudio();
+  if(synthOn){clearInterval(synthLoop);synthLoop=null;synthOn=false;$("vibeBtn").textContent="▶ Play Studio Synth";return}
+  synthOn=true;$("vibeBtn").textContent="⏸ Pause Synth";
+  let step=0;
+  synthLoop=setInterval(()=>{
+    const scale=T[current].scale;
+    const f=scale[step%scale.length]*(step%8===0?0.5:1);
+    playNote(f,0.35,0.04,"triangle");
+    if(step%2===0)playNote(scale[(step+2)%scale.length],0.18,0.02,"sine");
+    step++;
+  },420);
+}
+$("vibeBtn").onclick=toggleSynth;
+function tick(freq=520,dur=.06){if(audio&&$("beat").checked)playNote(freq,dur,0.06,"square")}
+
 const day=(d=new Date())=>d.toISOString().slice(0,10);
 function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
 function hud(){$("xp").textContent=S.xp;$("combo").textContent=combo+"x";$("streak").textContent=streak()+"d";$("mins").textContent=Math.floor(S.secs/60)+"m"}
 
-let audio=null;
-function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
-function tick(freq=520,dur=.06){if(!audio||!$("beat").checked)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+/* Element 2: Slot Machine */
+$("rollSlots").onclick=()=>{
+  unlockAudio();
+  let ticks=0;
+  const iv=setInterval(()=>{
+    $("slotObj").textContent=objs[Math.floor(Math.random()*objs.length)];
+    $("slotMood").textContent=moods[Math.floor(Math.random()*moods.length)];
+    $("slotTwist").textContent=twists[Math.floor(Math.random()*twists.length)];
+    playNote(380+ticks*40,0.05,0.04,"sine");
+    ticks++;
+    if(ticks>=10){clearInterval(iv);playNote(784,0.2,0.06,"triangle")}
+  },60);
+};
 
-const pad=$("pad");let pc;
-function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
-const pt=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*260/r.height]};
-function isBlind(){return !blindPeek && (T[current].n==="Blind contour" || remix==="Blind contour")}
-function syncFog(){const show=isBlind()&&Boolean(timer);$("fog").hidden=!show;$("revealNow").hidden=!show}
+/* Element 3: XP Power-Up Shop */
+$("buyTime").onclick=()=>{
+  if(S.xp<100){$("shopStatus").textContent="Need 100 XP!";return}
+  S.xp-=100;S.buys++;left+=30;showTime();keep("xp",S.xp);keep("buys",S.buys);
+  $("shopStatus").textContent="⏱️ +30s added to your active timer!";refreshAll();
+};
+$("buyDouble").onclick=()=>{
+  if(S.xp<150){$("shopStatus").textContent="Need 150 XP!";return}
+  S.xp-=150;S.buys++;doubleXP=true;$("shieldTag").hidden=false;keep("xp",S.xp);keep("buys",S.buys);
+  $("shopStatus").textContent="🛡️ 2x XP Shield armed for your next stamp!";refreshAll();
+};
+$("buyTip").onclick=()=>{
+  if(S.xp<50){$("shopStatus").textContent="Need 50 XP!";return}
+  S.xp-=50;S.buys++;keep("xp",S.xp);keep("buys",S.buys);
+  const t=secretTips[Math.floor(Math.random()*secretTips.length)];
+  $("shopStatus").textContent="💡 Secret tip: "+t;refreshAll();
+};
 
-pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);const[x,y]=pt(e);pc.beginPath();pc.moveTo(x,y);pc.lineTo(x+.1,y+.1);pc.stroke();hasPad=true;if($("noUndo").checked)$("wipe").disabled=true;syncFog()};
-pad.onpointermove=e=>{if(!drawing)return;const[x,y]=pt(e);pc.lineTo(x,y);pc.stroke()};
-pad.onpointerup=pad.onpointercancel=()=>{if(!drawing)return;drawing=false;compare()};
-
-const source=()=>hasPhoto||(hasPad?pad:null);
-function fit(c,img,w,h){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k)}
-
-function coverageScore(src){
-  const a=document.createElement("canvas");a.width=80;a.height=65;const ac=a.getContext("2d");
-  ac.fillStyle="#fff";ac.fillRect(0,0,80,65);fit(ac,src,80,65);
-  const b=document.createElement("canvas");b.width=80;b.height=65;const bc=b.getContext("2d");
-  bc.fillStyle="#fff";bc.fillRect(0,0,80,65);bc.strokeStyle="#000";bc.lineWidth=3;
-  bc.strokeRect(18,12,44,44);
-  const ad=ac.getImageData(0,0,80,65).data,bd=bc.getImageData(0,0,80,65).data;
-  let ink=0,hit=0;
-  for(let i=0;i<ad.length;i+=4){const dark=ad[i]<210;if(dark){ink++;if(bd[i]<120)hit++}}
-  return ink?Math.min(99,Math.round(hit/ink*180)+20):0;
+function renderPalette(i){
+  const box=$("palette");box.innerHTML="";
+  T[i].pal.forEach(hex=>{
+    const d=document.createElement("button");d.className="swatch";d.style.background=hex;d.textContent=hex;
+    d.onclick=()=>{navigator.clipboard?.writeText(hex);$("copyMsg").textContent="Copied "+hex+"!";playNote(660,0.08,0.04,"sine")};
+    box.append(d);
+  });
 }
 
-function compare(){
-  const src=source();$("compare").hidden=!src;$("stamp").disabled=!src;if(!src)return;
-  drawExample(current,$("ref"));
-  const m=setup($("mine"),320,260);fit(m,src,320,260);
-  if(lastRun){$("prevBox").hidden=false;const p=setup($("prev"),320,260);fit(p,lastRun,320,260)}else $("prevBox").hidden=true;
-  const score=coverageScore(src);
-  $("scoreLine").textContent="Geometry coverage check (not AI): "+score+"% silhouette alignment";
-  overlay();
-}
-function overlay(){
-  const src=source();if(!src)return;
-  const o=setup($("overlay"),320,260);o.strokeStyle="#222";o.lineWidth=2;o.stroke(mugPath());
-  o.globalAlpha=$("alpha").value/100;fit(o,src,320,260);o.globalAlpha=1;
+function renderQuiz(i){
+  const t=T[i];$("quizQ").textContent=t.q;$("quizOpts").innerHTML="";
+  $("quizMsg").textContent=quizDone[t.n]?"Already nailed this quiz!":"";
+  t.opts.forEach((opt,idx)=>{
+    const b=document.createElement("button");b.className="ghost";b.textContent=opt;
+    b.onclick=()=>{
+      if(quizDone[t.n])return;
+      if(idx===t.a){quizDone[t.n]=true;S.xp+=75;S.quizWins++;keep("xp",S.xp);keep("quizWins",S.quizWins);
+        $("quizMsg").textContent="✅ Spot on! +75 XP";playNote(784,0.2,0.06,"triangle");refreshAll();}
+      else{$("quizMsg").textContent="❌ Not quite—try again!";playNote(220,0.15,0.05,"sawtooth")}
+    };
+    $("quizOpts").append(b);
+  });
 }
 
 function open(i,boss=null,mixName=null){
   stopTimer();clearTimeout(spinT);spinT=null;speechSynthesis?.cancel();
-  current=i;remix=mixName;blindPeek=false;
-  const t=T[i];$("lesson").hidden=false;
-  $("bossText").hidden=!boss;$("bossText").textContent=boss||"";
+  current=i;remix=mixName;const t=T[i];
+  $("lesson").hidden=false;$("bossText").hidden=!boss;$("bossText").textContent=boss||"";
   $("name").textContent=mixName?`${t.n} × ${mixName}`:t.n;
   $("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
   $("steps").innerHTML=t.s.map(x=>`<li>${x}</li>`).join("");
   $("note").value=S.notes[t.n]||"";$("stampMsg").textContent="";
-  hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;
-  resetPad();drawExample(i);setLen(demo?15:60);compare();syncFog();
+  hasPhoto=null;$("photo").value="";$("photoPreview").hidden=true;$("stamp").disabled=true;
+  drawExample(i);renderPalette(i);renderQuiz(i);setLen(demo?15:60);
   $("name").focus({preventScroll:true});
 }
 
-function showTime(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("level").classList.toggle("heat",Boolean(timer)&&left<=5)}
-function stopTimer(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);hud()}syncFog();showTime()}
+function showTime(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("level").classList.toggle("heat",Boolean(timer)&&left<=10)}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);hud()}showTime()}
 function setLen(s){stopTimer();len=left=s;showTime()}
 
 $("start").onclick=()=>{
-  if(timer)return;unlockAudio();if(!left)left=len;blindPeek=false;
-  timer=setInterval(()=>{left--;S.secs++;tick(left<=5?920:520,left<=5?.12:.04);showTime();hud();
-    if(!left){stopTimer();blindPeek=true;syncFog();compare();tick(740,.35);$("time").textContent="REVEALED!"}},1000);
-  syncFog();showTime();
+  if(timer)return;unlockAudio();if(!left)left=len;
+  timer=setInterval(()=>{left--;S.secs++;tick(left<=10?920:520,left<=10?.1:.04);showTime();hud();
+    if(!left){stopTimer();playNote(784,0.4,0.08,"triangle");$("time").textContent="TIME!"}},1000);
+  showTime();
 };
-$("pause").onclick=stopTimer;
-$("reset").onclick=()=>setLen(len);
-$("revealNow").onclick=()=>{blindPeek=true;S.xp=Math.max(0,S.xp-50);keep("xp",S.xp);syncFog();hud()};
+$("pause").onclick=stopTimer;$("reset").onclick=()=>setLen(len);
 document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLen(+b.dataset.s));
-$("newObject").onclick=()=>{$("object").textContent=objects[Math.floor(Math.random()*objects.length)]};
-$("wipe").onclick=()=>{resetPad();compare()};
-$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);hasPhoto=im;compare()};im.src=u};
-$("alpha").oninput=overlay;
 
 $("spin").onclick=()=>{
   if(spinT)return;stopTimer();
@@ -277,57 +408,85 @@ $("spin").onclick=()=>{
   spinT=setTimeout(()=>open(i),REDUCE?80:2700);
 };
 $("mashup").onclick=()=>{
-  const a=Math.floor(Math.random()*T.length);
-  let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;
-  open(a,"MASHUP: obey BOTH rules at once.",T[b].n);
+  const a=Math.floor(Math.random()*T.length);let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;
+  open(a,"MASHUP: combine BOTH techniques on one page!",T[b].n);
 };
 $("daily").onclick=()=>open(Math.floor(Date.now()/86400000)%T.length);
-$("boss").onclick=()=>open(3,"BOSS: Blind contour in 15s. No peeking.",null);
+$("boss").onclick=()=>open(3,"BOSS: Blind contour + 15s + non-dominant hand!",null);
 
-$("stamp").onclick=()=>{
-  const src=source();if(!src)return;
-  const n=T[current].n;
-  const t=document.createElement("canvas");t.width=160;t.height=120;const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,src,160,120);
-  lastRun=t.toDataURL("image/jpeg",.75);
-  S.thumbs[n]=lastRun;
-  if(!S.done.includes(n))S.done.push(n);
-  if(!S.days.includes(day()))S.days.push(day());
-  combo++;const gain=(remix?150:100)*Math.min(4,combo);S.xp+=gain;
-  keep("done",S.done);keep("thumbs",S.thumbs);keep("days",S.days);keep("xp",S.xp);
-  $("rematch").disabled=false;
-  $("stampMsg").textContent=`+${gain} XP! Combo ${combo}x.`;
-  passport();
-  if(!REDUCE){for(let i=0;i<16;i++){const s=document.createElement("span");s.className="confetti";s.textContent="🎨";s.style.left=Math.random()*95+"vw";document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+$("photo").onchange=()=>{
+  const f=$("photo").files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{hasPhoto=e.target.result;$("photoPreview").src=hasPhoto;$("photoPreview").hidden=false;$("stamp").disabled=false};
+  r.readAsDataURL(f);
 };
 
-$("rematch").onclick=()=>{const im=new Image();im.onload=()=>{lastRun=im;open(current,remix?"REMATCH MASHUP":null,remix)};im.src=lastRun||S.thumbs[T[current].n]||""};
+["vChaos","vSpeed","vPride"].forEach(id=>{
+  $(id).oninput=()=>{$(id+"Val").textContent=$(id).value};
+});
+
+function awardStamp(withPhoto){
+  const n=T[current].n;
+  if(withPhoto&&hasPhoto){S.thumbs[n]=hasPhoto;S.photos++;keep("thumbs",S.thumbs);keep("photos",S.photos)}
+  if(!S.done.includes(n))S.done.push(n);
+  if(!S.days.includes(day()))S.days.push(day());
+  combo++;
+  let gain=(remix?150:100)*Math.min(4,combo);
+  if(doubleXP){gain*=2;doubleXP=false;$("shieldTag").hidden=true}
+  S.xp+=gain;
+  keep("done",S.done);keep("days",S.days);keep("xp",S.xp);
+  $("stampMsg").textContent=`+${gain} XP! Combo ${combo}x.`;
+  playNote(523.3,0.12,0.06,"triangle");setTimeout(()=>playNote(659.3,0.18,0.06,"triangle"),120);
+  refreshAll();
+  if(!REDUCE){for(let i=0;i<16;i++){const s=document.createElement("span");s.className="confetti";s.textContent=["🎨","✨","🏆","🎵"][i%4];s.style.left=Math.random()*95+"vw";document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+}
+$("stamp").onclick=()=>awardStamp(true);
+$("quickStamp").onclick=()=>awardStamp(false);
 $("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
 $("read").onclick=()=>{const u=new SpeechSynthesisUtterance(T[current].x);speechSynthesis.cancel();speechSynthesis.speak(u)};
 
-function drawCard(){
-  const cv=$("card");cv.width=600;cv.height=240;const c=cv.getContext("2d");
-  c.fillStyle="#7b2ff7";c.fillRect(0,0,600,240);c.fillStyle="#fff";c.font="bold 28px sans-serif";
-  c.fillText("Strokes Through Time",28,54);c.font="20px sans-serif";
-  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${streak()}d streak`,28,96);
-  if(demo){c.fillStyle="#ffe066";c.fillText("DEMO DATA",28,210)}
+function renderBadges(){
+  const w=$("badgesWall");w.innerHTML="";
+  BADGES.forEach(b=>{
+    const d=document.createElement("div");d.className="badge"+(b.ok(S)?" unlocked":"");
+    d.innerHTML=`<i>${b.i}</i><b>${b.n}</b><br>${b.desc}`;
+    w.append(d);
+  });
 }
-function passport(){
+
+function drawCard(){
+  const cv=$("card");cv.width=640;cv.height=280;const c=cv.getContext("2d");
+  const g=c.createLinearGradient(0,0,640,280);g.addColorStop(0,"#7b2ff7");g.addColorStop(1,"#ff5c8a");
+  c.fillStyle=g;c.fillRect(0,0,640,280);
+  c.fillStyle="#fff";c.font="bold 30px sans-serif";c.fillText("Strokes Through Time",28,50);
+  c.font="19px sans-serif";
+  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${streak()}d streak · ${BADGES.filter(b=>b.ok(S)).length}/${BADGES.length} badges`,28,90);
+  c.font="16px sans-serif";
+  c.fillText(`Vibe: Chaos ${$("vChaos").value}% · Speed ${$("vSpeed").value}% · Pride ${$("vPride").value}%`,28,125);
+  c.fillText(`Last slot: ${$("slotObj").textContent} / ${$("slotMood").textContent}`,28,155);
+  const icons=BADGES.filter(b=>b.ok(S)).map(b=>b.i).join(" ");
+  c.font="30px sans-serif";c.fillText(icons||"Start stamping to unlock badges!",28,225);
+  if(demo){c.fillStyle="#ffe066";c.font="bold 16px sans-serif";c.fillText("DEMO MODE",28,260)}
+}
+
+function refreshAll(){
   $("passport").innerHTML="";
   T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b)});
   $("bar").max=T.length;$("bar").value=S.done.length;
   $("count").textContent=`${S.done.length}/${T.length} stamps · ${S.xp} XP`;
-  $("boss").disabled=S.done.length<3;hud();drawCard();
+  $("boss").disabled=S.done.length<3;
+  hud();renderBadges();drawCard();
 }
 
 $("save").onclick=()=>{const a=document.createElement("a");a.href=$("card").toDataURL();a.download="passport.png";a.click();$("msg").textContent="Downloaded."};
-$("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps & ${S.xp} XP in Strokes Through Time.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
-$("clear").onclick=()=>{if(!confirm("Wipe progress?"))return;combo=0;lastRun=null;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
-$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,5).map(x=>x.n),notes:{},thumbs:{},days:[day()],secs:900,xp:650}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
+$("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps, ${S.xp} XP & ${BADGES.filter(b=>b.ok(S)).length} badges in Strokes Through Time!`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
+$("clear").onclick=()=>{if(!confirm("Wipe all progress?"))return;combo=0;doubleXP=false;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0,quizWins:0,buys:0,photos:0};Object.keys(S).forEach(k=>keep(k,S[k]));refreshAll()};
+$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,6).map(x=>x.n),notes:{},thumbs:{},days:[day()],secs:900,xp:650,quizWins:2,buys:1,photos:1}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);refreshAll()};
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
 let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
 $("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
 
-S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0);drawWheel();passport();
+S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0);drawWheel();refreshAll();
 </script>
 </body>
 </html>
