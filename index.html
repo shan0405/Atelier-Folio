@@ -3,43 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strokes Through Time — Photo Lens</title>
+<title>Strokes Through Time — Photo FX Edition</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;line-height:1.5;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px)}
-main{max-width:680px;margin:auto;padding:16px}
+main{max-width:660px;margin:auto;padding:16px}
 h1{text-align:center;margin:8px 0;color:#7b2ff7}
 .card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0002}
-button{font:inherit;border:0;border-radius:999px;padding:9px 15px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer}
+button{font:inherit;border:0;border-radius:999px;padding:9px 15px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer;transition:transform .08s ease}
+button:active:not(:disabled){transform:scale(.96)}
 button.alt{background:#ff5c8a}
 button.ghost{background:#ece6f8;color:#2b1b3d}
-button:disabled{opacity:.45;cursor:default}
 .center{text-align:center}
-.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
 .pill{background:#f7f2ff;border-radius:12px;padding:8px;text-align:center}
 .pill b{display:block;font-size:1.15em;color:#7b2ff7}
-#wheelBox{position:relative;width:270px;height:270px;overflow:hidden;margin:auto}
-#wheel{display:block;width:270px;height:270px;border-radius:50%;pointer-events:none;transition:transform 2.6s cubic-bezier(.15,.7,.2,1)}
-#pointer{position:absolute;left:122px;top:-4px;font-size:26px;color:#1d1030;text-shadow:0 0 3px #fff}
-.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
-figure{margin:0;text-align:center}
-canvas.view{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:12px}
+#wheelBox{position:relative;width:280px;height:280px;overflow:hidden;margin:auto}
+#wheel{display:block;width:280px;height:280px;border-radius:50%;pointer-events:none;transition:transform 2.6s cubic-bezier(.15,.7,.2,1)}
+#pointer{position:absolute;left:127px;top:-4px;line-height:1;color:#1d1030;text-shadow:0 0 3px #fff;font-size:26px}
 .tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-weight:700}
+.tag.heat{background:#ff5c8a;color:#fff;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
+#time{font-size:44px;font-variant-numeric:tabular-nums;margin:4px}
 progress{width:100%;height:16px;accent-color:#ff5c8a}
-#passport button{background:#eee;color:#444}
+#passport button{background:#eee;color:#444;font-size:.88em;padding:7px 11px}
 #passport button.done{background:#06d6a0;color:#043}
+textarea{width:100%;font:inherit;border-radius:10px;padding:8px}
 body.dark{background:#17111f;color:#f3eaff}
 body.dark .card,body.dark .pill{background:#2a2038;color:#f3eaff}
 body.dark h1,body.dark .pill b{color:#c9a4ff}
 body.dark button.ghost{background:#3b2d52;color:#f3eaff}
-@media (prefers-reduced-motion:reduce){#wheel{transition:none}}
+.confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>figure{flex:1 1 200px;margin:0;text-align:center}
+canvas.view,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:12px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+label{display:block;margin:4px 0;font-size:.92em}
+input[type=range]{width:100%}
+.banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#wheel,.tag.heat{transition:none;animation:none}.confetti{display:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>Strokes Through Time</h1>
-<p class="center">Upload any object photo, spin the wheel, and transform it live in your browser.</p>
-
+<p class="center">Spin a style, upload any object photo, and watch code transform it into art—complete with live audio feedback.</p>
 <div class="center">
   <button id="dark" class="ghost">Dark mode</button>
   <button id="bigger" class="ghost">A+</button>
@@ -47,373 +58,460 @@ body.dark button.ghost{background:#3b2d52;color:#f3eaff}
   <button id="demo" class="alt" aria-pressed="false">Demo / Judge Mode</button>
 </div>
 
-<div class="hud">
+<p class="banner" id="demoBanner" hidden>DEMO MODE: sample data. Real progress untouched.</p>
+<p class="banner" id="warn" role="alert" hidden></p>
+
+<div class="hud" aria-label="Session stats">
   <div class="pill"><span id="xp">0</span><b>XP</b></div>
   <div class="pill"><span id="combo">0x</span><b>Combo</b></div>
-  <div class="pill"><span id="stampCount">0/20</span><b>Stamped</b></div>
+  <div class="pill"><span id="streak">0d</span><b>Streak</b></div>
+  <div class="pill"><span id="mins">0m</span><b>Timed</b></div>
 </div>
 
 <div class="card center">
-  <div id="wheelBox">
-    <div id="pointer" aria-hidden="true">&#9660;</div>
-    <canvas id="wheel" width="540" height="540"></canvas>
-  </div>
-  <button id="spin">Spin &amp; Transform</button>
-  <button id="mashup" class="alt">Mashup 2 Styles</button>
-  <button id="daily" class="ghost">Daily Style</button>
+  <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="560" height="560"></canvas></div>
+  <button id="spin">Spin Style (20)</button>
+  <button id="mashup" class="alt">Mashup Remix</button>
+  <button id="daily" class="ghost">Daily</button>
+  <button id="boss" disabled>Boss (3 stamps)</button>
 </div>
 
-<div class="card">
-  <label><b>1. Add your object photo:</b> <input type="file" id="photo" accept="image/*"></label>
+<div class="card" id="lesson" hidden>
+  <p class="banner" id="bossText" hidden></p>
+  <h2 id="name" tabindex="-1"></h2>
+  <span class="tag" id="level"></span>
+  <p id="story"></p>
+  <button id="read" class="ghost" aria-pressed="false">Read aloud</button>
+  <p><b>Tip:</b> <span id="tip"></span></p>
+
+  <h3>1. Pick or upload your object photo</h3>
   <div class="center">
-    <button class="ghost sample" data-s="mug">Sample: Mug</button>
-    <button class="ghost sample" data-s="orb">Sample: Neon Orb</button>
-    <button class="ghost sample" data-s="waves">Sample: Waves</button>
+    <input type="file" id="photo" accept="image/*" aria-label="Upload your object picture">
+    <button id="sampleMug" class="ghost">Use built-in mug</button>
+    <button id="samplePlant" class="ghost">Use built-in plant</button>
+    <button id="sampleCat" class="ghost">Use built-in geometric star</button>
   </div>
 
-  <h2 id="title" class="center">Hatching</h2>
-  <p class="center"><span class="tag" id="badge">Classic</span> <span id="desc">Parallel ink lines build shadow along dark regions.</span></p>
-  <label>Intensity: <span id="intVal">75%</span> <input type="range" id="intensity" min="15" max="100" value="75"></label>
-
-  <div class="stage">
-    <figure><canvas id="orig" class="view" width="420" height="320"></canvas><figcaption>Original object</figcaption></figure>
-    <figure><canvas id="out" class="view" width="420" height="320"></canvas><figcaption>Transformed output</figcaption></figure>
+  <h3>2. Live Art Engine (code-rendered!)</h3>
+  <div class="row">
+    <figure><canvas id="orig" class="view" width="320" height="240"></canvas><figcaption>Original photo</figcaption></figure>
+    <figure><canvas id="artOut" class="view" width="320" height="240"></canvas><figcaption id="artLabel">Transformed</figcaption></figure>
   </div>
 
-  <div class="center" style="margin-top:12px">
-    <button id="stamp" class="alt">Stamp to Passport (+100 XP)</button>
-    <button id="download" class="ghost">Download Result</button>
-    <p id="status" role="status"></p>
+  <div class="controls">
+    <label>Style Intensity / Detail <input type="range" id="detail" min="4" max="20" value="10"></label>
+    <label>Contrast / Threshold <input type="range" id="contrast" min="60" max="200" value="125"></label>
+    <label>Split Compare Reveal <input type="range" id="split" min="0" max="100" value="100"></label>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="beat" checked> Synth beat & sound FX</label>
+  </div>
+  <div class="center">
+    <button id="reRender" class="ghost">Re-roll variation</button>
+    <button id="dlArt" class="ghost">Save transformed PNG</button>
+    <button id="soundArt" class="alt">Play image melody</button>
+  </div>
+
+  <h3>3. Beat Timer Challenge</h3>
+  <div class="center">
+    <button class="len" data-s="15">15s Blitz</button>
+    <button class="len" data-s="60">1m</button>
+    <button class="len" data-s="180">3m</button>
+    <div id="time">1:00</div>
+    <button id="start">Start</button><button id="pause" class="ghost">Pause</button><button id="reset" class="ghost">Reset</button>
+  </div>
+
+  <label for="note">Reflection note (what changed when transformed?):</label>
+  <textarea id="note" rows="2"></textarea>
+  <div class="center">
+    <button id="stamp" class="alt">Stamp Passport (+XP)</button>
+    <p id="stampMsg" role="status"></p>
   </div>
 </div>
 
 <div class="card">
-  <h2>Art Passport (20 Elements)</h2>
-  <progress id="bar" max="20" value="0"></progress>
+  <h2>Passport (20 Styles)</h2>
+  <progress id="bar" value="0"></progress>
+  <p id="count"></p>
   <div id="passport"></div>
-  <button id="clear" class="alt">Clear progress</button>
+  <p class="center"><canvas id="card"></canvas></p>
+  <button id="save">Download card</button>
+  <button id="share" class="ghost">Share</button>
+  <button id="clear" class="alt">Reset progress</button>
 </div>
+<p class="center"><small id="msg" role="status"></small></p>
 </main>
 
 <script>
-const STYLES = [
-  // Original 12
-  {n:"Hatching",t:"Classic",d:"Parallel diagonal strokes carved into shadow zones."},
-  {n:"Cross-hatching",t:"Classic",d:"Intersecting line grids for deeper tonal weight."},
-  {n:"Pointillism",t:"Classic",d:"Dense colored dots that blend from a distance."},
-  {n:"Blind contour",t:"Classic",d:"High-contrast shaky edge trace without looking back."},
-  {n:"Chiaroscuro",t:"Classic",d:"Dramatic spotlight contrast with crushed darks."},
-  {n:"Gesture",t:"Classic",d:"Sweeping motion smears following strong edges."},
-  {n:"Continuous line",t:"Classic",d:"Single-tone looped contour illusion."},
-  {n:"Scribble shading",t:"Classic",d:"Restless micro-loops layered over midtones."},
-  {n:"Negative space",t:"Classic",d:"Inverted cutout silhouette framing the subject."},
-  {n:"Silhouette",t:"Classic",d:"Hard two-value shadow mask."},
-  {n:"Cross-contour",t:"Classic",d:"Curved scan-ribs following brightness shifts."},
-  {n:"Grid method",t:"Classic",d:"Segmented drafting squares with framed cells."},
-  // 8 new elements
-  {n:"Halftone",t:"New",d:"Print-shop dot matrix scaled by luminance."},
-  {n:"Duotone",t:"New",d:"Two-ink split mapping shadows to violet and highlights to coral."},
-  {n:"Posterize",t:"New",d:"Flat screenprint color bands."},
-  {n:"Edge Ink",t:"New",d:"Crisp Sobel-style line extraction on white paper."},
-  {n:"ASCII Mosaic",t:"New",d:"Typography density grid built from your photo."},
-  {n:"Glitch Shift",t:"New",d:"RGB channel displacement with scanline tears."},
-  {n:"Solarize",t:"New",d:"Sabattier tonal reversal above a threshold."},
-  {n:"Pixelate",t:"New",d:"Chunky arcade mosaic blocks."}
+const T=[
+{n:"Hatching",l:"Easy",tip:"Tighter line spacing reads as deeper shadow.",x:"Parallel strokes build tone without blending."},
+{n:"Cross-hatching",l:"Easy",tip:"Crossing layers lock in dark core shadows.",x:"Intersecting line grids sculpt volume."},
+{n:"Pointillism",l:"Patient",tip:"Dots blend optically when you step back.",x:"Georges Seurat pioneered pure color dots."},
+{n:"Blind contour",l:"Hard",tip:"Jittery wandering lines capture raw honesty.",x:"Traces edges without autopilot symmetry."},
+{n:"Chiaroscuro",l:"Medium",tip:"Strong light/dark split creates instant drama.",x:"Caravaggio turned ordinary scenes theatrical."},
+{n:"Gesture",l:"Blitz",tip:"Loose overlapping arcs imply fast motion.",x:"Action and flow before tiny details."},
+{n:"Continuous line",l:"Hard",tip:"One unbroken path links the entire form.",x:"Pablo Picasso distilled animals into single strokes."},
+{n:"Scribble shading",l:"Easy",tip:"Dense micro-loops pool inside shadows.",x:"Giacometti used restless loops to feel alive."},
+{n:"Negative space",l:"Medium",tip:"Invert focus—highlight what surrounds the object.",x:"Seeing background shapes sharpens proportions."},
+{n:"Silhouette",l:"Easy",tip:"Solid crisp borders test instant readability.",x:"Pure outline carries maximum visual weight."},
+{n:"Cross-contour",l:"Medium",tip:"Ribbed lines wrap like topographic bands.",x:"Curving stripes prove 3D volume."},
+{n:"Grid method",l:"Medium",tip:"Break complex photos into bite-size tiles.",x:"Renaissance artists measured with squared frames."},
+{n:"Halftone Pop",l:"Fun",tip:"Big dots in darks, tiny dots in lights.",x:"Classic comic book printmaking magic."},
+{n:"ASCII Art",l:"Hard",tip:"Every shade becomes a typewriter character.",x:"Early terminal artists painted with text grids."},
+{n:"Pixel Mosaic",l:"Fun",tip:"Blocky colors turn photos into retro sprites.",x:"8-bit graphics force bold color choices."},
+{n:"Stained Glass",l:"Medium",tip:"Dark leading borders isolate vivid color cells.",x:"Cathedral windows turn light into geometry."},
+{n:"Neon Edge",l:"Hard",tip:"Bright contours pop over a pitch-dark void.",x:"Edge detection reveals hidden structure."},
+{n:"Risograph",l:"Fun",tip:"Offset cyan & magenta layers give print charm.",x:"Misaligned ink plates feel tactile and bold."},
+{n:"Thermal Heat",l:"Medium",tip:"Brightness maps to infrared fire hues.",x:"Scientific imaging doubles as striking art."},
+{n:"Oil Pastel",l:"Easy",tip:"Short angled dabs mimic thick waxy pigment.",x:"Broad strokes catch texture and warmth."}
 ];
+const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607","#f15bb5","#00bbf9","#00f5d4","#fee440"];
+const $=id=>document.getElementById(id);
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let demo=false,S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,combo=0,seed=1;
+let srcCanvas=document.createElement("canvas");srcCanvas.width=320;srcCanvas.height=240;
 
-const colors = ["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
-const $ = id => document.getElementById(id);
-let current = 0, mix = null, turn = 0, combo = 0, demo = false;
-let state = JSON.parse(localStorage.getItem("stt_photo_v1") || '{"done":[],"xp":0}');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch{return d}};
+const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch{warn("Storage blocked; session only.");return false}};
+function warn(t){$("warn").textContent=t;$("warn").hidden=false}
+const readState=()=>({done:load("done",[]).filter(n=>T.some(t=>t.n===n)),notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),xp:load("xp",0)});
 
-const origCv = $("orig"), outCv = $("out");
-const srcWork = document.createElement("canvas"); srcWork.width = 420; srcWork.height = 320;
-const sw = srcWork.getContext("2d");
+const DPR=window.devicePixelRatio||1;
+function drawWheel(){
+  const cv=$("wheel");cv.width=Math.round(560*DPR);cv.height=Math.round(560*DPR);
+  const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);
+  const a=2*Math.PI/T.length;
+  T.forEach((t,i)=>{
+    const s=-Math.PI/2+i*a;
+    c.beginPath();c.moveTo(280,280);c.arc(280,280,274,s,s+a);c.fillStyle=colors[i%colors.length];c.fill();
+    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";
+    c.font="bold 15px sans-serif";c.textAlign="right";c.fillText(t.n,258,5);c.restore();
+  });
+}
+
+const day=(d=new Date())=>d.toISOString().slice(0,10);
+function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
+function hud(){$("xp").textContent=S.xp;$("combo").textContent=combo+"x";$("streak").textContent=streak()+"d";$("mins").textContent=Math.floor(S.secs/60)+"m"}
+
+let audio=null;
+function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
+function tick(freq=520,dur=.06){if(!audio||!$("beat").checked)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+
+function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 
 function drawSample(kind){
-  const c = origCv.getContext("2d");
-  c.clearRect(0,0,420,320);
-  if(kind === "orb"){
-    const g = c.createRadialGradient(210,160,20,210,160,130);
-    g.addColorStop(0,"#fff6b3"); g.addColorStop(.5,"#ff5c8a"); g.addColorStop(1,"#2b1b3d");
-    c.fillStyle = "#1b1426"; c.fillRect(0,0,420,320);
-    c.fillStyle = g; c.beginPath(); c.arc(210,160,115,0,Math.PI*2); c.fill();
-  } else if(kind === "waves"){
-    c.fillStyle = "#dff6ff"; c.fillRect(0,0,420,320);
-    for(let y=40;y<300;y+=28){
-      c.strokeStyle = y%56===0?"#0077b6":"#00b4d8"; c.lineWidth = 10; c.beginPath();
-      for(let x=0;x<=420;x+=12){const py = y + Math.sin(x*.03 + y*.1)*16; x===0?c.moveTo(x,py):c.lineTo(x,py)}
-      c.stroke();
-    }
-  } else {
-    c.fillStyle = "#fff7ea"; c.fillRect(0,0,420,320);
-    c.fillStyle = "#ff9f1c"; c.beginPath(); c.roundRect(120,75,150,175,22); c.fill();
-    c.strokeStyle = "#7b2ff7"; c.lineWidth = 18; c.beginPath(); c.arc(270,160,46,-Math.PI/2,Math.PI/2); c.stroke();
-    c.fillStyle = "#3a2c00"; c.beginPath(); c.ellipse(195,82,75,18,0,0,Math.PI*2); c.fill();
+  const c=srcCanvas.getContext("2d");
+  const g=c.createLinearGradient(0,0,320,240);
+  if(kind==="mug"){
+    g.addColorStop(0,"#ffe8c8");g.addColorStop(1,"#f2b5d4");c.fillStyle=g;c.fillRect(0,0,320,240);
+    c.fillStyle="#5a2a82";c.beginPath();c.ellipse(160,192,75,18,0,0,7);c.fill();
+    c.fillStyle="#ff5c8a";c.fillRect(105,72,100,115);
+    c.beginPath();c.ellipse(155,72,50,15,0,0,7);c.fillStyle="#fff";c.fill();
+    c.strokeStyle="#ff5c8a";c.lineWidth=14;c.beginPath();c.arc(206,128,28,-Math.PI/2,Math.PI/2);c.stroke();
+    c.fillStyle="#5e3023";c.beginPath();c.ellipse(155,72,42,10,0,0,7);c.fill();
+  }else if(kind==="plant"){
+    g.addColorStop(0,"#d8f3dc");g.addColorStop(1,"#95d5b2");c.fillStyle=g;c.fillRect(0,0,320,240);
+    c.fillStyle="#e07a5f";c.beginPath();c.moveTo(118,150);c.lineTo(202,150);c.lineTo(188,215);c.lineTo(132,215);c.closePath();c.fill();
+    c.fillStyle="#2d6a4f";
+    for(let i=-2;i<=2;i++){c.save();c.translate(160,148);c.rotate(i*.35);c.beginPath();c.ellipse(0,-48,18,46,0,0,7);c.fill();c.restore()}
+  }else{
+    g.addColorStop(0,"#1d1135");g.addColorStop(1,"#4b2b7f");c.fillStyle=g;c.fillRect(0,0,320,240);
+    c.fillStyle="#fee440";c.beginPath();
+    for(let i=0;i<10;i++){const r=i%2?38:85,a=i*Math.PI/5-Math.PI/2;c.lineTo(160+Math.cos(a)*r,120+Math.sin(a)*r)}
+    c.closePath();c.fill();
+    c.fillStyle="#00bbf9";c.beginPath();c.arc(160,120,24,0,7);c.fill();
   }
-  syncSource();
+  syncOrigAndRender();
 }
 
-function syncSource(){
-  sw.clearRect(0,0,420,320);
-  sw.drawImage(origCv,0,0,420,320);
-  render();
+function syncOrigAndRender(){
+  const o=$("orig").getContext("2d");o.clearRect(0,0,320,240);o.drawImage(srcCanvas,0,0,320,240);
+  renderArt();
 }
 
-function applyStyle(ctx, name, amt){
-  const w = 420, h = 320;
-  const img = sw.getImageData(0,0,w,h);
-  const d = img.data;
-  const out = ctx.createImageData(w,h);
-  const od = out.data;
-
-  const lum = (x,y)=>{
-    x = Math.max(0,Math.min(w-1,x)); y = Math.max(0,Math.min(h-1,y));
-    const i = (y*w+x)*4;
-    return 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+function applyStyleToCanvas(name,src,outCtx,w,h,step,thr){
+  const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;
+  const tc=tmp.getContext("2d");tc.drawImage(src,0,0,w,h);
+  const d=tc.getImageData(0,0,w,h).data;
+  const lum=(x,y)=>{
+    const i=(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))*4;
+    return .299*d[i]+.587*d[i+1]+.114*d[i+2];
+  };
+  const rgb=(x,y)=>{
+    const i=(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))*4;
+    return [d[i],d[i+1],d[i+2]];
   };
 
-  ctx.fillStyle = "#fffdf5";
-  ctx.fillRect(0,0,w,h);
+  outCtx.fillStyle="#fffdf5";outCtx.fillRect(0,0,w,h);
+  outCtx.lineCap="round";outCtx.lineJoin="round";
 
-  if(name === "Edge Ink" || name === "Blind contour"){
+  if(name==="Hatching"||name==="Cross-hatching"){
+    outCtx.strokeStyle="#231942";outCtx.lineWidth=1.2;
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+      const l=lum(x,y);
+      if(l<thr+30){outCtx.beginPath();outCtx.moveTo(x,y+step);outCtx.lineTo(x+step,y);outCtx.stroke()}
+      if(name==="Cross-hatching"&&l<thr-25){outCtx.beginPath();outCtx.moveTo(x,y);outCtx.lineTo(x+step,y+step);outCtx.stroke()}
+    }
+  }else if(name==="Pointillism"){
+    for(let y=0;y<h;y+=Math.max(4,step-2))for(let x=0;x<w;x+=Math.max(4,step-2)){
+      const [r,g,b]=rgb(x,y);
+      outCtx.fillStyle=`rgb(${r},${g},${b})`;
+      outCtx.beginPath();outCtx.arc(x+(rand()-.5)*4,y+(rand()-.5)*4,Math.max(2,step*.48),0,7);outCtx.fill();
+    }
+  }else if(name==="Blind contour"){
+    outCtx.strokeStyle="#1d1030";outCtx.lineWidth=1.8;outCtx.beginPath();let started=false;
+    for(let y=2;y<h-2;y+=step)for(let x=2;x<w-2;x+=step){
+      if(Math.abs(lum(x,y)-lum(x+step,y))>28||Math.abs(lum(x,y)-lum(x,y+step))>28){
+        const jx=x+(rand()-.5)*7,jy=y+(rand()-.5)*7;
+        if(!started){outCtx.moveTo(jx,jy);started=true}else outCtx.lineTo(jx,jy);
+      }
+    }
+    outCtx.stroke();
+  }else if(name==="Chiaroscuro"){
+    const img=outCtx.createImageData(w,h);
+    for(let i=0;i<d.length;i+=4){
+      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+      const v=l>thr?255:l>thr-45?130:18;
+      img.data[i]=v;img.data[i+1]=v>200?244:v>100?108:15;img.data[i+2]=v>200?214:v>100?92:28;img.data[i+3]=255;
+    }
+    outCtx.putImageData(img,0,0);
+  }else if(name==="Gesture"){
+    outCtx.lineWidth=1.6;
+    for(let k=0;k<420;k++){
+      const x=rand()*w,y=rand()*h,l=lum(x|0,y|0);
+      if(l<thr+50){
+        const [r,g,b]=rgb(x|0,y|0);
+        outCtx.strokeStyle=`rgba(${r},${g},${b},.65)`;
+        outCtx.beginPath();outCtx.moveTo(x,y);outCtx.quadraticCurveTo(x+(rand()-.5)*36,y+(rand()-.5)*36,x+(rand()-.5)*46,y+(rand()-.5)*46);outCtx.stroke();
+      }
+    }
+  }else if(name==="Continuous line"){
+    outCtx.strokeStyle="#2b1b3d";outCtx.lineWidth=1.4;outCtx.beginPath();
+    let x=w/2,y=h/2;outCtx.moveTo(x,y);
+    for(let k=0;k<550;k++){
+      let bx=x,by=y,best=255;
+      for(let j=0;j<8;j++){const nx=Math.max(4,Math.min(w-4,x+(rand()-.5)*32)),ny=Math.max(4,Math.min(h-4,y+(rand()-.5)*32)),nl=lum(nx|0,ny|0);if(nl<best){best=nl;bx=nx;by=ny}}
+      x=bx;y=by;outCtx.lineTo(x,y);
+    }
+    outCtx.stroke();
+  }else if(name==="Scribble shading"){
+    outCtx.strokeStyle="#222";outCtx.lineWidth=1;
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+      const l=lum(x,y),loops=Math.max(0,Math.floor((255-l)/60));
+      for(let k=0;k<loops;k++){outCtx.beginPath();outCtx.ellipse(x+(rand()-.5)*step,y+(rand()-.5)*step,step*.5,step*.35,rand()*3,0,6);outCtx.stroke()}
+    }
+  }else if(name==="Negative space"){
+    const img=outCtx.createImageData(w,h);
+    for(let i=0;i<d.length;i+=4){
+      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+      const bg=l>thr;
+      img.data[i]=bg?20:255;img.data[i+1]=bg?20:253;img.data[i+2]=bg?35:245;img.data[i+3]=255;
+    }
+    outCtx.putImageData(img,0,0);
+  }else if(name==="Silhouette"){
+    const img=outCtx.createImageData(w,h);
+    for(let i=0;i<d.length;i+=4){
+      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+      const fg=l<thr;
+      img.data[i]=fg?25:255;img.data[i+1]=fg?18:245;img.data[i+2]=fg?42:232;img.data[i+3]=255;
+    }
+    outCtx.putImageData(img,0,0);
+  }else if(name==="Cross-contour"){
+    outCtx.strokeStyle="#4b1b9b";outCtx.lineWidth=1.4;
+    for(let y=6;y<h;y+=step){
+      outCtx.beginPath();
+      for(let x=0;x<w;x+=4){const dy=(128-lum(x,y))/18;if(!x)outCtx.moveTo(x,y+dy);else outCtx.lineTo(x,y+dy)}
+      outCtx.stroke();
+    }
+  }else if(name==="Grid method"){
+    outCtx.drawImage(src,0,0,w,h);
+    outCtx.strokeStyle="#7b2ff7aa";outCtx.lineWidth=1.2;
+    for(let x=0;x<=w;x+=step*3){outCtx.beginPath();outCtx.moveTo(x,0);outCtx.lineTo(x,h);outCtx.stroke()}
+    for(let y=0;y<=h;y+=step*3){outCtx.beginPath();outCtx.moveTo(0,y);outCtx.lineTo(w,y);outCtx.stroke()}
+  }else if(name==="Halftone Pop"){
+    outCtx.fillStyle="#ffe66d";outCtx.fillRect(0,0,w,h);outCtx.fillStyle="#1d1030";
+    for(let y=step/2;y<h;y+=step)for(let x=step/2;x<w;x+=step){
+      const r=(255-lum(x|0,y|0))/255*(step*.58);
+      if(r>.8){outCtx.beginPath();outCtx.arc(x,y,r,0,7);outCtx.fill()}
+    }
+  }else if(name==="ASCII Art"){
+    const chars="@#%WM*+=-:. ";
+    outCtx.fillStyle="#10131a";outCtx.fillRect(0,0,w,h);
+    outCtx.fillStyle="#06d6a0";outCtx.font=`bold ${step}px monospace`;
+    for(let y=step;y<h;y+=step)for(let x=0;x<w;x+=step*.68){
+      const ch=chars[Math.min(chars.length-1,Math.floor(lum(x|0,y|0)/256*chars.length))];
+      outCtx.fillText(ch,x,y);
+    }
+  }else if(name==="Pixel Mosaic"){
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+      const [r,g,b]=rgb(x,y);outCtx.fillStyle=`rgb(${r},${g},${b})`;outCtx.fillRect(x,y,step,step);
+    }
+  }else if(name==="Stained Glass"){
+    outCtx.strokeStyle="#120b1f";outCtx.lineWidth=2;
+    for(let y=0;y<h;y+=step*1.6)for(let x=0;x<w;x+=step*1.6){
+      const [r,g,b]=rgb(x,y);outCtx.fillStyle=`rgb(${r},${g},${b})`;
+      outCtx.beginPath();outCtx.rect(x+(rand()-.5)*4,y+(rand()-.5)*4,step*1.5,step*1.5);outCtx.fill();outCtx.stroke();
+    }
+  }else if(name==="Neon Edge"){
+    outCtx.fillStyle="#0b0614";outCtx.fillRect(0,0,w,h);
+    const img=outCtx.getImageData(0,0,w,h);
     for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-      const gx = -lum(x-1,y-1)+lum(x+1,y-1)-2*lum(x-1,y)+2*lum(x+1,y)-lum(x-1,y+1)+lum(x+1,y+1);
-      const gy = -lum(x-1,y-1)-2*lum(x,y-1)-lum(x+1,y-1)+lum(x-1,y+1)+2*lum(x,y+1)+lum(x+1,y+1);
-      const edge = Math.hypot(gx,gy) * (amt/65);
-      const v = edge > 55 ? 20 : 252;
-      const i = (y*w+x)*4;
-      od[i]=od[i+1]=od[i+2]=v; od[i+3]=255;
+      const e=Math.abs(lum(x,y)-lum(x+1,y))+Math.abs(lum(x,y)-lum(x,y+1));
+      if(e>28){const i=(y*w+x)*4;img.data[i]=Math.min(255,e*3);img.data[i+1]=240;img.data[i+2]=255;img.data[i+3]=255}
     }
-    ctx.putImageData(out,0,0);
-    if(name === "Blind contour"){ctx.save();ctx.translate(2.5,-2);ctx.globalAlpha=.35;ctx.drawImage(outCv,0,0);ctx.restore()}
-    return;
-  }
-
-  if(name === "Duotone"){
+    outCtx.putImageData(img,0,0);
+  }else if(name==="Risograph"){
+    outCtx.fillStyle="#fffdf5";outCtx.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+      const l=lum(x,y);
+      if(l<thr+20){outCtx.fillStyle="rgba(0,187,249,.65)";outCtx.fillRect(x-3,y-2,step-1,step-1)}
+      if(l<thr){outCtx.fillStyle="rgba(255,92,138,.65)";outCtx.fillRect(x+3,y+2,step-1,step-1)}
+    }
+  }else if(name==="Thermal Heat"){
+    const img=outCtx.createImageData(w,h);
     for(let i=0;i<d.length;i+=4){
-      const t = (0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])/255;
-      od[i]   = 43 + t*(255-43);
-      od[i+1] = 27 + t*(92-27);
-      od[i+2] = 61 + t*(138-61);
-      od[i+3] = 255;
+      const t=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;
+      img.data[i]=Math.min(255,t*510);img.data[i+1]=Math.sin(t*Math.PI)*220;img.data[i+2]=(1-t)*255;img.data[i+3]=255;
     }
-    ctx.putImageData(out,0,0); return;
-  }
-
-  if(name === "Solarize"){
-    const thresh = 255 - amt*1.4;
-    for(let i=0;i<d.length;i+=4){
-      for(let c=0;c<3;c++){const v=d[i+c]; od[i+c]=v>thresh?255-v:v}
-      od[i+3]=255;
+    outCtx.putImageData(img,0,0);
+  }else if(name==="Oil Pastel"){
+    for(let y=0;y<h;y+=step*.8)for(let x=0;x<w;x+=step*.8){
+      const [r,g,b]=rgb(x|0,y|0);outCtx.strokeStyle=`rgb(${r},${g},${b})`;outCtx.lineWidth=step*.65;
+      outCtx.beginPath();outCtx.moveTo(x-4,y+4);outCtx.lineTo(x+step*.5,y-3);outCtx.stroke();
     }
-    ctx.putImageData(out,0,0); return;
-  }
-
-  if(name === "Posterize"){
-    const levels = Math.max(2, Math.round(8 - amt/18));
-    for(let i=0;i<d.length;i+=4){
-      for(let c=0;c<3;c++) od[i+c] = Math.round(Math.round(d[i+c]/255*(levels-1))*(255/(levels-1)));
-      od[i+3]=255;
-    }
-    ctx.putImageData(out,0,0); return;
-  }
-
-  if(name === "Glitch Shift"){
-    const shift = Math.round(amt/4);
-    for(let y=0;y<h;y++){
-      const tear = (y%24===0)?shift:0;
-      for(let x=0;x<w;x++){
-        const i=(y*w+x)*4;
-        const ir=(y*w+Math.min(w-1,x+shift+tear))*4;
-        const ib=(y*w+Math.max(0,x-shift))*4;
-        od[i]=d[ir]; od[i+1]=d[i+1]; od[i+2]=d[ib+2]; od[i+3]=255;
-      }
-    }
-    ctx.putImageData(out,0,0); return;
-  }
-
-  if(name === "Pixelate"){
-    const size = Math.max(4, Math.round(amt/4));
-    for(let y=0;y<h;y+=size)for(let x=0;x<w;x+=size){
-      const i=(y*w+x)*4;
-      ctx.fillStyle=`rgb(${d[i]},${d[i+1]},${d[i+2]})`;
-      ctx.fillRect(x,y,size,size);
-    }
-    return;
-  }
-
-  if(name === "ASCII Mosaic"){
-    const chars = " .:-=+*#%@";
-    ctx.font = "bold 10px monospace";
-    for(let y=0;y<h;y+=10)for(let x=0;x<w;x+=8){
-      const v = lum(x,y)/255;
-      const ch = chars[Math.min(chars.length-1, Math.floor((1-v)*chars.length*(amt/75)))];
-      ctx.fillStyle = v<.45?"#1d1030":"#7b2ff7";
-      ctx.fillText(ch,x,y);
-    }
-    return;
-  }
-
-  if(name === "Negative space" || name === "Silhouette"){
-    for(let i=0;i<d.length;i+=4){
-      const dark = lum(i/4%w, Math.floor(i/4/w)) < 128;
-      const fill = name==="Silhouette" ? (dark?20:250) : (dark?248:26);
-      od[i]=od[i+1]=od[i+2]=fill; od[i+3]=255;
-    }
-    ctx.putImageData(out,0,0); return;
-  }
-
-  // Line/dot families: Hatching, Cross-hatching, Pointillism, Gesture, Continuous line, Scribble shading, Cross-contour, Grid method, Chiaroscuro
-  ctx.drawImage(origCv,0,0,w,h);
-  if(name === "Chiaroscuro"){
-    ctx.fillStyle = `rgba(16,10,24,${amt/150})`;
-    ctx.fillRect(0,0,w,h);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.drawImage(origCv,0,0,w,h);
-    ctx.globalCompositeOperation = "source-over";
-  }
-
-  const step = name === "Pointillism" ? 7 : 8;
-  ctx.strokeStyle = `rgba(29,16,48,${amt/130})`;
-  ctx.lineWidth = 1.2;
-
-  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
-    const v = lum(x,y);
-    if(name === "Pointillism"){
-      const i=(y*w+x)*4;
-      ctx.fillStyle=`rgb(${d[i]},${d[i+1]},${d[i+2]})`;
-      ctx.beginPath(); ctx.arc(x,y,Math.max(1,(255-v)/55*(amt/75)),0,Math.PI*2); ctx.fill();
-    } else if(v < 190){
-      ctx.beginPath();
-      if(name === "Hatching" || name === "Cross-hatching"){
-        ctx.moveTo(x,y); ctx.lineTo(x+step,y+step);
-        if(name === "Cross-hatching" && v < 120){ctx.moveTo(x+step,y); ctx.lineTo(x,y+step)}
-      } else if(name === "Scribble shading"){
-        ctx.ellipse(x,y,4,2.5,x*.1,0,Math.PI*2);
-      } else if(name === "Cross-contour"){
-        ctx.moveTo(x-4,y); ctx.quadraticCurveTo(x,y-6,x+4,y);
-      } else {
-        ctx.moveTo(x,y); ctx.lineTo(x+step*1.4,y-step*.5);
-      }
-      ctx.stroke();
-    }
-  }
-  if(name === "Grid method"){
-    ctx.strokeStyle = "#7b2ff788"; ctx.lineWidth = 1;
-    for(let x=0;x<w;x+=42){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
-    for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
   }
 }
 
-function render(){
-  const amt = +$("intensity").value;
-  $("intVal").textContent = amt + "%";
-  const a = STYLES[current];
-  const b = mix !== null ? STYLES[mix] : null;
-  $("title").textContent = b ? `${a.n} × ${b.n}` : a.n;
-  $("badge").textContent = b ? "Mashup" : a.t;
-  $("desc").textContent = b ? `${a.d} + ${b.d}` : a.d;
-
-  const oc = outCv.getContext("2d");
-  applyStyle(oc, a.n, amt);
-  if(b){
-    const tmp = document.createElement("canvas"); tmp.width = 420; tmp.height = 320;
-    applyStyle(tmp.getContext("2d"), b.n, amt);
-    oc.globalAlpha = .5; oc.drawImage(tmp,0,0); oc.globalAlpha = 1;
+function renderArt(){
+  const cv=$("artOut"),c=cv.getContext("2d");
+  const w=320,h=240,step=+$("detail").value,thr=+$("contrast").value,split=+$("split").value/100;
+  seed=Math.max(1,seed);
+  const layer=document.createElement("canvas");layer.width=w;layer.height=h;
+  const lc=layer.getContext("2d");
+  applyStyleToCanvas(T[current].n,srcCanvas,lc,w,h,step,thr);
+  if(remix){
+    lc.globalAlpha=.48;
+    applyStyleToCanvas(remix,srcCanvas,lc,w,h,step,thr);
+    lc.globalAlpha=1;
   }
+  c.clearRect(0,0,w,h);c.drawImage(srcCanvas,0,0,w,h);
+  c.save();c.beginPath();c.rect(0,0,w*split,h);c.clip();c.drawImage(layer,0,0);c.restore();
+  if(split>0&&split<1){c.strokeStyle="#ff5c8a";c.lineWidth=2;c.beginPath();c.moveTo(w*split,0);c.lineTo(w*split,h);c.stroke()}
+  $("artLabel").textContent=remix?`${T[current].n} × ${remix}`:T[current].n;
 }
 
-function drawWheel(){
-  const c = $("wheel").getContext("2d"), n = STYLES.length, slice = Math.PI*2/n;
-  c.clearRect(0,0,540,540);
-  STYLES.forEach((s,i)=>{
-    const a = -Math.PI/2 + i*slice;
-    c.beginPath(); c.moveTo(270,270); c.arc(270,270,265,a,a+slice);
-    c.fillStyle = colors[i%colors.length]; c.fill();
-    c.save(); c.translate(270,270); c.rotate(a+slice/2);
-    c.fillStyle="#1d1030"; c.font="bold 14px sans-serif"; c.textAlign="right"; c.fillText(s.n,252,5); c.restore();
-  });
-}
-
-function spinTo(idx, second=null){
-  mix = second;
-  const slice = 360 / STYLES.length;
-  turn += 1440 + ((360 - (idx*slice + slice/2) - turn%360) + 360) % 360;
-  $("wheel").style.transform = `rotate(${turn}deg)`;
-  setTimeout(()=>{current = idx; render()}, 2650);
-}
-
-function passport(){
-  $("passport").innerHTML = "";
-  STYLES.forEach((s,i)=>{
-    const b = document.createElement("button");
-    const done = state.done.includes(s.n);
-    b.textContent = (done?"✓ ":"") + s.n;
-    if(done) b.className = "done";
-    b.onclick = ()=>{mix=null; current=i; render()};
-    $("passport").append(b);
-  });
-  $("bar").value = state.done.length;
-  $("xp").textContent = state.xp;
-  $("combo").textContent = combo + "x";
-  $("stampCount").textContent = `${state.done.length}/${STYLES.length}`;
-}
-
-$("spin").onclick = ()=>spinTo(Math.floor(Math.random()*STYLES.length));
-$("mashup").onclick = ()=>{
-  const a = Math.floor(Math.random()*STYLES.length);
-  let b = Math.floor(Math.random()*(STYLES.length-1)); if(b>=a) b++;
-  spinTo(a,b);
-};
-$("daily").onclick = ()=>{current = Math.floor(Date.now()/86400000)%STYLES.length; mix=null; render()};
-$("intensity").oninput = render;
-
-$("photo").onchange = ()=>{
-  const f = $("photo").files[0]; if(!f) return;
-  const u = URL.createObjectURL(f), im = new Image();
-  im.onload = ()=>{
-    const c = origCv.getContext("2d");
-    c.fillStyle="#fffdf5"; c.fillRect(0,0,420,320);
-    const k = Math.min(420/im.width, 320/im.height);
-    c.drawImage(im,(420-im.width*k)/2,(320-im.height*k)/2,im.width*k,im.height*k);
-    URL.revokeObjectURL(u); syncSource();
+$("photo").onchange=()=>{
+  const f=$("photo").files[0];if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    URL.revokeObjectURL(u);
+    const c=srcCanvas.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,320,240);
+    const k=Math.min(320/im.width,240/im.height);
+    c.drawImage(im,(320-im.width*k)/2,(240-im.height*k)/2,im.width*k,im.height*k);
+    syncOrigAndRender();
   };
-  im.src = u;
+  im.onerror=()=>{URL.revokeObjectURL(u);warn("Could not read that image. Try JPG or PNG.")};
+  im.src=u;
 };
-document.querySelectorAll(".sample").forEach(b=>b.onclick=()=>drawSample(b.dataset.s));
+$("sampleMug").onclick=()=>drawSample("mug");
+$("samplePlant").onclick=()=>drawSample("plant");
+$("sampleCat").onclick=()=>drawSample("star");
+["detail","contrast","split"].forEach(id=>$(id).oninput=renderArt);
+$("reRender").onclick=()=>{seed=Math.floor(Math.random()*99999)+1;renderArt()};
+$("dlArt").onclick=()=>{const a=document.createElement("a");a.href=$("artOut").toDataURL("image/png");a.download=`${T[current].n.toLowerCase().replace(/\s+/g,"-")}.png`;a.click()};
 
-$("stamp").onclick = ()=>{
-  const name = STYLES[current].n;
-  if(!state.done.includes(name)) state.done.push(name);
-  combo++;
-  const gain = (mix!==null?150:100) * Math.min(4,combo);
-  state.xp += gain;
-  if(!demo) localStorage.setItem("stt_photo_v1", JSON.stringify(state));
-  $("status").textContent = `Stamped ${name} (+${gain} XP)!`;
-  passport();
+$("soundArt").onclick=()=>{
+  unlockAudio();if(!audio)return;
+  const c=$("artOut").getContext("2d"),d=c.getImageData(0,0,320,240).data;
+  const scale=[261.6,293.7,329.6,392.0,440.0,523.3,587.3,659.3];
+  for(let col=0;col<8;col++){
+    const idx=((120*320)+(col*40+20))*4;
+    const l=(.299*d[idx]+.587*d[idx+1]+.114*d[idx+2])/255;
+    const freq=scale[Math.min(scale.length-1,Math.floor(l*scale.length))];
+    setTimeout(()=>tick(freq,.18),col*190);
+  }
 };
-$("download").onclick = ()=>{
-  const a = document.createElement("a");
-  a.href = outCv.toDataURL("image/png");
-  a.download = `${STYLES[current].n.toLowerCase().replace(/\s+/g,"-")}.png`;
-  a.click();
-};
-$("clear").onclick = ()=>{combo=0; state={done:[],xp:0}; localStorage.removeItem("stt_photo_v1"); passport()};
-$("demo").onclick = ()=>{
-  demo = !demo;
-  $("demo").setAttribute("aria-pressed",demo);
-  state = demo ? {done:STYLES.slice(0,11).map(s=>s.n), xp:1200} : JSON.parse(localStorage.getItem("stt_photo_v1")||'{"done":[],"xp":0}');
-  passport();
-};
-$("dark").onclick = ()=>document.body.classList.toggle("dark");
-let sz = 16;
-$("bigger").onclick = ()=>{sz=Math.min(22,sz+2); document.body.style.setProperty("--size",sz+"px")};
-$("smaller").onclick = ()=>{sz=Math.max(14,sz-2); document.body.style.setProperty("--size",sz+"px")};
 
-drawWheel();
-drawSample("mug");
-passport();
+function open(i,boss=null,mixName=null){
+  stopTimer();clearTimeout(spinT);spinT=null;speechSynthesis?.cancel();
+  current=i;remix=mixName;
+  const t=T[i];$("lesson").hidden=false;
+  $("bossText").hidden=!boss;$("bossText").textContent=boss||"";
+  $("name").textContent=mixName?`${t.n} × ${mixName}`:t.n;
+  $("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
+  $("note").value=S.notes[t.n]||"";$("stampMsg").textContent="";
+  setLen(demo?15:60);renderArt();
+  $("name").focus({preventScroll:true});
+}
+
+function showTime(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("level").classList.toggle("heat",Boolean(timer)&&left<=5)}
+function stopTimer(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);hud()}showTime()}
+function setLen(s){stopTimer();len=left=s;showTime()}
+
+$("start").onclick=()=>{
+  if(timer)return;unlockAudio();if(!left)left=len;
+  timer=setInterval(()=>{left--;S.secs++;tick(left<=5?920:520,left<=5?.12:.04);showTime();hud();
+    if(!left){stopTimer();tick(740,.35);$("time").textContent="DONE!"}},1000);
+  showTime();
+};
+$("pause").onclick=stopTimer;
+$("reset").onclick=()=>setLen(len);
+document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLen(+b.dataset.s));
+
+$("spin").onclick=()=>{
+  if(spinT)return;stopTimer();
+  const i=Math.floor(Math.random()*T.length),slice=360/T.length;
+  turn+=1440+((360-(i*slice+slice/2)-turn%360)+360)%360;
+  $("wheel").style.transform=`rotate(${turn}deg)`;
+  spinT=setTimeout(()=>open(i),REDUCE?80:2700);
+};
+$("mashup").onclick=()=>{
+  const a=Math.floor(Math.random()*T.length);
+  let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;
+  open(a,"MASHUP: two styles fused in code.",T[b].n);
+};
+$("daily").onclick=()=>open(Math.floor(Date.now()/86400000)%T.length);
+$("boss").onclick=()=>open(16,"BOSS: Neon Edge at high detail in 15s.",null);
+
+$("stamp").onclick=()=>{
+  const n=T[current].n;
+  const t=document.createElement("canvas");t.width=160;t.height=120;
+  t.getContext("2d").drawImage($("artOut"),0,0,160,120);
+  S.thumbs[n]=t.toDataURL("image/jpeg",.75);
+  if(!S.done.includes(n))S.done.push(n);
+  if(!S.days.includes(day()))S.days.push(day());
+  combo++;const gain=(remix?150:100)*Math.min(4,combo);S.xp+=gain;
+  keep("done",S.done);keep("thumbs",S.thumbs);keep("days",S.days);keep("xp",S.xp);
+  $("stampMsg").textContent=`+${gain} XP! Combo ${combo}x.`;
+  passport();
+  if(!REDUCE){for(let i=0;i<16;i++){const s=document.createElement("span");s.className="confetti";s.textContent="🎨";s.style.left=Math.random()*95+"vw";document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+};
+
+$("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
+$("read").onclick=()=>{const u=new SpeechSynthesisUtterance(T[current].x);speechSynthesis.cancel();speechSynthesis.speak(u)};
+
+function drawCard(){
+  const cv=$("card");cv.width=600;cv.height=240;const c=cv.getContext("2d");
+  c.fillStyle="#7b2ff7";c.fillRect(0,0,600,240);c.fillStyle="#fff";c.font="bold 28px sans-serif";
+  c.fillText("Strokes Through Time",28,54);c.font="20px sans-serif";
+  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${streak()}d streak`,28,96);
+  if(demo){c.fillStyle="#ffe066";c.fillText("DEMO DATA",28,210)}
+}
+function passport(){
+  $("passport").innerHTML="";
+  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b)});
+  $("bar").max=T.length;$("bar").value=S.done.length;
+  $("count").textContent=`${S.done.length}/${T.length} stamps · ${S.xp} XP`;
+  $("boss").disabled=S.done.length<3;hud();drawCard();
+}
+
+$("save").onclick=()=>{const a=document.createElement("a");a.href=$("card").toDataURL();a.download="passport.png";a.click();$("msg").textContent="Downloaded."};
+$("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps & ${S.xp} XP in Strokes Through Time.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
+$("clear").onclick=()=>{if(!confirm("Wipe progress?"))return;combo=0;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
+$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,8).map(x=>x.n),notes:{},thumbs:{},days:[day()],secs:900,xp:950}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
+$("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
+let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
+$("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
+
+S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0);drawWheel();drawSample("mug");passport();
 </script>
 </body>
 </html>
