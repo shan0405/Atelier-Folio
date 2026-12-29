@@ -1,76 +1,259 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Strokes Through Time</title>
-  <style>
-    body { font-family: sans-serif; text-align: center; padding: 24px 16px;
-           max-width: 500px; margin: auto; line-height: 1.5; }
-    button { font-size: 20px; padding: 12px 24px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strokes Through Time</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;line-height:1.55;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px)}
+main{max-width:560px;margin:auto;padding:16px}
+h1{text-align:center;margin:8px 0;color:#7b2ff7}
+.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 18px #0002}
+button{font:inherit;border:0;border-radius:999px;padding:10px 16px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer}
+button.alt{background:#ff5c8a}
+.center{text-align:center}
+#wheelBox{position:relative;width:280px;height:280px;overflow:hidden;margin:auto}
+#wheel{display:block;width:280px;height:280px;border-radius:50%;pointer-events:none;transition:transform 3s cubic-bezier(.15,.7,.2,1)}
+#pointer{position:absolute;left:127px;top:-4px;line-height:1;color:#1d1030;text-shadow:0 0 3px #fff;font-size:26px}
+#example{width:100%;max-width:320px;background:#fffdf5;border:6px solid #ffb703;border-radius:10px}
+.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px}
+#time{font-size:44px;margin:6px}
+progress{width:100%;height:16px;accent-color:#ff5c8a}
+#passport button{background:#eee;color:#444}
+#passport button.done{background:#06d6a0;color:#043}
+textarea{width:100%;font:inherit;border-radius:10px;padding:8px}
+body.dark{background:#17111f;color:#f3eaff}
+body.dark .card{background:#2a2038}
+body.dark h1{color:#c9a4ff}
+.confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.5s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+</style>
 </head>
 <body>
-  <h1>Strokes Through Time</h1>
-  <p>Grab a pen, paper and a mug.</p>
-  <button id="spin">Spin</button>
+<main>
+<h1>Strokes Through Time</h1>
+<p class="center">Spin. Read. Draw. Travel through art, one technique at a time.</p>
+<div class="center">
+  <button id="dark">Dark mode</button><button id="bigger">A+</button><button id="smaller">A-</button>
+</div>
 
+<div class="card center">
+  <div id="wheelBox"><div id="pointer">&#9660;</div><canvas id="wheel" width="560" height="560" aria-label="Technique wheel"></canvas></div>
+  <button id="spin">Spin the wheel</button><button id="daily" class="alt">Today's challenge</button>
+</div>
+
+<div class="card" id="lesson" hidden>
   <h2 id="name"></h2>
+  <span class="tag" id="level"></span>
+  <p class="center"><canvas id="example" width="320" height="260" aria-label="Example mug drawing"></canvas><br><small>Simple example of the technique, not a historical artwork</small></p>
   <p id="story"></p>
-  <p><strong id="task"></strong></p>
-  <button id="start" hidden>Start 5 minutes</button>
-  <h2 id="time"></h2>
+  <button id="read">Read aloud</button><button id="hush" class="alt">Stop reading</button>
+  <h3>You need</h3><ul id="materials"></ul>
+  <h3>Steps</h3><ol id="steps"></ol>
+  <p><b>Tip:</b> <span id="tip"></span></p>
+  <p><b>Draw this:</b> <span id="object">a mug</span> <button id="newObject">Change object</button></p>
+  <div class="center">
+    <div>
+      <button class="len" data-m="1">1 min</button><button class="len" data-m="3">3 min</button><button class="len" data-m="5">5 min</button>
+    </div>
+    <div id="time">5:00</div>
+    <button id="start">Start</button><button id="pause">Pause</button><button id="reset">Reset</button>
+  </div>
+  <h3>How did it go?</h3>
+  <textarea id="note" rows="3" placeholder="Your private note (saved on this device)"></textarea>
+  <div class="center"><button id="stamp" class="alt">I did it! Stamp my passport</button></div>
+</div>
 
-  <script>
-    const techniques = [
-      { name: "Hatching",
-        story: "Albrecht Dürer used fine lines to build shadow and shape in his engravings.",
-        task: "Shade your mug using only parallel lines." },
-      { name: "Pointillism",
-        story: "In the 1880s, Georges Seurat painted with small dabs of colour that seem to blend from a distance.",
-        task: "Build your mug from coloured dots. One colour is fine if that's all you have." },
-      { name: "Blind contour",
-        story: "Teacher Kimon Nicolaïdes used contour exercises to train people to observe closely.",
-        task: "Draw the mug's edges without looking at your paper." },
-      { name: "Chiaroscuro",
-        story: "Caravaggio was famous for dramatic contrasts between light and dark.",
-        task: "Leave the lit side pale and make the rest very dark." },
-      { name: "Gesture",
-        story: "Auguste Rodin made rapid drawings of models to capture movement.",
-        task: "Make several 30-second sketches of the mug." },
-      { name: "Continuous line",
-        story: "Pablo Picasso made lively drawings from a single flowing line.",
-        task: "Draw the mug without lifting your pen." }
-    ];
+<div class="card">
+  <h2>Art passport</h2>
+  <progress id="bar" value="0" max="12"></progress>
+  <p id="count"></p>
+  <p>Tap any technique to open it.</p>
+  <div id="passport"></div>
+  <button id="save">Download my passport</button><button id="share">Share</button><button id="clear" class="alt">Clear progress</button>
+</div>
+<p class="center"><small id="msg"></small></p>
+</main>
 
-    let timer;
-    const show = (id, text) => document.getElementById(id).textContent = text;
-    const start = document.getElementById("start");
+<script>
+const T=[
+{n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",
+x:"Hatching builds shadow from lines that run side by side. Printmakers relied on it because an engraved plate cannot hold a soft grey wash. Albrecht Dürer, working in Germany around 1500, became famous for engravings where carefully spaced lines describe fur, fabric, skin and stone. By changing only the spacing and direction, you can make a flat shape feel solid and round."},
+{n:"Cross-hatching",l:"Easy",m:["Fine pen or sharp pencil","Paper"],s:["Outline the object","Add one layer of parallel lines in the shadow","Cross them with a second layer where it is darkest"],tip:"Let ink dry before you cross it.",
+x:"Cross-hatching is hatching with a second set of lines laid across the first. Each new layer makes the area darker, so you can control shade almost like turning a dial. Michelangelo used networks of crossing pen strokes in some drawings to model muscles, a bit like a sculptor cutting stone. Start with few layers, because it is much easier to add darkness than remove it."},
+{n:"Pointillism",l:"Patient",m:["Coloured pens or markers","Paper"],s:["Lightly outline the object","Dot it with two or three colours","Crowd the dots where you want shadow"],tip:"Tap straight down and take your time.",
+x:"Pointillism builds a picture from small separate touches of colour. In the 1880s the French painter Georges Seurat studied ideas about how colours affect each other, then applied paint in tiny dabs. His large painting of people relaxing on the island of La Grande Jatte is the best known example. Seen from a distance, neighbouring dots appear to blend, so your eye does part of the mixing."},
+{n:"Blind contour",l:"Easy",m:["Pen","Paper"],s:["Put the object in front of you","Fix your eyes on its edge","Move pen and eyes together without looking down"],tip:"It should look strange. That means you were looking.",
+x:"Blind contour drawing asks you to watch the object, never your paper, while your hand slowly follows the edges. The art teacher Kimon Nicolaïdes described contour exercises in The Natural Way to Draw, published in 1941. The aim is not a neat picture. It trains you to notice what is really there instead of drawing the simple symbol of a mug that your memory offers."},
+{n:"Chiaroscuro",l:"Medium",m:["Soft pencil, charcoal or black marker","Paper","A lamp"],s:["Shine one lamp from the side","Mark the lit and shadow areas","Darken the shadow and background boldly"],tip:"Half close your eyes to see the big shapes.",
+x:"Chiaroscuro comes from the Italian words for light and dark. It means using strong contrast to make forms feel solid and scenes feel dramatic. Caravaggio, painting in Italy around 1600, often placed brightly lit figures against deep shadow, as though a single beam had entered a dark room. With one lamp and a soft pencil, you can turn an ordinary mug into something theatrical."},
+{n:"Gesture",l:"Easy",m:["Marker or soft pencil","Several sheets of paper"],s:["Look for the main movement or tilt","Sketch the whole object in 30 seconds","Repeat from different angles"],tip:"Move your whole arm, not just your fingers.",
+x:"Gesture drawing captures the energy and main shape of something in a few quick strokes. Artists often use it to warm up, especially when drawing people who cannot hold a pose for long. The sculptor Auguste Rodin made many rapid drawings of moving models, sometimes watching them more than the page. Speed stops you fussing over details and helps you see the whole subject at once."},
+{n:"Continuous line",l:"Easy",m:["Pen","Paper"],s:["Pick a starting point","Draw everything without lifting the pen","Travel back over lines to reach new parts"],tip:"Mistakes stay. Keep moving.",
+x:"A continuous line drawing is made without lifting the pen from the paper. Edges, details and even shadows are connected by one travelling path. Pablo Picasso produced playful drawings of animals and figures this way, showing how much a single line can suggest. Because you cannot stop and erase, you learn to simplify, commit to your choices and accept the wobbles as part of the picture."},
+{n:"Scribble shading",l:"Easy",m:["Ballpoint pen","Paper"],s:["Outline the object loosely","Make small loops in the shadow","Layer more loops in the darkest places"],tip:"Keep your pressure light and relaxed.",
+x:"Scribble shading uses loose, tangled strokes to build form. It can look careless, but the artist still decides where the lines gather and where the paper stays clear. The Swiss artist Alberto Giacometti often drew with many restless, searching lines, going over a head or object again and again. It is a friendly method if you feel nervous, because no single stroke has to be perfect."},
+{n:"Negative space",l:"Medium",m:["Black marker","Paper"],s:["Draw a box around your view","Look at the shapes around the object and inside its handle","Fill those spaces and leave the object blank"],tip:"Forget it is a mug. See only shapes.",
+x:"Negative space is the area around and between objects. Instead of drawing the mug, you draw everything that is not the mug, and the object appears in the blank paper left behind. Betty Edwards helped popularise this kind of exercise in her 1979 book Drawing on the Right Side of the Brain. It can improve proportions because unfamiliar shapes are harder to draw from memory."},
+{n:"Silhouette",l:"Easy",m:["Black marker","Paper"],s:["Turn the object to its most recognisable side","Trace its outer shape lightly","Fill it in completely"],tip:"The handle should stick out clearly.",
+x:"A silhouette is a solid shape that shows a subject through its outline alone. The name comes from Étienne de Silhouette, an eighteenth century French finance minister associated with penny pinching. Cut paper profile portraits were a cheaper choice than painted ones and became very popular before photography. Making one teaches you how much information an edge can carry, with no shading or detail at all."},
+{n:"Cross-contour",l:"Medium",m:["Pen or pencil","Paper"],s:["Outline the object","Imagine stripes wrapped around it","Draw curves that follow the surface"],tip:"Curves near the rim should echo its oval.",
+x:"Cross-contour lines travel across the surface of a form instead of only around its outside edge. Imagine rubber bands wrapped around a mug, or the lines on a map showing hills. The British sculptor Henry Moore used curving lines like these in drawings to describe the volume of figures. Even without shading, well placed curves can make a flat outline feel round and hollow."},
+{n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a printed photo, or use your photo editor","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square, not the whole object.",
+x:"The grid method divides a view into squares so you can copy one small part at a time. Renaissance artists explored devices like this to study proportion and perspective, and a woodcut by Albrecht Dürer shows an artist looking through a squared screen. Painters also use grids to enlarge small sketches. It is not cheating. It is a measuring tool that teaches careful looking."}
+];
+const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
+const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done=load("done",[]),notes=load("notes",{}),current=0,turn=0,length=300,left=300,timer=null,spinning=false;
 
-    document.getElementById("spin").onclick = function () {
-      const pick = techniques[Math.floor(Math.random() * techniques.length)];
-      show("name", pick.name);
-      show("story", pick.story);
-      show("task", pick.task);
-      clearInterval(timer);
-      show("time", "");
-      start.hidden = false;
-    };
+function drawWheel(){
+  const c=$("wheel").getContext("2d"),a=2*Math.PI/T.length;
+  T.forEach((t,i)=>{
+    const s=-Math.PI/2+i*a;
+    c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();
+    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore();
+  });
+}
 
-    start.onclick = function () {
-      clearInterval(timer);
-      let seconds = 300;
-      show("time", "5:00");
-      timer = setInterval(function () {
-        seconds = seconds - 1;
-        const rest = String(seconds % 60).padStart(2, "0");
-        show("time", Math.floor(seconds / 60) + ":" + rest);
-        if (seconds === 0) {
-          clearInterval(timer);
-          show("time", "Time's up!");
-        }
-      }, 1000);
-    };
-  </script>
+/* Example drawings: the same mug drawn twelve ways */
+function drawExample(i){
+  const c=$("example").getContext("2d"),name=T[i].n;
+  let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  c.clearRect(0,0,320,260);
+  c.strokeStyle=c.fillStyle="#222";c.lineWidth=2;c.lineCap="round";
+  const body=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");
+  body.ellipse(145,60,65,18,0,0,Math.PI*2);
+  const solid=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60 Q145 30 80 60 Z");
+  const handle=new Path2D("M207 85 C275 80 268 180 201 175");
+  const outline=()=>{c.stroke(body);c.stroke(handle)};
+  const line=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};
+  const inside=fn=>{c.save();c.clip(solid);fn();c.restore()};
+  if(name=="Hatching"||name=="Cross-hatching"){
+    outline();inside(()=>{c.lineWidth=1.3;
+      for(let x=145;x<300;x+=8)line(x,50,x-55,230);
+      if(name=="Cross-hatching")for(let x=110;x<250;x+=9)line(x,50,x+90,230);
+    });
+  }else if(name=="Pointillism"){
+    for(let k=0;k<6000;k++){
+      const x=75+r()*190,y=42+r()*190;
+      const onBody=c.isPointInPath(solid,x,y);
+      c.lineWidth=14;const onHandle=c.isPointInStroke(handle,x,y);
+      if(!onBody&&!onHandle)continue;
+      if(r()>(x-60)/190)continue;
+      c.fillStyle=["#2457d6","#e63968","#f08c00"][Math.floor(r()*3)];
+      c.beginPath();c.arc(x,y,1.8,0,7);c.fill();
+    }
+  }else if(name=="Blind contour"){
+    c.beginPath();c.moveTo(95,70);
+    [[130,35],[215,55],[175,85],[88,52],[70,140],[105,215],[190,230],[232,190],[196,62],[255,95],[270,165],[180,160],[215,200]].forEach(p=>c.quadraticCurveTo(p[0]-25*r(),p[1]+25*r(),p[0],p[1]));
+    c.stroke();
+  }else if(name=="Chiaroscuro"){
+    c.fillStyle="#141018";c.fillRect(0,0,320,260);
+    const g=c.createLinearGradient(80,0,210,0);g.addColorStop(0,"#fff6dc");g.addColorStop(.45,"#b59a70");g.addColorStop(1,"#231a20");
+    c.fillStyle=g;c.fill(solid);c.strokeStyle="#6b5a48";c.lineWidth=12;c.stroke(handle);
+    c.fillStyle="#2b2028";c.beginPath();c.ellipse(145,60,60,13,0,0,7);c.fill();
+  }else if(name=="Gesture"){
+    c.lineWidth=2.5;
+    for(let k=0;k<4;k++){c.save();c.translate(r()*10-5,r()*10-5);
+      c.beginPath();c.moveTo(78,55);c.quadraticCurveTo(75,150,98,215);c.moveTo(212,50);c.quadraticCurveTo(215,150,192,220);
+      c.moveTo(75,62);c.quadraticCurveTo(145,30+r()*20,215,62);c.moveTo(85,205);c.quadraticCurveTo(145,245,205,200);c.stroke();c.stroke(handle);c.restore();}
+  }else if(name=="Continuous line"){
+    c.stroke(new Path2D("M20 225 C50 225 100 215 90 205 L80 60 C80 36 210 36 210 60 C210 84 80 84 80 60 C80 36 210 36 210 60 L207 85 C275 80 268 180 201 175 L200 205 C180 228 110 228 90 205 C150 240 240 235 300 225"));
+  }else if(name=="Scribble shading"){
+    outline();inside(()=>{c.lineWidth=1;
+      for(let k=0;k<650;k++){const x=110+Math.sqrt(r())*105,y=45+r()*190;c.beginPath();c.ellipse(x,y,3+r()*9,3+r()*6,r()*3,0,5.5);c.stroke();}
+    });
+  }else if(name=="Negative space"){
+    c.fillStyle="#222";c.fillRect(30,15,260,230);
+    c.fillStyle="#fffdf5";c.fill(solid);c.beginPath();c.ellipse(145,60,65,18,0,0,7);c.fill();
+    c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle);
+  }else if(name=="Silhouette"){
+    c.fill(solid);c.lineWidth=18;c.stroke(handle);
+  }else if(name=="Cross-contour"){
+    outline();inside(()=>{c.lineWidth=1.3;
+      for(let y=85;y<225;y+=18){c.beginPath();c.ellipse(145,y,68,18,0,0,Math.PI);c.stroke();}
+      for(let x=100;x<200;x+=22)line(x,70,145+(x-145)*.85,225);
+    });
+  }else{
+    c.strokeStyle="#9bbcff";c.lineWidth=1;
+    for(let x=40;x<=290;x+=25)line(x,25,x,250);
+    for(let y=25;y<=250;y+=25)line(40,y,290,y);
+    c.strokeStyle="#222";c.lineWidth=2.5;outline();
+  }
+}
+
+function open(i){
+  current=i;const t=T[i];
+  $("lesson").hidden=false;
+  $("name").textContent=t.n;$("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
+  $("materials").innerHTML=t.m.map(x=>"<li>"+x+"</li>").join("");
+  $("steps").innerHTML=t.s.map(x=>"<li>"+x+"</li>").join("");
+  $("note").value=notes[t.n]||"";
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  setLength(length);drawExample(i);
+  $("lesson").scrollIntoView({behavior:"smooth"});
+}
+
+function passport(){
+  $("passport").innerHTML="";
+  T.forEach((t,i)=>{const b=document.createElement("button"),d=done.includes(t.n);
+    b.textContent=(d?"\u2713 ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b);});
+  $("bar").value=done.length;
+  const title=done.length==12?"Master of Strokes":done.length>=6?"Studio Explorer":"Curious Beginner";
+  $("count").textContent=done.length+" of 12 stamps. Rank: "+title;
+}
+
+function show(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
+function stop(){clearInterval(timer);timer=null}
+function setLength(s){stop();length=left=s;show()}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=660;o.start();o.stop(a.currentTime+.6)}catch(e){}}
+function confetti(){for(let i=0;i<30;i++){const s=document.createElement("span");s.className="confetti";s.textContent=["🎨","✨","🖍️","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
+
+$("spin").onclick=()=>{
+  if(spinning)return;spinning=true;stop();
+  let pool=T.map((t,i)=>i).filter(i=>!done.includes(T[i].n));
+  if(!pool.length)pool=T.map((t,i)=>i);
+  if(pool.length>1)pool=pool.filter(i=>i!==current);
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  turn+=1440+((360-(i*30+15)-turn%360)+360)%360;
+  $("wheel").style.transform="rotate("+turn+"deg)";
+  setTimeout(()=>{spinning=false;open(i)},3100);
+};
+$("daily").onclick=()=>open(Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)%T.length);
+document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLength(b.dataset.m*60));
+$("start").onclick=()=>{
+  if(timer)return;if(!left)left=length;show();
+  timer=setInterval(()=>{left--;show();if(!left){stop();$("time").textContent="Time's up!";beep()}},1000);
+};
+$("pause").onclick=stop;
+$("reset").onclick=()=>setLength(length);
+$("newObject").onclick=()=>{const rest=objects.filter(o=>o!==$("object").textContent);$("object").textContent=rest[Math.floor(Math.random()*rest.length)]};
+$("read").onclick=()=>{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(T[current].x))};
+$("hush").onclick=()=>{if("speechSynthesis" in window)speechSynthesis.cancel()};
+$("note").oninput=()=>{notes[T[current].n]=$("note").value;keep("notes",notes)};
+$("stamp").onclick=()=>{const n=T[current].n;if(!done.includes(n)){done.push(n);keep("done",done);passport()}confetti()};
+$("clear").onclick=()=>{if(confirm("Clear all stamps and notes?")){done=[];notes={};keep("done",done);keep("notes",notes);$("note").value="";passport()}};
+$("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
+let size=load("size",16);
+function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
+$("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
+$("save").onclick=()=>{
+  const c=document.createElement("canvas");c.width=600;c.height=640;const x=c.getContext("2d");
+  x.fillStyle="#fff3da";x.fillRect(0,0,600,640);x.fillStyle="#7b2ff7";x.font="bold 34px sans-serif";x.fillText("My Art Passport",40,70);
+  x.font="24px sans-serif";T.forEach((t,i)=>{x.fillStyle=done.includes(t.n)?"#087f5b":"#999";x.fillText((done.includes(t.n)?"\u2713 ":"\u25CB ")+t.n,40,140+i*40)});
+  const a=document.createElement("a");a.href=c.toDataURL();a.download="art-passport.png";a.click();
+};
+$("share").onclick=async()=>{
+  const text="I have "+done.length+" of 12 stamps in Strokes Through Time!";
+  try{if(navigator.share)await navigator.share({title:"Strokes Through Time",text,url:location.href});
+  else{await navigator.clipboard.writeText(text+" "+location.href);$("msg").textContent="Copied to clipboard."}}catch(e){}
+};
+if(load("dark",false))document.body.classList.add("dark");
+resize(0);drawWheel();passport();
+</script>
 </body>
 </html>
