@@ -5,23 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Strokes Through Time</title>
   <style>
-    body { font-family: sans-serif; text-align: center; padding: 40px 16px; }
+    body { font-family: sans-serif; text-align: center; padding: 24px 16px;
+           max-width: 500px; margin: auto; line-height: 1.5; }
     button { font-size: 20px; padding: 12px 24px; }
-    h2 { font-size: 32px; }
   </style>
 </head>
 <body>
   <h1>Strokes Through Time</h1>
+  <p>Grab a pen, paper and a mug.</p>
   <button id="spin">Spin</button>
-  <h2 id="result">Tap to get a technique</h2>
+
+  <h2 id="name"></h2>
+  <p id="story"></p>
+  <p><strong id="task"></strong></p>
+  <button id="start" hidden>Start 5 minutes</button>
+  <h2 id="time"></h2>
 
   <script>
-    const techniques = ["Hatching", "Pointillism", "Blind contour",
-                        "Chiaroscuro", "Gesture", "Continuous line"];
+    const techniques = [
+      { name: "Hatching",
+        story: "Albrecht Dürer used fine lines to build shadow and shape in his engravings.",
+        task: "Shade your mug using only parallel lines." },
+      { name: "Pointillism",
+        story: "In the 1880s, Georges Seurat painted with small dabs of colour that seem to blend from a distance.",
+        task: "Build your mug from coloured dots. One colour is fine if that's all you have." },
+      { name: "Blind contour",
+        story: "Teacher Kimon Nicolaïdes used contour exercises to train people to observe closely.",
+        task: "Draw the mug's edges without looking at your paper." },
+      { name: "Chiaroscuro",
+        story: "Caravaggio was famous for dramatic contrasts between light and dark.",
+        task: "Leave the lit side pale and make the rest very dark." },
+      { name: "Gesture",
+        story: "Auguste Rodin made rapid drawings of models to capture movement.",
+        task: "Make several 30-second sketches of the mug." },
+      { name: "Continuous line",
+        story: "Pablo Picasso made lively drawings from a single flowing line.",
+        task: "Draw the mug without lifting your pen." }
+    ];
+
+    let timer;
+    const show = (id, text) => document.getElementById(id).textContent = text;
+    const start = document.getElementById("start");
 
     document.getElementById("spin").onclick = function () {
-      const number = Math.floor(Math.random() * techniques.length);
-      document.getElementById("result").textContent = techniques[number];
+      const pick = techniques[Math.floor(Math.random() * techniques.length)];
+      show("name", pick.name);
+      show("story", pick.story);
+      show("task", pick.task);
+      clearInterval(timer);
+      show("time", "");
+      start.hidden = false;
+    };
+
+    start.onclick = function () {
+      clearInterval(timer);
+      let seconds = 300;
+      show("time", "5:00");
+      timer = setInterval(function () {
+        seconds = seconds - 1;
+        const rest = String(seconds % 60).padStart(2, "0");
+        show("time", Math.floor(seconds / 60) + ":" + rest);
+        if (seconds === 0) {
+          clearInterval(timer);
+          show("time", "Time's up!");
+        }
+      }, 1000);
     };
   </script>
 </body>
