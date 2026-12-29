@@ -3,959 +3,379 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strokes Through Time — Arcade Edition</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;line-height:1.5;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px)}
-main{max-width:620px;margin:auto;padding:16px}
-h1{text-align:center;margin:8px 0;color:#7b2ff7}
-.card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0002}
-button{font:inherit;border:0;border-radius:999px;padding:9px 15px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer;transition:transform .08s ease}
-button:active:not(:disabled){transform:scale(.96)}
-button.alt{background:#ff5c8a}
-button.ghost{background:#ece6f8;color:#2b1b3d}
-.center{text-align:center}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.pill{background:#f7f2ff;border-radius:12px;padding:8px;text-align:center}
-.pill b{display:block;font-size:1.15em;color:#7b2ff7}
-#wheelBox{position:relative;width:270px;height:270px;overflow:hidden;margin:auto}
-#wheel{display:block;width:270px;height:270px;border-radius:50%;pointer-events:none;transition:transform 2.6s cubic-bezier(.15,.7,.2,1)}
-#pointer{position:absolute;left:122px;top:-4px;line-height:1;color:#1d1030;text-shadow:0 0 3px #fff;font-size:26px}
-#example{width:100%;max-width:320px;background:#fffdf5;border:5px solid #ffb703;border-radius:12px}
-.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-weight:700}
-.tag.heat{background:#ff5c8a;color:#fff;animation:pulse .5s infinite alternate}
-@keyframes pulse{to{transform:scale(1.06)}}
-#time{font-size:46px;font-variant-numeric:tabular-nums;margin:4px}
-progress{width:100%;height:16px;accent-color:#ff5c8a}
-#passport button{background:#eee;color:#444}
-#passport button.done{background:#06d6a0;color:#043}
-textarea{width:100%;font:inherit;border-radius:10px;padding:8px}
-body.dark{background:#17111f;color:#f3eaff}
-body.dark .card,body.dark .pill{background:#2a2038;color:#f3eaff}
-body.dark h1,body.dark .pill b{color:#c9a4ff}
-body.dark button.ghost{background:#3b2d52;color:#f3eaff}
-.confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.2s linear forwards;pointer-events:none}
-@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 170px;margin:0;text-align:center}
-.padWrap{position:relative}
-.row canvas,#overlay,#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:10px}
-#pad{touch-action:none;cursor:crosshair}
-#fog{position:absolute;inset:0;border-radius:10px;background:rgba(27,17,38,.92);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700;pointer-events:none}
-#card{max-width:340px}
-label{display:block;margin:6px 0}input[type=range]{width:100%}
-.banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:700}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){#wheel,.tag.heat{transition:none;animation:none}.confetti{display:none}}
-</style>
-</head>
-<body>
-<main>
-<h1>Strokes Through Time</h1>
-<p class="center">High-friction drawing rounds + live beat timer. Look at the world, not your memory.</p>
-<div class="center">
-  <button id="dark" class="ghost">Dark mode</button>
-  <button id="bigger" class="ghost">A+</button>
-  <button id="smaller" class="ghost">A-</button>
-  <button id="demo" class="alt" aria-pressed="false">Demo / Judge Mode</button>
-</div>
-
-<p class="banner" id="demoBanner" hidden>DEMO MODE: sample data. Real progress untouched.</p>
-<p class="banner" id="warn" role="alert" hidden></p>
-
-<div class="hud" aria-label="Session stats">
-  <div class="pill"><span id="xp">0</span><b>XP</b></div>
-  <div class="pill"><span id="combo">0x</span><b>Combo</b></div>
-  <div class="pill"><span id="streak">0d</span><b>Streak</b></div>
-  <div class="pill"><span id="mins">0m</span><b>Timed</b></div>
-</div>
-
-<div class="card center">
-  <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="540" height="540"></canvas></div>
-  <button id="spin">Spin</button>
-  <button id="mashup" class="alt">Mashup Remix</button>
-  <button id="daily" class="ghost">Daily</button>
-  <button id="boss" disabled>Boss (3 stamps)</button>
-</div>
-
-<div class="card" id="lesson" hidden>
-  <p class="banner" id="bossText" hidden></p>
-  <h2 id="name" tabindex="-1"></h2>
-  <span class="tag" id="level"></span>
-  <p class="center"><canvas id="example" width="320" height="260"></canvas></p>
-  <p id="story"></p>
-  <button id="read" class="ghost" aria-pressed="false">Read aloud</button>
-  <h3>Steps</h3><ol id="steps"></ol>
-  <p><b>Tip:</b> <span id="tip"></span></p>
-  <p><b>Subject:</b> <span id="object">a mug</span> <button id="newObject" class="ghost">Swap</button></p>
-
-  <div class="center">
-    <button class="len" data-s="15">15s Blitz</button>
-    <button class="len" data-s="60">1m</button>
-    <button class="len" data-s="180">3m</button>
-    <label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px"><input type="checkbox" id="beat" checked> Beat metronome</label>
-    <div id="time">1:00</div>
-    <button id="start">Start</button><button id="pause" class="ghost">Pause</button><button id="reset" class="ghost">Reset</button>
-  </div>
-
-  <h3>Scratchpad</h3>
-  <div class="padWrap">
-    <canvas id="pad" role="img" aria-label="Drawing scratchpad"></canvas>
-    <div id="fog" hidden>BLIND MODE ACTIVE<br>Eyes on the object. Reveal at 0:00.</div>
-  </div>
-  <label><input type="checkbox" id="noUndo"> Hardcore ink (no clearing)</label>
-  <button id="wipe" class="ghost">Clear</button>
-  <button id="revealNow" class="ghost" hidden>Peek early (-50 XP)</button>
-  <label>Or upload photo <input type="file" id="photo" accept="image/*"></label>
-
-  <div id="compare" hidden>
-    <p class="banner" id="scoreLine"></p>
-    <div class="row">
-      <figure><canvas id="ref"></canvas><figcaption>Reference</figcaption></figure>
-      <figure><canvas id="mine"></canvas><figcaption>Attempt</figcaption></figure>
-      <figure id="prevBox" hidden><canvas id="prev"></canvas><figcaption>Last run</figcaption></figure>
-    </div>
-    <canvas id="overlay"></canvas>
-    <label>Overlay opacity <input type="range" id="alpha" min="0" max="100" value="30"></label>
-  </div>
-
-  <label for="note">One thing your eyes caught:</label>
-  <textarea id="note" rows="2"></textarea>
-  <div class="center">
-    <button id="stamp" class="alt" disabled>Stamp (+XP)</button>
-    <button id="rematch" class="ghost" disabled>Rematch (beat your last run)</button>
-    <p id="stampMsg" role="status"></p>
-  </div>
-</div>
-
-<div class="card">
-  <h2>Passport</h2>
-  <progress id="bar" value="0"></progress>
-  <p id="count"></p>
-  <div id="passport"></div>
-  <p class="center"><canvas id="card"></canvas></p>
-  <button id="save">Download card</button>
-  <button id="share" class="ghost">Share</button>
-  <button id="clear" class="alt">Reset progress</button>
-</div>
-<p class="center"><small id="msg" role="status"></small></p>
-</main>
-
-<script>
-const T=[
-{n:"Hatching",l:"Easy",s:["Outline lightly","Pick a light side","Shade with parallel lines"],tip:"Tighter spacing = darker value.",x:"Parallel strokes build tone without blending."},
-{n:"Cross-hatching",l:"Easy",s:["Base hatch layer","Cross at an angle","Deepen cores"],tip:"Let ink dry before crossing.",x:"Intersecting line grids sculpt volume."},
-{n:"Pointillism",l:"Patient",s:["Light edge","Tap 2–3 colors","Cluster dots in shadow"],tip:"Vertical taps, zero dragging.",x:"Optical mixing happens in your retina."},
-{n:"Blind contour",l:"Hardcore",s:["Lock eyes on object","Never look at the pad","Trace slowly"],tip:"Ugly = honest.",x:"Breaks autopilot memory symbols."},
-{n:"Chiaroscuro",l:"Medium",s:["One side-light","Block darks first","Leave highlights raw"],tip:"Squint to kill detail.",x:"Dramatic contrast creates mass."},
-{n:"Gesture",l:"Blitz",s:["Find the tilt","Sweep full arm","Capture motion"],tip:"Lock your wrist out.",x:"Action before anatomy."},
-{n:"Continuous line",l:"Hardcore",s:["One entry point","Never lift pen","Loop back for depth"],tip:"Commit to wobbles.",x:"Unbroken path forces editing."},
-{n:"Scribble shading",l:"Easy",s:["Loose cage","Micro-loops in shadow","Leave paper gaps"],tip:"Feather-light pressure.",x:"Controlled chaos reads as texture."},
-{n:"Negative space",l:"Medium",s:["Frame the gap","Shade around handles","Keep object blank"],tip:"Draw the holes.",x:"Background edges fix proportions."},
-{n:"Silhouette",l:"Easy",s:["Pick strongest profile","Solid fill","Test readability"],tip:"Handle must read instantly.",x:"Information lives on the border."},
-{n:"Cross-contour",l:"Medium",s:["Outer shape","Wrap bands across","Follow curvature"],tip:"Echo the rim ellipse.",x:"Surface ribs prove 3D depth."},
-{n:"Grid method",l:"Medium",s:["Light squares","Copy 1 cell at a time","Ignore the whole"],tip:"Match intersections.",x:"Measurement trains observation."}
-];
-const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
-const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
-const $=id=>document.getElementById(id);
-const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let demo=false,S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,hasPad=false,hasPhoto=null,drawing=false,blindPeek=false,combo=0,lastRun=null;
-
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch{return d}};
-const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch{warn("Storage blocked; session only.");return false}};
-function warn(t){$("warn").textContent=t;$("warn").hidden=false}
-try{["done","notes","dark","size"].forEach(k=>{const v=localStorage.getItem(k);if(v!==null&&localStorage.getItem("stt_"+k)===null){localStorage.setItem("stt_"+k,v);localStorage.removeItem(k)}})}catch{}
-const readState=()=>({done:load("done",[]).filter(n=>T.some(t=>t.n===n)),notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),xp:load("xp",0)});
-
-const DPR=window.devicePixelRatio||1;
-function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
-
-function drawWheel(){
-  const c=setup($("wheel"),540,540),a=2*Math.PI/T.length;
-  T.forEach((t,i)=>{const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(270,270);c.arc(270,270,266,s,s+a);c.fillStyle=colors[i%6];c.fill();
-    c.save();c.translate(270,270);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 20px sans-serif";c.textAlign="right";c.fillText(t.n,250,7);c.restore()});
-}
-
-function mugPath(){const p=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");p.ellipse(145,60,65,18,0,0,Math.PI*2);return p}
-function drawExample(i,cv=$("example")){
-  const c=setup(cv,320,260),name=T[i].n;
-  c.clearRect(0,0,320,260);c.strokeStyle="#222";c.lineWidth=2.2;c.stroke(mugPath());
-  const h=new Path2D("M207 85 C275 80 268 180 201 175");c.stroke(h);
-  if(name.includes("hatching")){c.lineWidth=1.2;for(let x=140;x<290;x+=9){c.beginPath();c.moveTo(x,55);c.lineTo(x-55,220);c.stroke()}}
-  if(name==="Cross-hatching"){c.lineWidth=1.2;for(let x=110;x<250;x+=10){c.beginPath();c.moveTo(x,55);c.lineTo(x+75,215);c.stroke()}}
-  if(name==="Silhouette"){c.fillStyle="#222";c.fill(mugPath());c.lineWidth=16;c.stroke(h)}
-  if(name==="Grid method"){c.strokeStyle="#7b2ff766";c.lineWidth=1;for(let x=40;x<=280;x+=40){c.beginPath();c.moveTo(x,20);c.lineTo(x,240);c.stroke()}for(let y=20;y<=240;y+=40){c.beginPath();c.moveTo(40,y);c.lineTo(280,y);c.stroke()}}
-}
-
-const day=(d=new Date())=>d.toISOString().slice(0,10);
-function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
-function hud(){$("xp").textContent=S.xp;$("combo").textContent=combo+"x";$("streak").textContent=streak()+"d";$("mins").textContent=Math.floor(S.secs/60)+"m"}
-
-let audio=null;
-function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
-function tick(freq=520,dur=.06){if(!audio||!$("beat").checked)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
-
-const pad=$("pad");let pc;
-function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
-const pt=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*260/r.height]};
-function isBlind(){return !blindPeek && (T[current].n==="Blind contour" || remix==="Blind contour")}
-function syncFog(){const show=isBlind()&&Boolean(timer);$("fog").hidden=!show;$("revealNow").hidden=!show}
-
-pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);const[x,y]=pt(e);pc.beginPath();pc.moveTo(x,y);pc.lineTo(x+.1,y+.1);pc.stroke();hasPad=true;if($("noUndo").checked)$("wipe").disabled=true;syncFog()};
-pad.onpointermove=e=>{if(!drawing)return;const[x,y]=pt(e);pc.lineTo(x,y);pc.stroke()};
-pad.onpointerup=pad.onpointercancel=()=>{if(!drawing)return;drawing=false;compare()};
-
-const source=()=>hasPhoto||(hasPad?pad:null);
-function fit(c,img,w,h){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k)}
-
-function coverageScore(src){
-  const a=document.createElement("canvas");a.width=80;a.height=65;const ac=a.getContext("2d");
-  ac.fillStyle="#fff";ac.fillRect(0,0,80,65);fit(ac,src,80,65);
-  const b=document.createElement("canvas");b.width=80;b.height=65;const bc=b.getContext("2d");
-  bc.fillStyle="#fff";bc.fillRect(0,0,80,65);bc.strokeStyle="#000";bc.lineWidth=3;
-  bc.strokeRect(18,12,44,44);
-  const ad=ac.getImageData(0,0,80,65).data,bd=bc.getImageData(0,0,80,65).data;
-  let ink=0,hit=0;
-  for(let i=0;i<ad.length;i+=4){const dark=ad[i]<210;if(dark){ink++;if(bd[i]<120)hit++}}
-  return ink?Math.min(99,Math.round(hit/ink*180)+20):0;
-}
-
-function compare(){
-  const src=source();$("compare").hidden=!src;$("stamp").disabled=!src;if(!src)return;
-  drawExample(current,$("ref"));
-  const m=setup($("mine"),320,260);fit(m,src,320,260);
-  if(lastRun){$("prevBox").hidden=false;const p=setup($("prev"),320,260);fit(p,lastRun,320,260)}else $("prevBox").hidden=true;
-  const score=coverageScore(src);
-  $("scoreLine").textContent="Geometry coverage check (not AI): "+score+"% silhouette alignment";
-  overlay();
-}
-function overlay(){
-  const src=source();if(!src)return;
-  const o=setup($("overlay"),320,260);o.strokeStyle="#222";o.lineWidth=2;o.stroke(mugPath());
-  o.globalAlpha=$("alpha").value/100;fit(o,src,320,260);o.globalAlpha=1;
-}
-
-function open(i,boss=null,mixName=null){
-  stopTimer();clearTimeout(spinT);spinT=null;speechSynthesis?.cancel();
-  current=i;remix=mixName;blindPeek=false;
-  const t=T[i];$("lesson").hidden=false;
-  $("bossText").hidden=!boss;$("bossText").textContent=boss||"";
-  $("name").textContent=mixName?`${t.n} × ${mixName}`:t.n;
-  $("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
-  $("steps").innerHTML=t.s.map(x=>`<li>${x}</li>`).join("");
-  $("note").value=S.notes[t.n]||"";$("stampMsg").textContent="";
-  hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;
-  resetPad();drawExample(i);setLen(demo?15:60);compare();syncFog();
-  $("name").focus({preventScroll:true});
-}
-
-function showTime(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("level").classList.toggle("heat",Boolean(timer)&&left<=5)}
-function stopTimer(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);hud()}syncFog();showTime()}
-function setLen(s){stopTimer();len=left=s;showTime()}
-
-$("start").onclick=()=>{
-  if(timer)return;unlockAudio();if(!left)left=len;blindPeek=false;
-  timer=setInterval(()=>{left--;S.secs++;tick(left<=5?920:520,left<=5?.12:.04);showTime();hud();
-    if(!left){stopTimer();blindPeek=true;syncFog();compare();tick(740,.35);$("time").textContent="REVEALED!"}},1000);
-  syncFog();showTime();
-};
-$("pause").onclick=stopTimer;
-$("reset").onclick=()=>setLen(len);
-$("revealNow").onclick=()=>{blindPeek=true;S.xp=Math.max(0,S.xp-50);keep("xp",S.xp);syncFog();hud()};
-document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLen(+b.dataset.s));
-$("newObject").onclick=()=>{$("object").textContent=objects[Math.floor(Math.random()*objects.length)]};
-$("wipe").onclick=()=>{resetPad();compare()};
-$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);hasPhoto=im;compare()};im.src=u};
-$("alpha").oninput=overlay;
-
-$("spin").onclick=()=>{
-  if(spinT)return;stopTimer();
-  const i=Math.floor(Math.random()*T.length);
-  turn+=1440+((360-(i*(360/T.length)+15)-turn%360)+360)%360;
-  $("wheel").style.transform=`rotate(${turn}deg)`;
-  spinT=setTimeout(()=>open(i),REDUCE?80:2700);
-};
-$("mashup").onclick=()=>{
-  const a=Math.floor(Math.random()*T.length);
-  let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;
-  open(a,"MASHUP: obey BOTH rules at once.",T[b].n);
-};
-$("daily").onclick=()=>open(Math.floor(Date.now()/86400000)%T.length);
-$("boss").onclick=()=>open(3,"BOSS: Blind contour in 15s. No peeking.",null);
-
-$("stamp").onclick=()=>{
-  const src=source();if(!src)return;
-  const n=T[current].n;
-  const t=document.createElement("canvas");t.width=160;t.height=120;const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,src,160,120);
-  lastRun=t.toDataURL("image/jpeg",.75);
-  S.thumbs[n]=lastRun;
-  if(!S.done.includes(n))S.done.push(n);
-  if(!S.days.includes(day()))S.days.push(day());
-  combo++;const gain=(remix?150:100)*Math.min(4,combo);S.xp+=gain;
-  keep("done",S.done);keep("thumbs",S.thumbs);keep("days",S.days);keep("xp",S.xp);
-  $("rematch").disabled=false;
-  $("stampMsg").textContent=`+${gain} XP! Combo ${combo}x.`;
-  passport();
-  if(!REDUCE){for(let i=0;i<16;i++){const s=document.createElement("span");s.className="confetti";s.textContent="🎨";s.style.left=Math.random()*95+"vw";document.body.append(s);setTimeout(()=>s.remove(),2200)}}
-};
-
-$("rematch").onclick=()=>{const im=new Image();im.onload=()=>{lastRun=im;open(current,remix?"REMATCH MASHUP":null,remix)};im.src=lastRun||S.thumbs[T[current].n]||""};
-$("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
-$("read").onclick=()=>{const u=new SpeechSynthesisUtterance(T[current].x);speechSynthesis.cancel();speechSynthesis.speak(u)};
-
-function drawCard(){
-  const cv=$("card");cv.width=600;cv.height=240;const c=cv.getContext("2d");
-  c.fillStyle="#7b2ff7";c.fillRect(0,0,600,240);c.fillStyle="#fff";c.font="bold 28px sans-serif";
-  c.fillText("Strokes Through Time",28,54);c.font="20px sans-serif";
-  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${streak()}d streak`,28,96);
-  if(demo){c.fillStyle="#ffe066";c.fillText("DEMO DATA",28,210)}
-}
-function passport(){
-  $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b)});
-  $("bar").max=T.length;$("bar").value=S.done.length;
-  $("count").textContent=`${S.done.length}/${T.length} stamps · ${S.xp} XP`;
-  $("boss").disabled=S.done.length<3;hud();drawCard();
-}
-
-$("save").onclick=()=>{const a=document.createElement("a");a.href=$("card").toDataURL();a.download="passport.png";a.click();$("msg").textContent="Downloaded."};
-$("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps & ${S.xp} XP in Strokes Through Time.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
-$("clear").onclick=()=>{if(!confirm("Wipe progress?"))return;combo=0;lastRun=null;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
-$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,5).map(x=>x.n),notes:{},thumbs:{},days:[day()],secs:900,xp:650}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
-$("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
-let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
-$("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
-
-S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0);drawWheel();passport();
-</script>
-</body>
-</html>
-Prioritized Next Moves (What Actually Wins InovArt)
-Ship this single index.html to GitHub Pages first—don’t waste hackathon hours learning branches, PRs, or build tools before your demo works live.
-
-Record a 45-second screen+webcam clip of you doing Blind contour with the fogged pad and beat timer; judges decide off the video before they ever open DevTools.
-
-Add one real music/art hook if you have 30 minutes left: map the user’s final coverage score + combo to a 4-bar Web Audio synth loop so every stamp sounds different.
-
-Want to wire up that generative loop from the drawing’s stroke density, or write the 3-line DevPost pitch?
-
-remove scratchpad; add something more fun 8 more elemets. make a feature where u can add an object picture of your own and with code it will use the art type that u spin on that picture. do not use the word hardcore just hard
-
-Your HTML file is ready
-
-HTML icon
-index
- HTML 
-Here is what changed in this build:
-
-Scratchpad removed completely: replaced with a Photo-to-Art Engine that processes any uploaded image (or built-in mug, plant, and geometric star samples) in real time using HTML5 Canvas pixel manipulation.
-
-8 new styles added (20 total on the wheel): Halftone Pop, ASCII Art, Pixel Mosaic, Stained Glass, Neon Edge, Risograph, Thermal Heat, and Oil Pastel.
-
-Interactive controls: sliders for Style Intensity / Detail, Contrast / Threshold, and a Split Compare Reveal wipe bar to drag between original and transformed art, plus Re-roll variation and Save transformed PNG.
-
-Art + Music tie-in: Play image melody scans the center row of your transformed artwork and plays an 8-note synth melody based on pixel brightness.
-
-Difficulty labels cleaned up: zero instances of the old word—everything now uses Hard.
-
-Mashup Remix fuses two spun art styles in code simultaneously.
-
-Drop index.html into your GitHub repo and turn on GitHub Pages under Settings → Pages to get your live demo link.
-
-all types of art should be drawable with paper and pen/ pencil or paintable remove thermal
-
-Your HTML file is ready
-
-HTML icon
-index-v2
- HTML 
-Replaced the digital-only filters (Thermal Heat, ASCII, Halftone, Pixel Mosaic, Neon Edge, and Risograph) with traditional paper-and-paint styles so every single one of the 20 wheel entries can be drawn or painted by hand:
-
-Added traditional styles: Stippling, Watercolor Wash, Impasto, Charcoal Sketch, Ink Wash, and Fauvism (joining Stained Glass and Oil Pastel plus the original 12).
-
-Removed: Thermal Heat and all screen-only styles.
-
-Added a Medium label: every style card now explicitly lists what to grab (Pen/pencil on paper, Watercolor paint & wet paper, Thick acrylic/oil paint, etc.).
-
-Updated Boss Challenge: switched from Neon Edge to Charcoal Sketch.
-
-Rename index-v2.html to index.html when you upload it to GitHub Pages.
-
-remove this and thermal heat, risography, stained glass, pixel mosiac and anything that is usually not hand drawn and make the passport more interesting with a checlist and more elements
-
-Your updated HTML file is ready .
-
-HTML icon
-index-v3
- HTML 
-Here is what changed in this build:
-
-Removed the slider/checkbox controls block from the screenshot (Style Intensity / Detail, Contrast / Threshold, Split Compare Reveal, and Synth beat & sound FX slider row).   
-image_3bc174.png
-
-Kept only hand-drawn / traditional styles (16 total on the wheel): removed Thermal Heat, Risograph, Stained Glass, and Pixel Mosaic (along with the earlier digital-only filters), leaving Hatching, Cross-hatching, Pointillism, Blind contour, Chiaroscuro, Gesture, Continuous line, Scribble shading, Negative space, Silhouette, Cross-contour, Grid method, Stippling, Watercolor Wash, Impasto, and Charcoal Sketch.
-
-Upgraded the Art Passport:
-
-Interactive Checklist: 6 goals (auto-checked when earned via your stamps/notes/streaks, plus manual toggle with +25 XP bonus).
-
-Ranks & Badges: dynamic rank progression (up to Grandmaster of Paper) plus unlockable badges (Line Keeper, Dot Master, Colorist, Century Club, Full Book).
-
-Stamp Wall: thumbnail tiles for every style that open that lesson on click.
-
-Updated Shareable Card: now prints your rank and reflection note count alongside stamps and XP.
-
-Rename index-v3.html to index.html when uploading to GitHub Pages.
-
-design is too basic and not symmetric
-
-Your redesigned HTML file is ready .
-
-HTML icon
-index-v4
- HTML 
-Here is what was fixed to make the layout crisp, balanced, and symmetric:
-
-Full symmetric grid system: switched from a cramped single-column stack to a centered 960px container with even grids across every section—4-column HUD stats, 4-column wheel controls, 3-column metadata bar (Medium, Tip, Category), 2-column side-by-side photo preview, 2-column passport checklist, 4-column Quick Open buttons, and a 4-column Stamp Wall (collapsing cleanly on mobile).
-
-Elevated visual palette: replaced the flat pastel background with a clean white/blush canvas, vibrant rose/pink/red accents, rose-gold highlights, subtle borders, soft layered shadows, and a matching rose-to-gold gradient wheel and shareable passport card.
-
-Centered wheel stage: locked the pointer dead-center above the circular wheel with a crisp white rim and even button spacing directly underneath.
-
-Refined dark mode & spacing: consistent padding, rounded corners, typography hierarchy, and aligned action bars throughout.
-
-Rename index-v4.html to index.html when uploading to GitHub Pages.
-
-
-
-
-
-
-
-Gemini is AI and can make mistakes.
-
-Analysing
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strokes Through Time — Atelier Edition</title>
+<title>Strokes Through Time — Studio Edition</title>
 <style>
 :root{
-  --bg:#fdf7f9;
+  --bg-1:#f7f2ff;
+  --bg-2:#ffeaf2;
   --surface:#ffffff;
-  --surface-soft:#fff2f6;
-  --ink:#261822;
-  --muted:#6d5866;
-  --rose:#e11d48;
-  --pink:#ec4899;
-  --gold:#c59b5f;
-  --mint:#059669;
-  --border:#f3d5e0;
-  --shadow:0 12px 32px rgba(190,24,93,.08);
-  --size:16px;
+  --surface-2:#f4effc;
+  --ink:#1b122b;
+  --muted:#675a7d;
+  --line:rgba(43,27,61,.11);
+  --accent:#6d28d9;
+  --accent-2:#ec4899;
+  --mint:#10b981;
+  --shadow:0 12px 32px rgba(27,18,43,.07);
 }
 body.dark{
-  --bg:#161016;
-  --surface:#221822;
-  --surface-soft:#2d202d;
-  --ink:#fdf2f8;
-  --muted:#c9aec0;
-  --border:#453042;
-  --shadow:0 14px 36px rgba(0,0,0,.45);
+  --bg-1:#120d1c;
+  --bg-2:#1c122b;
+  --surface:#1e162e;
+  --surface-2:#2a1f40;
+  --ink:#f4efff;
+  --muted:#b2a4cb;
+  --line:rgba(255,255,255,.11);
+  --accent:#a78bfa;
+  --accent-2:#f472b6;
+  --mint:#34d399;
+  --shadow:0 14px 36px rgba(0,0,0,.38);
 }
 *{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh}
 body{
-  margin:0;
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 15% 0%,var(--bg-2),transparent 45%),radial-gradient(circle at 85% 10%,rgba(109,40,217,.12),transparent 42%),linear-gradient(180deg,var(--bg-1),var(--surface-2));
+  font-size:var(--size,15px);
   line-height:1.5;
-  color:var(--ink);
-  background:var(--bg);
-  font-size:var(--size);
 }
-main{
-  max-width:960px;
-  margin:0 auto;
-  padding:24px 16px 48px;
+.topbar{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--surface) 82%,transparent);
+  border-bottom:1px solid var(--line);
 }
-header{
-  text-align:center;
-  padding:28px 20px;
-  margin-bottom:20px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:24px;
-  box-shadow:var(--shadow);
+.topbar-inner{
+  max-width:1040px;margin:0 auto;padding:12px 20px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
 }
-h1{
-  margin:0 0 6px;
-  font-size:clamp(1.8rem,4vw,2.5rem);
-  letter-spacing:-.02em;
-  background:linear-gradient(135deg,var(--rose),var(--pink),var(--gold));
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.05rem}
+.brand-mark{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:.95rem;
+  box-shadow:0 4px 12px rgba(109,40,217,.28);
 }
-.subtitle{
-  margin:0 auto 18px;
-  max-width:560px;
-  color:var(--muted);
-  font-size:.98rem;
+.nav-pills{display:flex;gap:6px;justify-content:center;background:var(--surface-2);padding:4px;border-radius:999px;border:1px solid var(--line)}
+.nav-pills a{
+  text-decoration:none;color:var(--muted);font-weight:600;font-size:.86rem;
+  padding:6px 14px;border-radius:999px;transition:background .15s,color .15s;
 }
-h2{margin:0 0 12px;font-size:1.3rem;text-align:center;letter-spacing:-.01em}
-h3{margin:20px 0 10px;font-size:1.02rem;text-align:center;color:var(--rose);text-transform:uppercase;letter-spacing:.06em}
-.toolbar{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:8px;
+.nav-pills a:hover{color:var(--ink);background:var(--surface)}
+.toolbar{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+
+.app{max-width:1040px;margin:0 auto;padding:24px 20px 56px}
+.hero{text-align:center;max-width:660px;margin:8px auto 24px}
+.hero h1{margin:0 0 8px;font-size:clamp(1.85rem,3.4vw,2.5rem);letter-spacing:-.03em;line-height:1.15}
+.hero p{margin:0;color:var(--muted)}
+
+.hud{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  margin:0 auto 22px;max-width:860px;
 }
-button{
-  font:inherit;
-  font-weight:600;
-  border:1px solid transparent;
-  border-radius:999px;
-  padding:10px 18px;
-  background:linear-gradient(135deg,var(--rose),var(--pink));
-  color:#fff;
-  cursor:pointer;
-  transition:transform .12s ease,box-shadow .12s ease,opacity .12s ease;
+.stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;text-align:center;box-shadow:var(--shadow);
 }
-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(225,29,72,.22)}
-button:active:not(:disabled){transform:scale(.97)}
-button.ghost{
-  background:var(--surface-soft);
-  color:var(--ink);
-  border-color:var(--border);
-}
-button.gold{
-  background:linear-gradient(135deg,#d4af37,var(--gold));
-  color:#fff;
-}
-button:focus-visible,input:focus-visible,textarea:focus-visible{
-  outline:3px solid var(--pink);
-  outline-offset:2px;
-}
-button:disabled{opacity:.45;cursor:default}
+.stat span{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+.stat small{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 
 .card{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:24px;
-  padding:24px;
-  margin-bottom:20px;
-  box-shadow:var(--shadow);
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:24px;margin:0 auto 20px;max-width:920px;box-shadow:var(--shadow);
 }
-.hud{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
-  margin-bottom:20px;
+.card-head{text-align:center;max-width:560px;margin:0 auto 18px}
+.card-head h2{margin:0 0 4px;font-size:1.3rem;letter-spacing:-.02em}
+.card-head p{margin:0;color:var(--muted);font-size:.92rem}
+
+button{
+  font:inherit;font-weight:600;border:0;border-radius:999px;
+  padding:9px 16px;background:var(--accent);color:#fff;cursor:pointer;
+  transition:transform .08s ease,opacity .15s ease,background .15s ease;
 }
-.pill{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:14px 10px;
-  text-align:center;
-  box-shadow:var(--shadow);
-}
-.pill b{display:block;font-size:1.35rem;color:var(--rose)}
-.pill span{font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+body.dark button{color:#140d24}
+button:hover:not(:disabled){filter:brightness(1.06)}
+button:active:not(:disabled){transform:scale(.97)}
+button.alt{background:var(--accent-2);color:#fff}
+button.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 
 .banner{
-  background:#fff4cc;
-  color:#5c4300;
-  border:1px solid #f2d479;
-  border-radius:14px;
-  padding:10px 14px;
-  margin:0 0 16px;
-  text-align:center;
-  font-weight:600;
+  max-width:860px;margin:0 auto 16px;padding:10px 16px;border-radius:14px;
+  text-align:center;font-weight:700;font-size:.9rem;
+  background:#fef08a;color:#3b2900;border:1px solid rgba(0,0,0,.08);
 }
+.alert{background:#fee2e2;color:#7f1d1d;border-color:#fca5a5}
+[hidden]{display:none!important}
 
+/* Wheel stage */
 .wheel-stage{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:18px;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
 }
 #wheelBox{
-  position:relative;
-  width:300px;
-  height:300px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
+  position:relative;width:296px;height:296px;border-radius:50%;
+  padding:8px;background:var(--surface-2);border:1px solid var(--line);
+  box-shadow:inset 0 0 0 1px var(--line),0 10px 26px rgba(27,18,43,.12);
 }
 #wheel{
-  display:block;
-  width:300px;
-  height:300px;
-  border-radius:50%;
-  border:6px solid var(--surface);
-  box-shadow:0 12px 30px rgba(190,24,93,.18);
-  pointer-events:none;
+  display:block;width:100%;height:100%;border-radius:50%;
   transition:transform 2.6s cubic-bezier(.15,.7,.2,1);
 }
 #pointer{
-  position:absolute;
-  top:-8px;
-  left:50%;
-  transform:translateX(-50%);
-  font-size:28px;
-  line-height:1;
-  color:var(--rose);
-  text-shadow:0 2px 6px #fff;
-  z-index:2;
+  position:absolute;left:50%;top:-10px;transform:translateX(-50%);
+  color:var(--ink);font-size:26px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25));
 }
-.btn-grid-4{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
-  width:100%;
-  max-width:680px;
-}
-.btn-grid-3{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  max-width:560px;
-  margin:0 auto;
-}
+.action-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 
-.meta-bar{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin:14px 0 18px;
+/* Studio / Lesson symmetric layout */
+.lesson-top{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;
+  padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px;
 }
-.meta-box{
-  background:var(--surface-soft);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:12px;
-  text-align:center;
-  font-size:.9rem;
-}
-.meta-box strong{display:block;color:var(--rose);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
-.tag{
-  display:inline-block;
-  background:var(--surface-soft);
-  color:var(--rose);
-  border:1px solid var(--border);
-  border-radius:999px;
-  padding:3px 12px;
-  font-weight:700;
-  font-size:.82rem;
-}
-.tag.heat{background:var(--rose);color:#fff;animation:pulse .5s infinite alternate}
-@keyframes pulse{to{transform:scale(1.06)}}
+.lesson-top h2{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+.meta-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
+.tag{background:color-mix(in srgb,var(--mint) 18%,transparent);color:var(--mint);border:1px solid color-mix(in srgb,var(--mint) 40%,transparent);padding:3px 11px;border-radius:999px;font-weight:700;font-size:.8rem}
+.tag.heat{background:var(--accent-2);color:#fff;border-color:transparent;animation:pulse .55s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+.story{max-width:620px;margin:4px 0;color:var(--muted)}
 
-.upload-row{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:12px;
-  padding:14px;
-  background:var(--surface-soft);
-  border:1px dashed var(--pink);
-  border-radius:16px;
+.source-bar{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;margin-bottom:18px;
 }
-.studio-grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:16px;
-  margin-top:12px;
+.preview-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px;
 }
-.studio-grid figure{
-  margin:0;
-  background:var(--surface-soft);
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:10px;
-  text-align:center;
+.preview-grid figure{
+  margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px;
 }
-.studio-grid figcaption{
-  margin-top:8px;
-  font-size:.88rem;
-  font-weight:600;
-  color:var(--muted);
+canvas.view{
+  display:block;width:100%;height:auto;aspect-ratio:4/3;
+  background:#fffdf5;border-radius:12px;border:1px solid var(--line);
 }
-canvas.view,#card{
-  width:100%;
-  height:auto;
-  display:block;
-  background:#fffdf8;
-  border:1px solid var(--border);
-  border-radius:12px;
-}
+figcaption{margin-top:8px;text-align:center;font-size:.86rem;font-weight:600;color:var(--muted)}
+
 .timer-box{
-  background:var(--surface-soft);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:16px;
-  text-align:center;
-  margin-bottom:16px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:18px;
+  padding:18px;margin:18px 0;
 }
-#time{
-  font-size:2.8rem;
-  font-weight:800;
-  font-variant-numeric:tabular-nums;
-  margin:8px 0;
-  color:var(--rose);
-}
+#time{font-size:2.75rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+
+.reflect-box{max-width:680px;margin:0 auto}
+.reflect-box label{display:block;text-align:center;font-weight:600;color:var(--muted);margin-bottom:6px;font-size:.9rem}
 textarea{
-  width:100%;
-  font:inherit;
-  color:var(--ink);
-  background:var(--surface-soft);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:12px;
-  resize:vertical;
+  width:100%;font:inherit;color:var(--ink);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical;
 }
-progress{
-  width:100%;
-  height:14px;
-  accent-color:var(--rose);
-  border-radius:999px;
-}
-.badges{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:8px;
-  margin:12px 0;
-}
+
+/* Passport symmetric sections */
+.progress-wrap{max-width:640px;margin:0 auto 20px;text-align:center}
+progress{width:100%;height:12px;border-radius:999px;overflow:hidden;accent-color:var(--accent-2)}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 20px}
 .badge{
-  background:linear-gradient(135deg,#ffe4ec,#fde8ef);
-  color:#9f1239;
-  border:1px solid #fbcfe8;
-  border-radius:999px;
-  padding:5px 14px;
-  font-size:.84rem;
-  font-weight:700;
+  padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:700;
+  background:color-mix(in srgb,var(--accent-2) 14%,transparent);color:var(--accent-2);
+  border:1px solid color-mix(in srgb,var(--accent-2) 30%,transparent);
 }
-.badge.locked{
-  background:var(--surface-soft);
-  color:var(--muted);
-  border-color:var(--border);
-  opacity:.7;
+.badge.locked{background:var(--surface-2);color:var(--muted);border-color:var(--line);opacity:.72}
+
+.subhead{
+  text-align:center;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);font-weight:800;margin:22px 0 10px;
 }
-.checklist{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-}
+.checklist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .chk{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  background:var(--surface-soft);
-  border:1px solid var(--border);
-  padding:10px 12px;
-  border-radius:12px;
-  font-size:.9rem;
-  cursor:pointer;
+  display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--line);font-size:.88rem;cursor:pointer;
 }
-.chk.done{
-  background:#ecfdf5;
-  border-color:#a7f3d0;
-  color:#065f46;
-}
-body.dark .chk.done{background:#0f3a2e;border-color:#1f6f58;color:#a7f3d0}
+.chk.done{background:color-mix(in srgb,var(--mint) 16%,transparent);border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
 
-#passport{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:8px;
+.quick-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.quick-pills button{font-size:.83rem;padding:6px 12px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.quick-pills button.done{background:color-mix(in srgb,var(--mint) 20%,transparent);border-color:color-mix(in srgb,var(--mint) 50%,transparent);color:var(--ink)}
+
+.stamp-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stamp-tile{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:10px;border-radius:16px;background:var(--surface-2);
+  border:1px dashed var(--line);color:var(--ink);font-size:.82rem;
 }
-#passport button{
-  padding:8px 10px;
-  font-size:.84rem;
-  border-radius:12px;
-  background:var(--surface-soft);
-  color:var(--ink);
-  border:1px solid var(--border);
+.stamp-tile.got{border-style:solid;border-color:color-mix(in srgb,var(--mint) 55%,transparent);background:color-mix(in srgb,var(--mint) 8%,var(--surface))}
+.stamp-tile img,.stamp-ph{
+  width:100%;height:74px;object-fit:cover;border-radius:10px;
+  background:var(--surface);display:grid;place-items:center;font-weight:800;color:var(--muted);
 }
-#passport button.done{
-  background:#ecfdf5;
-  color:#065f46;
-  border-color:#6ee7b7;
-}
-.stampsGrid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
-  margin-top:10px;
-}
-.stampTile{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:8px;
-  border:1.5px dashed var(--border);
-  border-radius:14px;
-  background:var(--surface-soft);
-  color:var(--ink);
-  font-size:.8rem;
-}
-.stampTile.got{
-  border-style:solid;
-  border-color:var(--mint);
-  background:var(--surface);
-}
-.stampTile img{
-  width:100%;
-  height:74px;
-  object-fit:cover;
-  border-radius:9px;
-  margin-bottom:6px;
-}
-.stampTile .placeholder{
-  height:74px;
-  width:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:1.4rem;
-  color:var(--muted);
-}
-#card{max-width:600px;margin:14px auto}
-.confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.2s linear forwards;pointer-events:none;z-index:99}
+
+.card-preview{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+#card{width:100%;max-width:560px;height:auto;border-radius:16px;border:1px solid var(--line)}
+
+.confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.2s linear forwards;pointer-events:none;z-index:50}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-[hidden]{display:none!important}
 
-@media (max-width:720px){
-  .hud,.btn-grid-4,#passport,.stampsGrid{grid-template-columns:repeat(2,1fr)}
-  .studio-grid,.checklist,.meta-bar,.btn-grid-3{grid-template-columns:1fr}
+@media (max-width:820px){
+  .topbar-inner{grid-template-columns:1fr;justify-items:center}
+  .toolbar{justify-content:center}
+  .checklist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stamp-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .preview-grid{grid-template-columns:1fr}
+  .checklist{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){#wheel,.tag.heat{transition:none;animation:none}.confetti{display:none}}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Strokes Through Time</h1>
-    <p class="subtitle">Spin a hand-drawn art style, upload any object photo, and preview how to draw or paint it on paper—with live audio feedback.</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Strokes Studio</span></div>
+    <nav class="nav-pills" aria-label="Sections">
+      <a href="#wheel-section">Wheel</a>
+      <a href="#lesson">Studio</a>
+      <a href="#passport-section">Passport</a>
+    </nav>
     <div class="toolbar">
-      <button id="dark" class="ghost">Dark mode</button>
+      <button id="dark" class="ghost">Dark</button>
       <button id="bigger" class="ghost">A+</button>
       <button id="smaller" class="ghost">A-</button>
-      <button id="demo" class="gold" aria-pressed="false">Demo / Judge Mode</button>
+      <button id="demo" class="alt" aria-pressed="false">Demo</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <p class="banner" id="demoBanner" hidden>DEMO MODE: sample data. Real progress untouched.</p>
-  <p class="banner" id="warn" role="alert" hidden></p>
-
-  <section class="hud" aria-label="Session stats">
-    <div class="pill"><b id="xp">0</b><span>XP</span></div>
-    <div class="pill"><b id="combo">0x</b><span>Combo</span></div>
-    <div class="pill"><b id="streak">0d</b><span>Streak</span></div>
-    <div class="pill"><b id="mins">0m</b><span>Timed</span></div>
+<main class="app">
+  <section class="hero">
+    <h1>Strokes Through Time</h1>
+    <p>Spin a hand-drawn art style, drop in any object photo, and preview how to draw or paint it on paper.</p>
   </section>
 
-  <section class="card wheel-stage">
-    <div id="wheelBox">
-      <div id="pointer" aria-hidden="true">&#9660;</div>
-      <canvas id="wheel" width="560" height="560"></canvas>
+  <p class="banner" id="demoBanner" hidden>DEMO MODE: Sample data active. Your saved progress is untouched.</p>
+  <p class="banner alert" id="warn" role="alert" hidden></p>
+
+  <section class="hud" aria-label="Stats">
+    <div class="stat"><span id="xp">0</span><small>XP</small></div>
+    <div class="stat"><span id="combo">0x</span><small>Combo</small></div>
+    <div class="stat"><span id="streak">0d</span><small>Streak</small></div>
+    <div class="stat"><span id="mins">0m</span><small>Timed</small></div>
+  </section>
+
+  <section class="card" id="wheel-section">
+    <div class="card-head">
+      <h2>Technique Wheel</h2>
+      <p>16 traditional paper &amp; paint methods. Spin solo, fuse two styles, or launch a boss round.</p>
     </div>
-    <div class="btn-grid-4">
-      <button id="spin">Spin (16)</button>
-      <button id="mashup" class="gold">Mashup</button>
-      <button id="daily" class="ghost">Daily</button>
-      <button id="boss" disabled>Boss (3)</button>
+    <div class="wheel-stage">
+      <div id="wheelBox">
+        <div id="pointer" aria-hidden="true">&#9660;</div>
+        <canvas id="wheel" width="560" height="560" role="img" aria-label="Art style wheel"></canvas>
+      </div>
+      <div class="action-row">
+        <button id="spin">Spin Style</button>
+        <button id="mashup" class="alt">Mashup Remix</button>
+        <button id="daily" class="ghost">Daily</button>
+        <button id="boss" class="ghost" disabled>Boss (3 stamps)</button>
+      </div>
     </div>
   </section>
 
   <section class="card" id="lesson" hidden>
     <p class="banner" id="bossText" hidden></p>
-    <div style="text-align:center">
-      <h2 id="name" tabindex="-1" style="margin-bottom:6px"></h2>
-      <span class="tag" id="level"></span>
-    </div>
-    <p id="story" style="text-align:center;max-width:620px;margin:12px auto;color:var(--muted)"></p>
-    <div class="toolbar"><button id="read" class="ghost" aria-pressed="false">Read aloud</button></div>
-
-    <div class="meta-bar">
-      <div class="meta-box"><strong>Medium</strong><span id="medium"></span></div>
-      <div class="meta-box"><strong>Tip</strong><span id="tip"></span></div>
-      <div class="meta-box"><strong>Category</strong><span id="cat"></span></div>
-    </div>
-
-    <h3>1. Choose or Upload Your Photo</h3>
-    <div class="upload-row">
-      <input type="file" id="photo" accept="image/*" aria-label="Upload your object picture">
-      <div class="btn-grid-3" style="width:100%">
-        <button id="sampleMug" class="ghost">Built-in Mug</button>
-        <button id="samplePlant" class="ghost">Built-in Plant</button>
-        <button id="sampleStar" class="ghost">Built-in Star</button>
+    <div class="lesson-top">
+      <h2 id="name" tabindex="-1"></h2>
+      <div class="meta-line">
+        <span class="tag" id="level"></span>
+        <span id="medium"></span>
+      </div>
+      <p class="story" id="story"></p>
+      <p class="story"><strong style="color:var(--ink)">Tip:</strong> <span id="tip"></span></p>
+      <div class="action-row">
+        <button id="read" class="ghost" aria-pressed="false">Read aloud</button>
       </div>
     </div>
 
-    <h3>2. Paper &amp; Paint Preview</h3>
-    <div class="studio-grid">
-      <figure><canvas id="orig" class="view" width="320" height="240"></canvas><figcaption>Original Photo</figcaption></figure>
-      <figure><canvas id="artOut" class="view" width="320" height="240"></canvas><figcaption id="artLabel">Transformed</figcaption></figure>
-    </div>
-    <div class="btn-grid-3" style="margin-top:14px">
-      <button id="reRender" class="ghost">Re-roll Variation</button>
-      <button id="dlArt" class="ghost">Save PNG</button>
-      <button id="soundArt" class="gold">Play Image Melody</button>
+    <div class="source-bar">
+      <input type="file" id="photo" accept="image/*" aria-label="Upload object photo">
+      <button id="sampleMug" class="ghost">Mug</button>
+      <button id="samplePlant" class="ghost">Plant</button>
+      <button id="sampleStar" class="ghost">Star</button>
     </div>
 
-    <h3>3. Beat Timer</h3>
+    <div class="preview-grid">
+      <figure>
+        <canvas id="orig" class="view" width="320" height="240"></canvas>
+        <figcaption>Source Object</figcaption>
+      </figure>
+      <figure>
+        <canvas id="artOut" class="view" width="320" height="240"></canvas>
+        <figcaption id="artLabel">Hand-Drawn Preview</figcaption>
+      </figure>
+    </div>
+
+    <div class="action-row">
+      <label class="chk" style="margin:0"><input type="checkbox" id="beat" checked> Beat &amp; FX</label>
+      <button id="reRender" class="ghost">Re-roll</button>
+      <button id="dlArt" class="ghost">Save PNG</button>
+      <button id="soundArt" class="alt">Play Melody</button>
+    </div>
+
     <div class="timer-box">
-      <div class="toolbar">
-        <button class="len ghost" data-s="15">15s Blitz</button>
+      <div class="action-row">
+        <button class="len ghost" data-s="15">15s</button>
         <button class="len ghost" data-s="60">1m</button>
         <button class="len ghost" data-s="180">3m</button>
       </div>
       <div id="time">1:00</div>
-      <div class="toolbar">
+      <div class="action-row">
         <button id="start">Start</button>
         <button id="pause" class="ghost">Pause</button>
         <button id="reset" class="ghost">Reset</button>
       </div>
     </div>
 
-    <label for="note" style="display:block;text-align:center;font-weight:600;margin-bottom:6px">Reflection note (what changed when transformed?)</label>
-    <textarea id="note" rows="2"></textarea>
-    <div style="text-align:center;margin-top:12px">
-      <button id="stamp">Stamp Passport (+XP)</button>
-      <p id="stampMsg" role="status" style="margin:8px 0 0;font-weight:600;color:var(--mint)"></p>
+    <div class="reflect-box">
+      <label for="note">Reflection note</label>
+      <textarea id="note" rows="2" placeholder="What changed when translated to paper?"></textarea>
+      <div class="action-row" style="margin-top:12px">
+        <button id="stamp" class="alt">Stamp Passport (+XP)</button>
+      </div>
+      <p class="story" id="stampMsg" role="status" style="text-align:center"></p>
     </div>
   </section>
 
-  <section class="card">
-    <h2>Art Passport · 16 Hand-Drawn Styles</h2>
-    <progress id="bar" value="0"></progress>
-    <p id="count" style="text-align:center;font-weight:600;margin:8px 0 4px"></p>
-    <p style="text-align:center;margin:0;color:var(--muted)">Rank: <strong id="rank" style="color:var(--rose)">Sketchbook Rookie</strong></p>
-    <div class="badges" id="badges"></div>
+  <section class="card" id="passport-section">
+    <div class="card-head">
+      <h2>Art Passport</h2>
+      <p id="count">0 / 16 stamps · 0 XP</p>
+    </div>
 
-    <h3>Passport Checklist</h3>
+    <div class="progress-wrap">
+      <progress id="bar" value="0"></progress>
+      <div class="badges" id="badges"></div>
+    </div>
+
+    <div class="subhead">Checklist</div>
     <div class="checklist" id="checklist"></div>
 
-    <h3>Quick Open</h3>
-    <div id="passport"></div>
+    <div class="subhead">Quick Select</div>
+    <div class="quick-pills" id="passport"></div>
 
-    <h3>Stamp Wall</h3>
-    <div class="stampsGrid" id="stampWall"></div>
+    <div class="subhead">Stamp Wall</div>
+    <div class="stamp-wall" id="stampWall"></div>
 
-    <canvas id="card"></canvas>
-    <div class="btn-grid-3">
-      <button id="save">Download Card</button>
-      <button id="share" class="ghost">Share</button>
-      <button id="clear" class="ghost">Reset Progress</button>
+    <div class="card-preview">
+      <canvas id="card"></canvas>
+      <div class="action-row">
+        <button id="save">Download Card</button>
+        <button id="share" class="ghost">Share</button>
+        <button id="clear" class="alt">Reset</button>
+      </div>
+      <small id="msg" role="status" style="color:var(--muted)"></small>
     </div>
   </section>
-  <p style="text-align:center;color:var(--muted)"><small id="msg" role="status"></small></p>
 </main>
 
 <script>
@@ -977,23 +397,19 @@ const T=[
 {n:"Impasto",l:"Fun",g:"paint",m:"Thick acrylic/oil paint or palette knife",tip:"Short heavy dabs capture light and texture.",x:"Van Gogh built bold ridges of paint right on canvas."},
 {n:"Charcoal Sketch",l:"Hard",g:"paint",m:"Vine/compressed charcoal on textured paper",tip:"Block darks fast and smudge soft midtones.",x:"High-contrast smudged strokes feel expressive and bold."}
 ];
-const colors=["#f43f5e","#fb7185","#ec4899","#f472b6","#e11d48","#f59e0b","#d97706","#fda4af"];
+const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607","#f15bb5","#00bbf9"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let demo=false,S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,combo=0,seed=1;
-let srcCanvas=document.createElement("canvas");srcCanvas.width=320;srcCanvas.height=240;
+const srcCanvas=document.createElement("canvas");srcCanvas.width=320;srcCanvas.height=240;
 
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch{return d}};
 const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch{warn("Storage blocked; session only.");return false}};
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
 const readState=()=>({
   done:load("done",[]).filter(n=>T.some(t=>t.n===n)),
-  notes:load("notes",{}),
-  thumbs:load("thumbs",{}),
-  days:load("days",[]),
-  secs:load("secs",0),
-  xp:load("xp",0),
-  checks:load("checks",{})
+  notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),
+  secs:load("secs",0),xp:load("xp",0),checks:load("checks",{})
 });
 
 const DPR=window.devicePixelRatio||1;
@@ -1003,10 +419,9 @@ function drawWheel(){
   const a=2*Math.PI/T.length;
   T.forEach((t,i)=>{
     const s=-Math.PI/2+i*a;
-    c.beginPath();c.moveTo(280,280);c.arc(280,280,276,s,s+a);c.fillStyle=colors[i%colors.length];c.fill();
-    c.strokeStyle="#fff";c.lineWidth=2;c.stroke();
-    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#fff";
-    c.font="bold 15px sans-serif";c.textAlign="right";c.fillText(t.n,256,5);c.restore();
+    c.beginPath();c.moveTo(280,280);c.arc(280,280,274,s,s+a);c.fillStyle=colors[i%colors.length];c.fill();
+    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";
+    c.font="bold 15px sans-serif";c.textAlign="right";c.fillText(t.n,258,5);c.restore();
   });
 }
 
@@ -1016,18 +431,17 @@ function hud(){$("xp").textContent=S.xp;$("combo").textContent=combo+"x";$("stre
 
 let audio=null;
 function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch{}}
-function tick(freq=520,dur=.06){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.07;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+function tick(freq=520,dur=.06){if(!audio||!$("beat").checked)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
 function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 
 function drawSample(kind){
-  const c=srcCanvas.getContext("2d");
-  const g=c.createLinearGradient(0,0,320,240);
+  const c=srcCanvas.getContext("2d"),g=c.createLinearGradient(0,0,320,240);
   if(kind==="mug"){
     g.addColorStop(0,"#ffe8c8");g.addColorStop(1,"#f2b5d4");c.fillStyle=g;c.fillRect(0,0,320,240);
     c.fillStyle="#5a2a82";c.beginPath();c.ellipse(160,192,75,18,0,0,7);c.fill();
-    c.fillStyle="#e11d48";c.fillRect(105,72,100,115);
+    c.fillStyle="#ff5c8a";c.fillRect(105,72,100,115);
     c.beginPath();c.ellipse(155,72,50,15,0,0,7);c.fillStyle="#fff";c.fill();
-    c.strokeStyle="#e11d48";c.lineWidth=14;c.beginPath();c.arc(206,128,28,-Math.PI/2,Math.PI/2);c.stroke();
+    c.strokeStyle="#ff5c8a";c.lineWidth=14;c.beginPath();c.arc(206,128,28,-Math.PI/2,Math.PI/2);c.stroke();
     c.fillStyle="#5e3023";c.beginPath();c.ellipse(155,72,42,10,0,0,7);c.fill();
   }else if(kind==="plant"){
     g.addColorStop(0,"#d8f3dc");g.addColorStop(1,"#95d5b2");c.fillStyle=g;c.fillRect(0,0,320,240);
@@ -1041,10 +455,6 @@ function drawSample(kind){
     c.closePath();c.fill();
     c.fillStyle="#00bbf9";c.beginPath();c.arc(160,120,24,0,7);c.fill();
   }
-  syncOrigAndRender();
-}
-
-function syncOrigAndRender(){
   const o=$("orig").getContext("2d");o.clearRect(0,0,320,240);o.drawImage(srcCanvas,0,0,320,240);
   renderArt();
 }
@@ -1055,149 +465,72 @@ function applyStyleToCanvas(name,src,outCtx,w,h,step=10,thr=125){
   const d=tc.getImageData(0,0,w,h).data;
   const lum=(x,y)=>{const i=(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))*4;return .299*d[i]+.587*d[i+1]+.114*d[i+2]};
   const rgb=(x,y)=>{const i=(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))*4;return [d[i],d[i+1],d[i+2]]};
-
-  outCtx.fillStyle="#fffdf8";outCtx.fillRect(0,0,w,h);
-  outCtx.lineCap="round";outCtx.lineJoin="round";
-
+  outCtx.fillStyle="#fffdf5";outCtx.fillRect(0,0,w,h);outCtx.lineCap="round";outCtx.lineJoin="round";
   if(name==="Hatching"||name==="Cross-hatching"){
-    outCtx.strokeStyle="#261822";outCtx.lineWidth=1.2;
-    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
-      const l=lum(x,y);
+    outCtx.strokeStyle="#231942";outCtx.lineWidth=1.2;
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const l=lum(x,y);
       if(l<thr+30){outCtx.beginPath();outCtx.moveTo(x,y+step);outCtx.lineTo(x+step,y);outCtx.stroke()}
-      if(name==="Cross-hatching"&&l<thr-25){outCtx.beginPath();outCtx.moveTo(x,y);outCtx.lineTo(x+step,y+step);outCtx.stroke()}
-    }
+      if(name==="Cross-hatching"&&l<thr-25){outCtx.beginPath();outCtx.moveTo(x,y);outCtx.lineTo(x+step,y+step);outCtx.stroke()}}
   }else if(name==="Pointillism"){
-    for(let y=0;y<h;y+=Math.max(4,step-2))for(let x=0;x<w;x+=Math.max(4,step-2)){
-      const [r,g,b]=rgb(x,y);outCtx.fillStyle=`rgb(${r},${g},${b})`;
-      outCtx.beginPath();outCtx.arc(x+(rand()-.5)*4,y+(rand()-.5)*4,Math.max(2,step*.48),0,7);outCtx.fill();
-    }
+    for(let y=0;y<h;y+=Math.max(4,step-2))for(let x=0;x<w;x+=Math.max(4,step-2)){const[r,g,b]=rgb(x,y);outCtx.fillStyle=`rgb(${r},${g},${b})`;outCtx.beginPath();outCtx.arc(x+(rand()-.5)*4,y+(rand()-.5)*4,Math.max(2,step*.48),0,7);outCtx.fill()}
   }else if(name==="Blind contour"){
-    outCtx.strokeStyle="#261822";outCtx.lineWidth=1.8;outCtx.beginPath();let started=false;
-    for(let y=2;y<h-2;y+=step)for(let x=2;x<w-2;x+=step){
-      if(Math.abs(lum(x,y)-lum(x+step,y))>28||Math.abs(lum(x,y)-lum(x,y+step))>28){
-        const jx=x+(rand()-.5)*7,jy=y+(rand()-.5)*7;
-        if(!started){outCtx.moveTo(jx,jy);started=true}else outCtx.lineTo(jx,jy);
-      }
-    }
+    outCtx.strokeStyle="#1d1030";outCtx.lineWidth=1.8;outCtx.beginPath();let s=false;
+    for(let y=2;y<h-2;y+=step)for(let x=2;x<w-2;x+=step)if(Math.abs(lum(x,y)-lum(x+step,y))>28||Math.abs(lum(x,y)-lum(x,y+step))>28){const jx=x+(rand()-.5)*7,jy=y+(rand()-.5)*7;if(!s){outCtx.moveTo(jx,jy);s=true}else outCtx.lineTo(jx,jy)}
     outCtx.stroke();
   }else if(name==="Chiaroscuro"){
     const img=outCtx.createImageData(w,h);
-    for(let i=0;i<d.length;i+=4){
-      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-      const v=l>thr?255:l>thr-45?130:18;
-      img.data[i]=v;img.data[i+1]=v>200?244:v>100?108:15;img.data[i+2]=v>200?214:v>100?92:28;img.data[i+3]=255;
-    }
+    for(let i=0;i<d.length;i+=4){const l=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=l>thr?255:l>thr-45?130:18;img.data[i]=v;img.data[i+1]=v>200?244:v>100?108:15;img.data[i+2]=v>200?214:v>100?92:28;img.data[i+3]=255}
     outCtx.putImageData(img,0,0);
   }else if(name==="Gesture"){
     outCtx.lineWidth=1.6;
-    for(let k=0;k<420;k++){
-      const x=rand()*w,y=rand()*h,l=lum(x|0,y|0);
-      if(l<thr+50){
-        const [r,g,b]=rgb(x|0,y|0);outCtx.strokeStyle=`rgba(${r},${g},${b},.65)`;
-        outCtx.beginPath();outCtx.moveTo(x,y);outCtx.quadraticCurveTo(x+(rand()-.5)*36,y+(rand()-.5)*36,x+(rand()-.5)*46,y+(rand()-.5)*46);outCtx.stroke();
-      }
-    }
+    for(let k=0;k<420;k++){const x=rand()*w,y=rand()*h;if(lum(x|0,y|0)<thr+50){const[r,g,b]=rgb(x|0,y|0);outCtx.strokeStyle=`rgba(${r},${g},${b},.65)`;outCtx.beginPath();outCtx.moveTo(x,y);outCtx.quadraticCurveTo(x+(rand()-.5)*36,y+(rand()-.5)*36,x+(rand()-.5)*46,y+(rand()-.5)*46);outCtx.stroke()}}
   }else if(name==="Continuous line"){
-    outCtx.strokeStyle="#261822";outCtx.lineWidth=1.4;outCtx.beginPath();
-    let x=w/2,y=h/2;outCtx.moveTo(x,y);
-    for(let k=0;k<550;k++){
-      let bx=x,by=y,best=255;
-      for(let j=0;j<8;j++){const nx=Math.max(4,Math.min(w-4,x+(rand()-.5)*32)),ny=Math.max(4,Math.min(h-4,y+(rand()-.5)*32)),nl=lum(nx|0,ny|0);if(nl<best){best=nl;bx=nx;by=ny}}
-      x=bx;y=by;outCtx.lineTo(x,y);
-    }
+    outCtx.strokeStyle="#2b1b3d";outCtx.lineWidth=1.4;outCtx.beginPath();let x=w/2,y=h/2;outCtx.moveTo(x,y);
+    for(let k=0;k<550;k++){let bx=x,by=y,best=255;for(let j=0;j<8;j++){const nx=Math.max(4,Math.min(w-4,x+(rand()-.5)*32)),ny=Math.max(4,Math.min(h-4,y+(rand()-.5)*32)),nl=lum(nx|0,ny|0);if(nl<best){best=nl;bx=nx;by=ny}}x=bx;y=by;outCtx.lineTo(x,y)}
     outCtx.stroke();
   }else if(name==="Scribble shading"){
-    outCtx.strokeStyle="#261822";outCtx.lineWidth=1;
-    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
-      const l=lum(x,y),loops=Math.max(0,Math.floor((255-l)/60));
-      for(let k=0;k<loops;k++){outCtx.beginPath();outCtx.ellipse(x+(rand()-.5)*step,y+(rand()-.5)*step,step*.5,step*.35,rand()*3,0,6);outCtx.stroke()}
-    }
+    outCtx.strokeStyle="#222";outCtx.lineWidth=1;
+    for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const loops=Math.max(0,Math.floor((255-lum(x,y))/60));for(let k=0;k<loops;k++){outCtx.beginPath();outCtx.ellipse(x+(rand()-.5)*step,y+(rand()-.5)*step,step*.5,step*.35,rand()*3,0,6);outCtx.stroke()}}
   }else if(name==="Negative space"){
     const img=outCtx.createImageData(w,h);
-    for(let i=0;i<d.length;i+=4){
-      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-      const bg=l>thr;
-      img.data[i]=bg?20:255;img.data[i+1]=bg?20:253;img.data[i+2]=bg?35:248;img.data[i+3]=255;
-    }
+    for(let i=0;i<d.length;i+=4){const bg=.299*d[i]+.587*d[i+1]+.114*d[i+2]>thr;img.data[i]=bg?20:255;img.data[i+1]=bg?20:253;img.data[i+2]=bg?35:245;img.data[i+3]=255}
     outCtx.putImageData(img,0,0);
   }else if(name==="Silhouette"){
     const img=outCtx.createImageData(w,h);
-    for(let i=0;i<d.length;i+=4){
-      const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-      const fg=l<thr;
-      img.data[i]=fg?25:255;img.data[i+1]=fg?18:248;img.data[i+2]=fg?42:238;img.data[i+3]=255;
-    }
+    for(let i=0;i<d.length;i+=4){const fg=.299*d[i]+.587*d[i+1]+.114*d[i+2]<thr;img.data[i]=fg?25:255;img.data[i+1]=fg?18:245;img.data[i+2]=fg?42:232;img.data[i+3]=255}
     outCtx.putImageData(img,0,0);
   }else if(name==="Cross-contour"){
-    outCtx.strokeStyle="#9f1239";outCtx.lineWidth=1.4;
-    for(let y=6;y<h;y+=step){
-      outCtx.beginPath();
-      for(let x=0;x<w;x+=4){const dy=(128-lum(x,y))/18;if(!x)outCtx.moveTo(x,y+dy);else outCtx.lineTo(x,y+dy)}
-      outCtx.stroke();
-    }
+    outCtx.strokeStyle="#4b1b9b";outCtx.lineWidth=1.4;
+    for(let y=6;y<h;y+=step){outCtx.beginPath();for(let x=0;x<w;x+=4){const dy=(128-lum(x,y))/18;if(!x)outCtx.moveTo(x,y+dy);else outCtx.lineTo(x,y+dy)}outCtx.stroke()}
   }else if(name==="Grid method"){
-    outCtx.drawImage(src,0,0,w,h);
-    outCtx.strokeStyle="rgba(225,29,72,.55)";outCtx.lineWidth=1.2;
+    outCtx.drawImage(src,0,0,w,h);outCtx.strokeStyle="#7b2ff7aa";outCtx.lineWidth=1.2;
     for(let x=0;x<=w;x+=step*3){outCtx.beginPath();outCtx.moveTo(x,0);outCtx.lineTo(x,h);outCtx.stroke()}
     for(let y=0;y<=h;y+=step*3){outCtx.beginPath();outCtx.moveTo(0,y);outCtx.lineTo(w,y);outCtx.stroke()}
   }else if(name==="Stippling"){
-    outCtx.fillStyle="#261822";
-    for(let y=0;y<h;y+=Math.max(4,step-3))for(let x=0;x<w;x+=Math.max(4,step-3)){
-      const dark=(255-lum(x,y))/255,dots=Math.floor(dark*3.6);
-      for(let k=0;k<dots;k++){outCtx.beginPath();outCtx.arc(x+(rand()-.5)*step,y+(rand()-.5)*step,.8+dark*1.1,0,7);outCtx.fill()}
-    }
+    outCtx.fillStyle="#1d1030";
+    for(let y=0;y<h;y+=Math.max(4,step-3))for(let x=0;x<w;x+=Math.max(4,step-3)){const dark=(255-lum(x,y))/255;for(let k=0;k<Math.floor(dark*3.6);k++){outCtx.beginPath();outCtx.arc(x+(rand()-.5)*step,y+(rand()-.5)*step,.8+dark*1.1,0,7);outCtx.fill()}}
   }else if(name==="Watercolor Wash"){
     outCtx.fillStyle="#fffdf7";outCtx.fillRect(0,0,w,h);
-    for(let k=0;k<360;k++){
-      const x=rand()*w,y=rand()*h,[r,g,b]=rgb(x|0,y|0);
-      outCtx.fillStyle=`rgba(${r},${g},${b},.24)`;
-      outCtx.beginPath();outCtx.ellipse(x,y,step*1.4+rand()*12,step+rand()*8,rand()*3,0,7);outCtx.fill();
-    }
+    for(let k=0;k<360;k++){const x=rand()*w,y=rand()*h,[r,g,b]=rgb(x|0,y|0);outCtx.fillStyle=`rgba(${r},${g},${b},.24)`;outCtx.beginPath();outCtx.ellipse(x,y,step*1.4+rand()*12,step+rand()*8,rand()*3,0,7);outCtx.fill()}
   }else if(name==="Impasto"){
-    for(let y=0;y<h;y+=Math.max(5,step-1))for(let x=0;x<w;x+=Math.max(5,step-1)){
-      const [r,g,b]=rgb(x|0,y|0);
-      outCtx.save();outCtx.translate(x,y);outCtx.rotate((lum(x,y)/255-.5)*1.4);
-      outCtx.fillStyle=`rgb(${Math.min(255,r+20)},${Math.min(255,g+20)},${Math.min(255,b+20)})`;
-      outCtx.fillRect(-step*.7,-step*.32,step*1.4,step*.64);
-      outCtx.strokeStyle="rgba(0,0,0,.18)";outCtx.lineWidth=1;
-      outCtx.strokeRect(-step*.7,-step*.32,step*1.4,step*.64);
-      outCtx.restore();
-    }
+    for(let y=0;y<h;y+=Math.max(5,step-1))for(let x=0;x<w;x+=Math.max(5,step-1)){const[r,g,b]=rgb(x|0,y|0);outCtx.save();outCtx.translate(x,y);outCtx.rotate((lum(x,y)/255-.5)*1.4);outCtx.fillStyle=`rgb(${Math.min(255,r+20)},${Math.min(255,g+20)},${Math.min(255,b+20)})`;outCtx.fillRect(-step*.7,-step*.32,step*1.4,step*.64);outCtx.strokeStyle="rgba(0,0,0,.18)";outCtx.lineWidth=1;outCtx.strokeRect(-step*.7,-step*.32,step*1.4,step*.64);outCtx.restore()}
   }else if(name==="Charcoal Sketch"){
     outCtx.fillStyle="#f4efe6";outCtx.fillRect(0,0,w,h);
-    for(let y=0;y<h;y+=Math.max(3,step-4))for(let x=0;x<w;x+=Math.max(3,step-4)){
-      const l=lum(x,y);
-      if(l<thr+55){
-        const alpha=Math.min(.75,(255-l)/260);
-        outCtx.fillStyle=`rgba(34,29,38,${alpha})`;
-        outCtx.fillRect(x+(rand()-.5)*3,y+(rand()-.5)*3,step*.9,step*.65);
-      }
-    }
+    for(let y=0;y<h;y+=Math.max(3,step-4))for(let x=0;x<w;x+=Math.max(3,step-4)){const l=lum(x,y);if(l<thr+55){outCtx.fillStyle=`rgba(34,29,38,${Math.min(.75,(255-l)/260)})`;outCtx.fillRect(x+(rand()-.5)*3,y+(rand()-.5)*3,step*.9,step*.65)}}
   }
 }
 
 function renderArt(){
-  const cv=$("artOut"),c=cv.getContext("2d"),w=320,h=240;
-  seed=Math.max(1,seed);
-  applyStyleToCanvas(T[current].n,srcCanvas,c,w,h,10,125);
-  if(remix){
-    const layer=document.createElement("canvas");layer.width=w;layer.height=h;
-    applyStyleToCanvas(remix,srcCanvas,layer.getContext("2d"),w,h,10,125);
-    c.globalAlpha=.48;c.drawImage(layer,0,0);c.globalAlpha=1;
-  }
+  const cv=$("artOut"),c=cv.getContext("2d");seed=Math.max(1,seed);
+  applyStyleToCanvas(T[current].n,srcCanvas,c,320,240,10,125);
+  if(remix){const l=document.createElement("canvas");l.width=320;l.height=240;applyStyleToCanvas(remix,srcCanvas,l.getContext("2d"),320,240,10,125);c.globalAlpha=.48;c.drawImage(l,0,0);c.globalAlpha=1}
   $("artLabel").textContent=remix?`${T[current].n} × ${remix}`:T[current].n;
 }
 
 $("photo").onchange=()=>{
   const f=$("photo").files[0];if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{
-    URL.revokeObjectURL(u);
-    const c=srcCanvas.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,320,240);
-    const k=Math.min(320/im.width,240/im.height);
-    c.drawImage(im,(320-im.width*k)/2,(240-im.height*k)/2,im.width*k,im.height*k);
-    syncOrigAndRender();
-  };
+  im.onload=()=>{URL.revokeObjectURL(u);const c=srcCanvas.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,320,240);const k=Math.min(320/im.width,240/im.height);c.drawImage(im,(320-im.width*k)/2,(240-im.height*k)/2,im.width*k,im.height*k);$("orig").getContext("2d").drawImage(srcCanvas,0,0);renderArt()};
   im.onerror=()=>{URL.revokeObjectURL(u);warn("Could not read that image. Try JPG or PNG.")};
   im.src=u;
 };
@@ -1206,172 +539,110 @@ $("samplePlant").onclick=()=>drawSample("plant");
 $("sampleStar").onclick=()=>drawSample("star");
 $("reRender").onclick=()=>{seed=Math.floor(Math.random()*99999)+1;renderArt()};
 $("dlArt").onclick=()=>{const a=document.createElement("a");a.href=$("artOut").toDataURL("image/png");a.download=`${T[current].n.toLowerCase().replace(/\s+/g,"-")}.png`;a.click()};
-
 $("soundArt").onclick=()=>{
   unlockAudio();if(!audio)return;
-  const c=$("artOut").getContext("2d"),d=c.getImageData(0,0,320,240).data;
-  const scale=[261.6,293.7,329.6,392.0,440.0,523.3,587.3,659.3];
-  for(let col=0;col<8;col++){
-    const idx=((120*320)+(col*40+20))*4;
-    const l=(.299*d[idx]+.587*d[idx+1]+.114*d[idx+2])/255;
-    const freq=scale[Math.min(scale.length-1,Math.floor(l*scale.length))];
-    setTimeout(()=>tick(freq,.18),col*190);
-  }
+  const d=$("artOut").getContext("2d").getImageData(0,0,320,240).data,scale=[261.6,293.7,329.6,392,440,523.3,587.3,659.3];
+  for(let col=0;col<8;col++){const i=((120*320)+(col*40+20))*4,l=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;setTimeout(()=>tick(scale[Math.min(scale.length-1,Math.floor(l*scale.length))],.18),col*190)}
 };
 
 function open(i,boss=null,mixName=null){
   stopTimer();clearTimeout(spinT);spinT=null;speechSynthesis?.cancel();
-  current=i;remix=mixName;
-  const t=T[i];$("lesson").hidden=false;
+  current=i;remix=mixName;const t=T[i];$("lesson").hidden=false;
   $("bossText").hidden=!boss;$("bossText").textContent=boss||"";
   $("name").textContent=mixName?`${t.n} × ${mixName}`:t.n;
-  $("level").textContent=t.l;$("story").textContent=t.x;$("medium").textContent=t.m;$("tip").textContent=t.tip;
-  $("cat").textContent=t.g.toUpperCase();
+  $("level").textContent=t.l;$("medium").textContent=t.m;$("story").textContent=t.x;$("tip").textContent=t.tip;
   $("note").value=S.notes[t.n]||"";$("stampMsg").textContent="";
-  setLen(demo?15:60);renderArt();
-  $("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth",block:"start"});
-  $("name").focus({preventScroll:true});
+  setLen(demo?15:60);renderArt();$("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth",block:"nearest"});$("name").focus({preventScroll:true});
 }
 
 function showTime(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("level").classList.toggle("heat",Boolean(timer)&&left<=5)}
 function stopTimer(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);hud()}showTime()}
 function setLen(s){stopTimer();len=left=s;showTime()}
 
-$("start").onclick=()=>{
-  if(timer)return;unlockAudio();if(!left)left=len;
-  timer=setInterval(()=>{left--;S.secs++;tick(left<=5?920:520,left<=5?.12:.04);showTime();hud();
-    if(!left){stopTimer();tick(740,.35);$("time").textContent="DONE!"}},1000);
-  showTime();
-};
+$("start").onclick=()=>{if(timer)return;unlockAudio();if(!left)left=len;timer=setInterval(()=>{left--;S.secs++;tick(left<=5?920:520,left<=5?.12:.04);showTime();hud();if(!left){stopTimer();tick(740,.35);$("time").textContent="DONE!"}},1000);showTime()};
 $("pause").onclick=stopTimer;
 $("reset").onclick=()=>setLen(len);
 document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLen(+b.dataset.s));
 
-$("spin").onclick=()=>{
-  if(spinT)return;stopTimer();
-  const i=Math.floor(Math.random()*T.length),slice=360/T.length;
-  turn+=1440+((360-(i*slice+slice/2)-turn%360)+360)%360;
-  $("wheel").style.transform=`rotate(${turn}deg)`;
-  spinT=setTimeout(()=>open(i),REDUCE?80:2700);
-};
-$("mashup").onclick=()=>{
-  const a=Math.floor(Math.random()*T.length);
-  let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;
-  open(a,"MASHUP: two hand-drawn styles fused.",T[b].n);
-};
+$("spin").onclick=()=>{if(spinT)return;stopTimer();const i=Math.floor(Math.random()*T.length),slice=360/T.length;turn+=1440+((360-(i*slice+slice/2)-turn%360)+360)%360;$("wheel").style.transform=`rotate(${turn}deg)`;spinT=setTimeout(()=>open(i),REDUCE?80:2700)};
+$("mashup").onclick=()=>{const a=Math.floor(Math.random()*T.length);let b=Math.floor(Math.random()*(T.length-1));if(b>=a)b++;open(a,"MASHUP: two hand-drawn styles fused.",T[b].n)};
 $("daily").onclick=()=>open(Math.floor(Date.now()/86400000)%T.length);
 $("boss").onclick=()=>open(15,"BOSS: Charcoal Sketch in 15s.",null);
 
 $("stamp").onclick=()=>{
-  const n=T[current].n;
-  const t=document.createElement("canvas");t.width=160;t.height=120;
-  t.getContext("2d").drawImage($("artOut"),0,0,160,120);
+  const n=T[current].n,t=document.createElement("canvas");t.width=160;t.height=120;t.getContext("2d").drawImage($("artOut"),0,0,160,120);
   S.thumbs[n]=t.toDataURL("image/jpeg",.75);
-  if(!S.done.includes(n))S.done.push(n);
-  if(!S.days.includes(day()))S.days.push(day());
+  if(!S.done.includes(n))S.done.push(n);if(!S.days.includes(day()))S.days.push(day());
   combo++;const gain=(remix?150:100)*Math.min(4,combo);S.xp+=gain;
   keep("done",S.done);keep("thumbs",S.thumbs);keep("days",S.days);keep("xp",S.xp);
-  $("stampMsg").textContent=`+${gain} XP! Combo ${combo}x.`;
-  passport();
-  if(!REDUCE){for(let i=0;i<16;i++){const s=document.createElement("span");s.className="confetti";s.textContent="✨";s.style.left=Math.random()*95+"vw";document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+  $("stampMsg").textContent=`+${gain} XP · Combo ${combo}x`;passport();
+  if(!REDUCE)for(let i=0;i<16;i++){const s=document.createElement("span");s.className="confetti";s.textContent="✦";s.style.left=Math.random()*95+"vw";document.body.append(s);setTimeout(()=>s.remove(),2200)}
 };
 
 $("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
 $("read").onclick=()=>{const u=new SpeechSynthesisUtterance(T[current].x);speechSynthesis.cancel();speechSynthesis.speak(u)};
 
-const CHECKLIST_ITEMS=[
-  ["line3","Stamp 3 line-based styles"],
-  ["dot2","Stamp both dot styles"],
-  ["paint3","Stamp 3 paint/value styles"],
-  ["streak2","Reach a 2-day streak"],
-  ["notes2","Write 2 reflection notes"],
-  ["half","Collect 8+ stamps"]
-];
+const CHECKLIST=[["line3","3 line styles"],["dot2","2 dot styles"],["paint3","3 paint styles"],["streak2","2-day streak"],["notes2","2 notes"],["half","8+ stamps"]];
+const rankName=()=>{const p=S.done.length/T.length;return p===1?"Grandmaster":p>=.75?"Archivist":p>=.4?"Explorer":p>=.15?"Apprentice":"Rookie"};
 
-function rankName(){
-  const p=S.done.length/T.length;
-  if(p===1)return"Grandmaster of Paper";
-  if(p>=.75)return"Atelier Archivist";
-  if(p>=.4)return"Studio Explorer";
-  if(p>=.15)return"Ink Apprentice";
-  return"Sketchbook Rookie";
-}
-
-function renderPassportExtras(){
+function passport(){
   const lineCnt=T.filter(t=>t.g==="line"&&S.done.includes(t.n)).length;
   const dotCnt=T.filter(t=>t.g==="dot"&&S.done.includes(t.n)).length;
   const paintCnt=T.filter(t=>t.g==="paint"&&S.done.includes(t.n)).length;
-  const noteCnt=Object.values(S.notes).filter(v=>v&&v.trim().length>0).length;
-  const autoDone={line3:lineCnt>=3,dot2:dotCnt>=2,paint3:paintCnt>=3,streak2:streak()>=2,notes2:noteCnt>=2,half:S.done.length>=8};
+  const noteCnt=Object.values(S.notes).filter(v=>v&&v.trim()).length;
+  const auto={line3:lineCnt>=3,dot2:dotCnt>=2,paint3:paintCnt>=3,streak2:streak()>=2,notes2:noteCnt>=2,half:S.done.length>=8};
 
-  $("rank").textContent=rankName();
-  const badges=[
-    ["Line Keeper",lineCnt>=3],
-    ["Dot Master",dotCnt>=2],
-    ["Colorist",paintCnt>=3],
-    ["Century Club",S.xp>=500],
-    ["Full Book",S.done.length===T.length]
-  ];
-  $("badges").innerHTML=badges.map(([label,ok])=>`<span class="badge ${ok?"":"locked"}">${ok?"★ ":"🔒 "}${label}</span>`).join("");
+  $("bar").max=T.length;$("bar").value=S.done.length;
+  $("count").textContent=`${S.done.length} / ${T.length} stamps · ${S.xp} XP · ${rankName()}`;
+  $("boss").disabled=S.done.length<3;
+
+  $("badges").innerHTML=[["Line Keeper",lineCnt>=3],["Dot Master",dotCnt>=2],["Colorist",paintCnt>=3],["500 XP",S.xp>=500],["Complete",S.done.length===T.length]]
+    .map(([l,ok])=>`<span class="badge ${ok?"":"locked"}">${ok?"★":"○"} ${l}</span>`).join("");
 
   $("checklist").innerHTML="";
-  CHECKLIST_ITEMS.forEach(([key,label])=>{
-    const checked=Boolean(S.checks[key]||autoDone[key]);
-    const wrap=document.createElement("label");
-    wrap.className="chk"+(checked?" done":"");
-    const box=document.createElement("input");
-    box.type="checkbox";box.checked=checked;
-    box.onchange=()=>{S.checks[key]=box.checked;if(box.checked){S.xp+=25;keep("xp",S.xp)}keep("checks",S.checks);passport()};
-    wrap.append(box,document.createTextNode(label));
-    $("checklist").append(wrap);
+  CHECKLIST.forEach(([k,l])=>{
+    const ok=Boolean(S.checks[k]||auto[k]),lbl=document.createElement("label");
+    lbl.className="chk"+(ok?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.checked=ok;
+    cb.onchange=()=>{S.checks[k]=cb.checked;if(cb.checked){S.xp+=25;keep("xp",S.xp)}keep("checks",S.checks);passport()};
+    lbl.append(cb,document.createTextNode(l));$("checklist").append(lbl);
   });
+
+  $("passport").innerHTML="";
+  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b)});
 
   $("stampWall").innerHTML="";
   T.forEach((t,i)=>{
-    const got=S.done.includes(t.n);
-    const tile=document.createElement("button");
-    tile.type="button";
-    tile.className="stampTile"+(got?" got":"");
-    const imgHtml=got&&S.thumbs[t.n]?`<img src="${S.thumbs[t.n]}" alt="${t.n} stamp">`:`<div class="placeholder">${got?"✓":"?"}</div>`;
-    tile.innerHTML=`${imgHtml}<b>${t.n}</b><span style="opacity:.7">${t.l}</span>`;
-    tile.onclick=()=>open(i);
-    $("stampWall").append(tile);
+    const got=S.done.includes(t.n),tile=document.createElement("button");tile.type="button";tile.className="stamp-tile"+(got?" got":"");
+    const media=got&&S.thumbs[t.n]?`<img src="${S.thumbs[t.n]}" alt="${t.n}">`:`<div class="stamp-ph">${got?"✓":"—"}</div>`;
+    tile.innerHTML=`${media}<strong>${t.n}</strong>`;tile.onclick=()=>open(i);$("stampWall").append(tile);
   });
+
+  const cv=$("card");cv.width=640;cv.height=220;const c=cv.getContext("2d");
+  const grad=c.createLinearGradient(0,0,640,220);grad.addColorStop(0,"#6d28d9");grad.addColorStop(1,"#ec4899");
+  c.fillStyle=grad;c.fillRect(0,0,640,220);c.fillStyle="#fff";c.font="bold 28px sans-serif";c.fillText("Strokes Through Time",30,62);
+  c.font="500 19px sans-serif";c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${rankName()}`,30,104);
+  c.fillText(`${streak()}d streak · ${noteCnt} reflection notes`,30,136);
+  if(demo){c.fillStyle="#fef08a";c.font="bold 16px sans-serif";c.fillText("DEMO DATA",30,192)}
+  hud();
 }
 
-function drawCard(){
-  const cv=$("card");cv.width=600;cv.height=240;const c=cv.getContext("2d");
-  const g=c.createLinearGradient(0,0,600,240);
-  g.addColorStop(0,"#e11d48");g.addColorStop(.55,"#ec4899");g.addColorStop(1,"#c59b5f");
-  c.fillStyle=g;c.fillRect(0,0,600,240);
-  c.fillStyle="#ffffff";c.font="bold 30px sans-serif";
-  c.fillText("Strokes Through Time",30,62);
-  c.font="20px sans-serif";
-  c.fillText(`${S.done.length}/${T.length} stamps · ${S.xp} XP · ${rankName()}`,30,108);
-  c.fillText(`Streak: ${streak()}d · Notes: ${Object.values(S.notes).filter(v=>v&&v.trim()).length}`,30,144);
-  if(demo){c.fillStyle="#fef08a";c.font="bold 18px sans-serif";c.fillText("DEMO DATA",30,206)}
-}
-function passport(){
-  $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>open(i);$("passport").append(b)});
-  $("bar").max=T.length;$("bar").value=S.done.length;
-  $("count").textContent=`${S.done.length}/${T.length} stamps · ${S.xp} XP`;
-  $("boss").disabled=S.done.length<3;
-  renderPassportExtras();hud();drawCard();
-}
-
-$("save").onclick=()=>{const a=document.createElement("a");a.href=$("card").toDataURL();a.download="passport.png";a.click();$("msg").textContent="Downloaded."};
+$("save").onclick=()=>{const a=document.createElement("a");a.href=$("card").toDataURL();a.download="passport.png";a.click();$("msg").textContent="Card downloaded."};
 $("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps & ${S.xp} XP in Strokes Through Time.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
-$("clear").onclick=()=>{if(!confirm("Wipe progress?"))return;combo=0;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0,checks:{}};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
-$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,6).map(x=>x.n),notes:{"Hatching":"Tighter spacing on mug"},thumbs:{},days:[day(),day(new Date(Date.now()-86400000))],secs:900,xp:750,checks:{line3:true}}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
+$("clear").onclick=()=>{if(!confirm("Reset all progress?"))return;combo=0;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0,checks:{}};Object.keys(S).forEach(k=>keep(k,S[k]));passport()};
+$("demo").onclick=()=>{demo=!demo;S=demo?{done:T.slice(0,6).map(x=>x.n),notes:{"Hatching":"Tighter spacing"},thumbs:{},days:[day(),day(new Date(Date.now()-86400000))],secs:900,xp:750,checks:{line3:true}}:readState();$("demoBanner").hidden=!demo;$("demo").setAttribute("aria-pressed",demo);passport()};
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
-let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
+let size=load("size",15);function resize(d){size=Math.min(20,Math.max(13,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
 $("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
 
 S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0);drawWheel();drawSample("mug");passport();
 </script>
 </body>
 </html>
+
+
+
+
+
 
     
  
