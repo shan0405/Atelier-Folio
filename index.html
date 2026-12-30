@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -331,164 +332,7 @@ S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0
 </script>
 </body>
 </html>
-Prioritized Next Moves (What Actually Wins InovArt)
-Ship this single index.html to GitHub Pages first—don’t waste hackathon hours learning branches, PRs, or build tools before your demo works live.
 
-Record a 45-second screen+webcam clip of you doing Blind contour with the fogged pad and beat timer; judges decide off the video before they ever open DevTools.
-
-Add one real music/art hook if you have 30 minutes left: map the user’s final coverage score + combo to a 4-bar Web Audio synth loop so every stamp sounds different.
-
-Want to wire up that generative loop from the drawing’s stroke density, or write the 3-line DevPost pitch?
-
-remove scratchpad; add something more fun 8 more elemets. make a feature where u can add an object picture of your own and with code it will use the art type that u spin on that picture. do not use the word hardcore just hard
-
-Your HTML file is ready
-
-HTML icon
-index
- HTML 
-Here is what changed in this build:
-
-Scratchpad removed completely: replaced with a Photo-to-Art Engine that processes any uploaded image (or built-in mug, plant, and geometric star samples) in real time using HTML5 Canvas pixel manipulation.
-
-8 new styles added (20 total on the wheel): Halftone Pop, ASCII Art, Pixel Mosaic, Stained Glass, Neon Edge, Risograph, Thermal Heat, and Oil Pastel.
-
-Interactive controls: sliders for Style Intensity / Detail, Contrast / Threshold, and a Split Compare Reveal wipe bar to drag between original and transformed art, plus Re-roll variation and Save transformed PNG.
-
-Art + Music tie-in: Play image melody scans the center row of your transformed artwork and plays an 8-note synth melody based on pixel brightness.
-
-Difficulty labels cleaned up: zero instances of the old word—everything now uses Hard.
-
-Mashup Remix fuses two spun art styles in code simultaneously.
-
-Drop index.html into your GitHub repo and turn on GitHub Pages under Settings → Pages to get your live demo link.
-
-all types of art should be drawable with paper and pen/ pencil or paintable remove thermal
-
-Your HTML file is ready
-
-HTML icon
-index-v2
- HTML 
-Replaced the digital-only filters (Thermal Heat, ASCII, Halftone, Pixel Mosaic, Neon Edge, and Risograph) with traditional paper-and-paint styles so every single one of the 20 wheel entries can be drawn or painted by hand:
-
-Added traditional styles: Stippling, Watercolor Wash, Impasto, Charcoal Sketch, Ink Wash, and Fauvism (joining Stained Glass and Oil Pastel plus the original 12).
-
-Removed: Thermal Heat and all screen-only styles.
-
-Added a Medium label: every style card now explicitly lists what to grab (Pen/pencil on paper, Watercolor paint & wet paper, Thick acrylic/oil paint, etc.).
-
-Updated Boss Challenge: switched from Neon Edge to Charcoal Sketch.
-
-Rename index-v2.html to index.html when you upload it to GitHub Pages.
-
-remove this and thermal heat, risography, stained glass, pixel mosiac and anything that is usually not hand drawn and make the passport more interesting with a checlist and more elements
-
-Your updated HTML file is ready .
-
-HTML icon
-index-v3
- HTML 
-Here is what changed in this build:
-
-Removed the slider/checkbox controls block from the screenshot (Style Intensity / Detail, Contrast / Threshold, Split Compare Reveal, and Synth beat & sound FX slider row).   
-image_3bc174.png
-
-Kept only hand-drawn / traditional styles (16 total on the wheel): removed Thermal Heat, Risograph, Stained Glass, and Pixel Mosaic (along with the earlier digital-only filters), leaving Hatching, Cross-hatching, Pointillism, Blind contour, Chiaroscuro, Gesture, Continuous line, Scribble shading, Negative space, Silhouette, Cross-contour, Grid method, Stippling, Watercolor Wash, Impasto, and Charcoal Sketch.
-
-Upgraded the Art Passport:
-
-Interactive Checklist: 6 goals (auto-checked when earned via your stamps/notes/streaks, plus manual toggle with +25 XP bonus).
-
-Ranks & Badges: dynamic rank progression (up to Grandmaster of Paper) plus unlockable badges (Line Keeper, Dot Master, Colorist, Century Club, Full Book).
-
-Stamp Wall: thumbnail tiles for every style that open that lesson on click.
-
-Updated Shareable Card: now prints your rank and reflection note count alongside stamps and XP.
-
-Rename index-v3.html to index.html when uploading to GitHub Pages.
-
-design is too basic and not symmetric. make it in the middle make it look like a real app. no music.remove checlist from passprt keep quick select and stamp wall and the downlaoded passprt should look more interesting and that shd contain checlist. remove boss mode and demo judgemode
-
-Your updated app file is ready .
-
-HTML icon
-index
- HTML 
-Here is what changed in this build:
-
-App-grade symmetric layout: sticky top bar, centered single-column flow (max-width: 760px), balanced 4-column HUD, centered wheel, 2-column photo/preview grid, and a 4-column Stamp Wall.
-
-Music removed: stripped Web Audio synth/melody playback and the Play image melody button.
-
-Boss mode & Demo/Judge mode removed: clean production flow with no sample-data banner or demo toggle.
-
-Passport streamlined & upgraded: removed the on-page checklist, kept Quick Select and Stamp Wall, and redesigned the downloadable Passport Card (strokes-passport.png) with a framed dark-violet/rose poster layout containing both the Checklist and Stamps Collected grid.
-
-make my project more interetsing. ignore pic. add some more games in this itself
-
-I added an Art Mini-Games arcade directly inside your app (index.html, ) with three playable modes that feed straight into your XP and streak:
-
-HTML icon
-index
- HTML 
-Spot the Style: 5-round visual quiz that renders a sample object in one of the 16 hand-drawn styles and gives 4 choices (+30 XP per correct pick, with best-score saving).
-
-Continuous Line Trace: Pointer/touch canvas challenge where you trace a dashed path (Spiral, Wave, or Figure-8) with zero lifts and 75%+ coverage to claim +80 XP.
-
-Medium Match: 4-pair memory flip deck matching each hand-drawn technique to its traditional medium (+90 XP on clear, tracking best move count).
-
-Everything else from your symmetric layout, hand-drawn-only wheel, Stamp Wall, and downloadable checklist passport card stays intact.
-
-everything has to be able to do on pen and paper. in mini games except for spot the style, remove everything and add something like levels..... it should be like a drawing course where u can literally learn to draw sketches and other stuff step by step but it should not be like a yt video
-
-Updated index.html so the whole app stays strictly pen-and-paper friendly, keeps Spot the Style as the only mini-game, and replaces the other mini-games with a 5-level interactive drawing course.
-
-What Changed
-Mini-Games trimmed to one: Removed the other mini-games and left Spot the Style for visual/texture recognition before you draw.
-
-Pen & Paper Drawing Course (5 Levels): Replaced them with a step-by-step course—not a video feed—using cumulative construction blueprints (#courseCanvas) and specific paper drills:
-
-Level 1: Forms & Construction (centerline, bounding box, ellipse/cylinder lock, handle arc, clean ink commit)
-
-Level 2: Line Weight & Contour (light-source arrow, shadow-side weight, cross-contour ribs, contact shadow)
-
-Level 3: Value & Hatching Scales (5-step strip, parallel hatch, cross-hatch core, reflective bounce)
-
-Level 4: Botanical & Organic Sketch (stem gesture, pot trapezoid, leaf silhouettes, midribs/cast shadows)
-
-Level 5: Perspective & Still Life (horizon line, foreground staging, value hierarchy, final edge polish)
-
-Course tracking & XP: Each step can be toggled complete (courseDone in localStorage), awards XP, and feeds into the 6+ course steps requirement on your Passport Card.
-
-If you want to swap any of the 5 levels for a different subject (like hands, faces, or architecture), tell me which level to replace.
-
-add just 2 more games to this one
-
-Your HTML file is ready
-
-HTML icon
-index
- HTML 
-Added 2 pen-and-paper mini-games to the Mini-Games card alongside Spot the Style, with tab switching and separate best-score tracking in localStorage:
-
-Value Match: Compares a framed mystery swatch against a 5-step paper value strip so you can judge pencil/ink darkness before shading.
-
-Contour Lock: Shows a construction diagram with one cue removed (centerline & box, ellipse lock, light arrow, or contact shadow) so you spot what's missing on the sheet.
-
-
-Limit reached. Resets at 5:40 PM
-Limit reached · Resets at 5:40 PM
-See usage
-Upgrade
-
-
-
-
-
-Gemini is AI and can make mistakes.
-
-Analysing
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -531,7 +375,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:I
 main{max-width:760px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:18px}
 .hero{text-align:center;padding:8px 8px 4px}
 .hero h1{margin:0;font-size:clamp(1.7rem,4vw,2.35rem);font-weight:850;letter-spacing:-.03em;line-height:1.15}
-.hero p{margin:8px auto 0;max-width:560px;color:var(--muted);font-size:.98rem}
+.hero p{margin:8px auto 0;max-width:540px;color:var(--muted);font-size:.98rem}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
 .card-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin-bottom:16px}
 .card-head h2{margin:0;font-size:1.2rem;letter-spacing:-.02em}
@@ -595,7 +439,7 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel,.confetti{transition:none;animation:none}}
 
-/* Spot the Style mini-game */
+/* Spot the Style */
 .game-panel{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center}
 .game-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;font-size:.88rem;color:var(--muted);font-weight:700;margin-bottom:12px}
 #guessCanvas{width:100%;max-width:340px;height:auto;border-radius:14px;border:1px solid var(--border);background:#fffdf8;display:block;margin:0 auto 12px}
@@ -605,34 +449,19 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
 .choice-btn.ok{background:color-mix(in srgb,var(--mint) 20%,var(--surface));color:var(--mint);border-color:var(--mint)}
 .choice-btn.bad{background:color-mix(in srgb,var(--accent-2) 20%,var(--surface));color:var(--accent-2);border-color:var(--accent-2)}
 
-/* Paper Drawing Course (Levels & Step-by-Step Blueprints) */
-.level-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
-@media (max-width:600px){.level-nav{grid-template-columns:repeat(2,1fr)}}
-.lvl-btn{background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:9px 8px;font-size:.82rem;font-weight:750;flex-direction:column;gap:2px}
-.lvl-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.lvl-btn.done{border-color:color-mix(in srgb,var(--mint) 65%,transparent)}
-.course-box{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:18px}
-.course-header{text-align:center;margin-bottom:14px}
-.course-header h3{margin:0 0 4px;font-size:1.2rem}
-.course-header p{margin:0;color:var(--muted);font-size:.9rem}
-.step-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:14px}
-.step-pill{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:700}
-.step-pill.active{background:var(--accent-2);color:#fff;border-color:var(--accent-2)}
-.step-pill.done{background:color-mix(in srgb,var(--mint) 18%,var(--surface));color:var(--mint);border-color:var(--mint)}
-.course-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
-@media (max-width:640px){.course-grid{grid-template-columns:1fr}}
-#courseCanvas{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--border);background:#fffdf8}
-.step-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:left}
-.step-card .kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:800}
-.step-card h4{margin:4px 0 8px;font-size:1.08rem}
-.step-card p{margin:0 0 10px;color:var(--muted);font-size:.92rem}
-.paper-spec{background:var(--surface-2);border-left:3px solid var(--accent-2);padding:9px 12px;border-radius:8px;font-size:.86rem;color:var(--ink)}
-
-.game-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
-.game-tab{background:var(--surface-2);color:var(--ink);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:.86rem;font-weight:750}
-.game-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-#valCanvas,#edgeCanvas{width:100%;max-width:420px;height:auto;border-radius:14px;border:1px solid var(--border);background:#fffdf8;display:block;margin:0 auto 12px}
-
+/* 50-Day Pen & Paper Challenge */
+.challenge-top{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}
+.level-pill{padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:750;background:var(--surface-2);border:1px solid var(--border);color:var(--ink)}
+.level-pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.prompt-box{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:16px;text-align:center;margin-bottom:14px}
+.prompt-box .day-title{font-weight:800;font-size:1.05rem;margin-bottom:4px}
+.prompt-box .day-desc{color:var(--muted);font-size:.92rem;margin:0 0 10px}
+.days-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+@media (max-width:600px){.days-grid{grid-template-columns:repeat(5,1fr)}}
+.day-btn{position:relative;aspect-ratio:1/1;padding:0;border-radius:11px;background:var(--surface-2);color:var(--ink);border:1px solid var(--border);font-size:.82rem;font-weight:750;flex-direction:column;gap:1px}
+.day-btn.selected{outline:2px solid var(--accent);outline-offset:1px}
+.day-btn.done{background:color-mix(in srgb,var(--mint) 20%,var(--surface));color:var(--mint);border-color:var(--mint)}
+.day-btn .d-tier{font-size:.6rem;opacity:.75;font-weight:700}
 </style>
 </head>
 <body>
@@ -649,8 +478,8 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
 
 <main>
   <section class="hero">
-    <h1>Pen &amp; Paper Drawing Studio</h1>
-    <p>Every style, mini-game, and course level is built for real paper: step-by-step construction blueprints, eye training, and passport stamps.</p>
+    <h1>Hand-Drawn Style Studio</h1>
+    <p>Pen-and-paper techniques, visual style spotting, and a 50-day sketchbook ladder.</p>
   </section>
 
   <p class="banner" id="warn" role="alert" hidden></p>
@@ -662,42 +491,10 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
     <div class="metric"><span class="val" id="mins">0m</span><span class="lbl">Timed</span></div>
   </section>
 
-  <section class="card" id="course">
-    <div class="card-head">
-      <h2>Pen &amp; Paper Drawing Course</h2>
-      <p>5 structured levels — read each blueprint frame, draw it on your own sheet, and check off steps</p>
-    </div>
-    <div class="level-nav" id="levelNav"></div>
-    <div class="course-box">
-      <div class="course-header">
-        <h3 id="cTitle"></h3>
-        <p id="cTools"></p>
-      </div>
-      <div class="step-tabs" id="stepTabs"></div>
-      <div class="course-grid">
-        <div>
-          <canvas id="courseCanvas" width="420" height="320"></canvas>
-          <div class="center" style="margin-top:8px">
-            <button id="cPrev" class="ghost sm">Previous Step</button>
-            <button id="cNext" class="sm">Next Step</button>
-            <button id="cCompleteStep" class="alt sm">Mark Step Done</button>
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="kicker" id="cStepKicker">Step 1 of 4</div>
-          <h4 id="cStepTitle"></h4>
-          <p id="cStepBody"></p>
-          <div class="paper-spec" id="cStepPaper"></div>
-          <p class="status" id="cStatus" role="status" style="text-align:left"></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="card">
     <div class="card-head">
       <h2>Technique Wheel</h2>
-      <p>16 traditional pen, pencil, charcoal, and wash methods</p>
+      <p>16 traditional pen, pencil, ink, and paint methods</p>
     </div>
     <div class="wheel-wrap">
       <div id="pointer" aria-hidden="true"></div>
@@ -712,15 +509,9 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
 
   <section class="card" id="arcade">
     <div class="card-head">
-      <h2>Pen &amp; Paper Mini-Games</h2>
-      <p>Spot the Style plus 2 paper-ready eye-training games</p>
+      <h2>Spot the Style</h2>
+      <p>Train your eye to recognize hand-drawn techniques before putting pen to paper</p>
     </div>
-    <div class="game-tabs" role="tablist">
-      <button class="game-tab active" data-game="guess">Spot the Style</button>
-      <button class="game-tab" data-game="value">Value Match</button>
-      <button class="game-tab" data-game="edge">Contour Lock</button>
-    </div>
-
     <div class="game-panel" id="game-guess">
       <div class="game-meta">
         <span>Round <b id="gRound">1</b>/5</span>
@@ -732,30 +523,26 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
       <p class="status" id="gStatus" role="status"></p>
       <div class="center"><button id="gNext" class="ghost sm">Next Round</button></div>
     </div>
+  </section>
 
-    <div class="game-panel" id="game-value" hidden>
-      <div class="game-meta">
-        <span>Round <b id="vRound">1</b>/5</span>
-        <span>Score <b id="vScore">0</b></span>
-        <span>Best <b id="vBest">0</b></span>
-      </div>
-      <canvas id="valCanvas" width="420" height="190"></canvas>
-      <div class="choices" id="vChoices"></div>
-      <p class="status" id="vStatus" role="status"></p>
-      <div class="center"><button id="vNext" class="ghost sm">Next Round</button></div>
+  <section class="card" id="challenge50">
+    <div class="card-head">
+      <h2>50-Day Pen &amp; Paper Challenge</h2>
+      <p id="cSummary">0 / 50 days complete · Current Level: Lv.1 Novice</p>
     </div>
-
-    <div class="game-panel" id="game-edge" hidden>
-      <div class="game-meta">
-        <span>Round <b id="eRound">1</b>/5</span>
-        <span>Score <b id="eScore">0</b></span>
-        <span>Best <b id="eBest">0</b></span>
-      </div>
-      <canvas id="edgeCanvas" width="420" height="210"></canvas>
-      <div class="choices" id="eChoices"></div>
-      <p class="status" id="eStatus" role="status"></p>
-      <div class="center"><button id="eNext" class="ghost sm">Next Round</button></div>
+    <div class="progress-wrap">
+      <progress id="cBar" value="0" max="50"></progress>
     </div>
+    <div class="challenge-top" id="levelLadder"></div>
+    <div class="prompt-box">
+      <div class="day-title" id="dayTitle">Day 1 · Lv.1 Novice</div>
+      <p class="day-desc" id="dayDesc"></p>
+      <div class="center">
+        <button id="toggleDay" class="alt sm">Mark Day Complete</button>
+        <button id="openDayStyle" class="ghost sm">Open Technique</button>
+      </div>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
   </section>
 
   <section class="card" id="lesson" hidden>
@@ -776,7 +563,7 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
     </div>
 
     <div class="section-block">
-      <h3>Object Reference &amp; Paper Study Preview</h3>
+      <h3>Reference Photo &amp; Paper Study Preview</h3>
       <div class="photo-bar">
         <label class="file-btn">Upload photo<input type="file" id="photo" accept="image/*"></label>
         <button id="sampleMug" class="ghost sm">Sample Mug</button>
@@ -785,7 +572,7 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
       </div>
       <div class="preview-grid">
         <figure><canvas id="orig" class="view" width="320" height="240"></canvas><figcaption>Reference photo</figcaption></figure>
-        <figure><canvas id="artOut" class="view" width="320" height="240"></canvas><figcaption id="artLabel">Paper Study</figcaption></figure>
+        <figure><canvas id="artOut" class="view" width="320" height="240"></canvas><figcaption id="artLabel">Study guide</figcaption></figure>
       </div>
       <div class="center" style="margin-top:12px">
         <button id="reRender" class="ghost sm">Re-roll variation</button>
@@ -794,7 +581,7 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
     </div>
 
     <div class="section-block">
-      <h3>Paper Session Timer</h3>
+      <h3>Sketchbook Timer</h3>
       <div class="timer-box">
         <div class="center">
           <button class="len ghost sm" data-s="15">15s</button>
@@ -811,9 +598,9 @@ progress{width:100%;height:10px;border-radius:999px;overflow:hidden;accent-color
     </div>
 
     <div class="section-block">
-      <h3>Paper Reflection &amp; Stamp</h3>
-      <label for="note" style="display:block;text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:6px">What happened on your sheet (pressure, spacing, edge control)?</label>
-      <textarea id="note" rows="2" placeholder="Write a quick note from your sketchbook..."></textarea>
+      <h3>Paper Notes &amp; Stamp</h3>
+      <label for="note" style="display:block;text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:6px">What changed on your paper sheet?</label>
+      <textarea id="note" rows="2" placeholder="Write a quick note..."></textarea>
       <div class="center" style="margin-top:12px">
         <button id="stamp" class="alt">Stamp Passport</button>
       </div>
@@ -874,60 +661,29 @@ const T=[
 {n:"Impasto",l:"Fun",g:"paint",m:"Thick acrylic or palette knife",tip:"Leave ridges where light catches.",x:"Heavy dabs add physical relief."},
 {n:"Charcoal Sketch",l:"Hard",g:"paint",m:"Charcoal on textured paper",tip:"Block darks first, lift highlights.",x:"Smudged value studies feel bold."}
 ];
-
-const COURSE=[
-  {
-    id:"lvl1",lvl:"Level 1",title:"Forms & Construction",tools:"HB Pencil · Eraser · Paper",
-    steps:[
-      {t:"Centerline & Bounding Box",b:"Lightly mark the vertical axis and outer width before drawing curves.",p:"Paper drill: 3 faint rectangle boxes in 60 seconds."},
-      {t:"Ellipse & Cylinder Lock",b:"Draw the top and bottom ellipses first, then connect the side walls.",p:"Paper drill: stack 2 cylinders without overlapping rims."},
-      {t:"Handle / Attachment Arc",b:"Measure where secondary parts enter and exit the main cylinder.",p:"Paper drill: check negative gaps inside the handle."},
-      {t:"Clean Ink Commit",b:"Trace only the keeper contour in fineliner; erase pencil once dry.",p:"Paper drill: one steady pass—no feathering."}
-    ]
-  },
-  {
-    id:"lvl2",lvl:"Level 2",title:"Line Weight & Contour",tools:"0.3mm Fineliner · Paper",
-    steps:[
-      {t:"Light-Source Arrow",b:"Pick one upper-left light arrow in the margin before shading.",p:"Paper drill: keep sunlit edges thin and broken."},
-      {t:"Shadow-Side Weight",b:"Press slightly harder or double-trace the underside contour.",p:"Paper drill: 2x thickness on bottom rim only."},
-      {t:"Cross-Contour Ribs",b:"Add 3 curved bands across the body to prove roundness.",p:"Paper drill: match curve tilt to eye level."},
-      {t:"Contact Shadow",b:"Anchor the object to the table with a tight horizontal band.",p:"Paper drill: darken directly beneath the base."}
-    ]
-  },
-  {
-    id:"lvl3",lvl:"Level 3",title:"Value & Hatching Scales",tools:"2B Pencil or Fineliner · Paper",
-    steps:[
-      {t:"5-Step Value Strip",b:"Draw five connected squares from pure white paper to dark core.",p:"Paper drill: leave Box 1 untouched paper."},
-      {t:"Parallel Hatch Pass",b:"Lay 45° strokes across midtones using wrist-free spacing.",p:"Paper drill: keep gaps uniform across each band."},
-      {t:"Cross-Hatch Core",b:"Add a second angle only inside the darkest third.",p:"Paper drill: stop short of the highlight edge."},
-      {t:"Reflective Bounce",b:"Leave a thin pale strip on the far shadow edge.",p:"Paper drill: do not flatten the bounce into black."}
-    ]
-  },
-  {
-    id:"lvl4",lvl:"Level 4",title:"Botanical & Organic Sketch",tools:"Pencil · Fineliner · Paper",
-    steps:[
-      {t:"Stem & Gesture Spine",b:"Map the main curve of the plant in one loose sweep.",p:"Paper drill: 5-second gesture spines first."},
-      {t:"Pot Trapezoid",b:"Construct the planter with a slight taper and rim lip.",p:"Paper drill: verify left/right tilt symmetry."},
-      {t:"Leaf Silhouettes",b:"Block outer leaf fans before drawing any veins.",p:"Paper drill: vary leaf angles so none match."},
-      {t:"Midrib & Cast Shadows",b:"Drop soft leaf shadows onto neighboring blades.",p:"Paper drill: tuck dark ink inside leaf folds."}
-    ]
-  },
-  {
-    id:"lvl5",lvl:"Level 5",title:"Perspective & Still Life",tools:"Ruler (optional) · Pencil · Ink",
-    steps:[
-      {t:"Horizon Line",b:"Set eye level across the page and mark two vanishing anchors.",p:"Paper drill: align table corners to horizon."},
-      {t:"Foreground Staging",b:"Place the largest object slightly lower for depth.",p:"Paper drill: overlap at least two silhouettes."},
-      {t:"Value Hierarchy",b:"Keep background objects lower contrast than the focal piece.",p:"Paper drill: squint to check focal readability."},
-      {t:"Final Edge Polish",b:"Sharpen focal highlights and clean stray margin dust.",p:"Paper drill: sign and date your sheet."}
-    ]
-  }
+const LEVELS=[
+  {lv:1,name:"Novice",start:1,end:10},
+  {lv:2,name:"Lineworker",start:11,end:20},
+  {lv:3,name:"Value Builder",start:21,end:30},
+  {lv:4,name:"Draftsman",start:31,end:40},
+  {lv:5,name:"Master",start:41,end:50}
 ];
-
+const PAPER_TASKS=[
+  "Draw 3 rows of even parallel strokes on paper.",
+  "Fill a 2-inch box with crossed pencil/pen grids.",
+  "Shade a sphere using only spaced dots.",
+  "Draw a mug without looking at your paper.",
+  "Split a simple object into light and dark halves.",
+  "Sketch 5 fast 30-second poses on one sheet.",
+  "Draw a leaf in one unbroken pen stroke.",
+  "Shade a shadow pocket with tight micro-loops.",
+  "Ink the background around a cup, leaving it white.",
+  "Fill a solid silhouette of your keys or scissors."
+];
 const palette=["#6d28d9","#ec4899","#0ea5e9","#10b981","#f59e0b","#8b5cf6","#f43f5e","#14b8a6"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,combo=0,seed=1;
-let cLvl=0,cStep=0;
+let S,current=0,remix=null,turn=0,left=60,len=60,timer=null,spinT=null,combo=0,seed=1,selectedDay=1;
 const srcCanvas=document.createElement("canvas");srcCanvas.width=320;srcCanvas.height=240;
 
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch{return d}};
@@ -941,9 +697,7 @@ const readState=()=>({
   secs:load("secs",0),
   xp:load("xp",0),
   gBest:load("gBest",0),
-  vBest:load("vBest",0),
-  eBest:load("eBest",0),
-  courseDone:load("courseDone",{})
+  days50:load("days50",[])
 });
 
 const DPR=window.devicePixelRatio||1;
@@ -1096,117 +850,6 @@ function applyStyleToCanvas(name,src,outCtx,w,h,step=10,thr=125){
   }
 }
 
-/* --- PEN & PAPER DRAWING COURSE BLUEPRINTS --- */
-function drawCourseBlueprint(){
-  const cv=$("courseCanvas"),c=cv.getContext("2d");
-  const lvl=COURSE[cLvl];
-  c.fillStyle="#fffdf8";c.fillRect(0,0,420,320);
-  // Subtle paper grid
-  c.strokeStyle="#ede9fe";c.lineWidth=1;
-  for(let x=0;x<=420;x+=28){c.beginPath();c.moveTo(x,0);c.lineTo(x,320);c.stroke()}
-  for(let y=0;y<=320;y+=28){c.beginPath();c.moveTo(0,y);c.lineTo(420,y);c.stroke()}
-
-  c.strokeStyle="#94a3b8";c.lineWidth=1.5;c.setLineDash([5,5]);
-  c.strokeRect(18,18,384,284);c.setLineDash([]);
-
-  const drawGuideBox=()=>{c.strokeStyle="#cbd5e1";c.setLineDash([6,6]);c.strokeRect(118,62,184,196);c.setLineDash([])};
-  const drawCylinder=(shade=false,ribs=false)=>{
-    c.strokeStyle="#1b1426";c.lineWidth=2.5;
-    c.beginPath();c.ellipse(202,94,54,15,0,0,7);c.stroke();
-    c.beginPath();c.moveTo(148,94);c.lineTo(148,236);c.moveTo(256,94);c.lineTo(256,236);c.stroke();
-    c.beginPath();c.ellipse(202,236,54,15,0,0,7);c.stroke();
-    c.beginPath();c.arc(256,162,32,-Math.PI/2,Math.PI/2);c.stroke();
-    if(ribs){c.strokeStyle="#6d28d9";c.lineWidth=1.2;for(let y=126;y<=208;y+=26){c.beginPath();c.ellipse(202,y,53,12,0,0,Math.PI);c.stroke()}}
-    if(shade){c.strokeStyle="#1b1426";c.lineWidth=1.2;for(let x=212;x<=252;x+=6){c.beginPath();c.moveTo(x,106);c.lineTo(x-12,234);c.stroke()}}
-  };
-
-  if(cLvl===0){
-    c.strokeStyle="#ec4899";c.setLineDash([4,4]);c.beginPath();c.moveTo(202,42);c.lineTo(202,276);c.stroke();c.setLineDash([]);
-    if(cStep>=0)drawGuideBox();
-    if(cStep>=1){c.strokeStyle="#6d28d9";c.lineWidth=2;c.beginPath();c.ellipse(202,94,54,15,0,0,7);c.ellipse(202,236,54,15,0,0,7);c.stroke()}
-    if(cStep>=2){c.beginPath();c.moveTo(148,94);c.lineTo(148,236);c.moveTo(256,94);c.lineTo(256,236);c.arc(256,162,32,-Math.PI/2,Math.PI/2);c.stroke()}
-    if(cStep>=3)drawCylinder(false,false);
-  }else if(cLvl===1){
-    // Light arrow
-    c.strokeStyle="#ec4899";c.lineWidth=2.5;c.beginPath();c.moveTo(46,44);c.lineTo(94,88);c.moveTo(94,88);c.lineTo(74,88);c.moveTo(94,88);c.lineTo(94,68);c.stroke();
-    drawCylinder(cStep>=2,cStep>=2);
-    if(cStep>=1){c.strokeStyle="#1b1426";c.lineWidth=5;c.beginPath();c.arc(202,236,54,.15,Math.PI-.15);c.stroke()}
-    if(cStep>=3){c.fillStyle="rgba(27,20,38,.22)";c.beginPath();c.ellipse(214,254,84,18,0,0,7);c.fill()}
-  }else if(cLvl===2){
-    for(let i=0;i<5;i++){
-      const x=42+i*68,y=110;
-      c.fillStyle="#fffdf8";c.fillRect(x,y,56,96);
-      if(cStep>=1&&i>=1){c.strokeStyle="#1b1426";c.lineWidth=1.2;for(let k=0;k<14;k++){c.beginPath();c.moveTo(x+k*4,y+96);c.lineTo(x+k*4+16,y);c.stroke()}}
-      if(cStep>=2&&i>=3){c.strokeStyle="#1b1426";c.lineWidth=1.2;for(let k=0;k<14;k++){c.beginPath();c.moveTo(x+k*4,y);c.lineTo(x+k*4+16,y+96);c.stroke()}}
-      if(cStep>=3&&i===4){c.fillStyle="rgba(27,20,38,.55)";c.fillRect(x,y,56,96)}
-      c.strokeStyle="#6d28d9";c.lineWidth=2;c.strokeRect(x,y,56,96);
-    }
-  }else if(cLvl===3){
-    c.strokeStyle="#1b1426";c.lineWidth=2.4;
-    if(cStep>=0){c.beginPath();c.moveTo(210,256);c.quadraticCurveTo(192,180,210,104);c.stroke()}
-    if(cStep>=1){c.beginPath();c.moveTo(156,192);c.lineTo(264,192);c.lineTo(248,262);c.lineTo(172,262);c.closePath();c.stroke()}
-    if(cStep>=2){[-2,-1,0,1,2].forEach(k=>{c.save();c.translate(206,154);c.rotate(k*.38);c.beginPath();c.ellipse(0,-44,17,42,0,0,7);c.stroke();c.restore()})}
-    if(cStep>=3){c.strokeStyle="#6d28d9";c.lineWidth=1.2;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(206,154);c.lineTo(206+i*24,96);c.stroke()}}
-  }else{
-    c.strokeStyle="#94a3b8";c.setLineDash([5,5]);c.beginPath();c.moveTo(18,120);c.lineTo(402,120);c.stroke();c.setLineDash([]);
-    c.strokeStyle="#1b1426";c.lineWidth=2;
-    c.beginPath();c.moveTo(70,250);c.lineTo(210,175);c.lineTo(355,250);c.closePath();c.stroke();
-    if(cStep>=1){c.fillStyle="#ddd6fe";c.fillRect(115,120,66,92);c.strokeRect(115,120,66,92)}
-    if(cStep>=2){c.fillStyle="#fbcfe8";c.beginPath();c.arc(255,176,38,0,7);c.fill();c.stroke()}
-    if(cStep>=3){c.strokeStyle="#6d28d9";c.lineWidth=3;c.strokeRect(115,120,66,92)}
-  }
-
-  // Highlight active step tag in corner
-  c.fillStyle="#1b1426";c.font="700 12px system-ui,sans-serif";
-  c.fillText(`${lvl.lvl} · Step ${cStep+1}/${lvl.steps.length}`,30,42);
-}
-
-function renderCourse(){
-  const nav=$("levelNav");nav.innerHTML="";
-  COURSE.forEach((lv,i)=>{
-    const stepsDone=lv.steps.filter((_,si)=>S.courseDone[`${i}-${si}`]).length;
-    const b=document.createElement("button");
-    b.className="lvl-btn"+(i===cLvl?" active":"")+(stepsDone===lv.steps.length?" done":"");
-    b.innerHTML=`<span>${lv.lvl}</span><small style="opacity:.8">${stepsDone}/${lv.steps.length}</small>`;
-    b.onclick=()=>{cLvl=i;cStep=0;renderCourse()};
-    nav.append(b);
-  });
-
-  const lv=COURSE[cLvl];
-  $("cTitle").textContent=`${lv.lvl}: ${lv.title}`;
-  $("cTools").textContent=lv.tools;
-
-  const tabs=$("stepTabs");tabs.innerHTML="";
-  lv.steps.forEach((st,si)=>{
-    const done=Boolean(S.courseDone[`${cLvl}-${si}`]);
-    const b=document.createElement("button");
-    b.className="step-pill"+(si===cStep?" active":"")+(done?" done":"");
-    b.textContent=(done?"✓ ":"")+`Step ${si+1}`;
-    b.onclick=()=>{cStep=si;renderCourse()};
-    tabs.append(b);
-  });
-
-  const st=lv.steps[cStep];
-  $("cStepKicker").textContent=`Step ${cStep+1} of ${lv.steps.length}`;
-  $("cStepTitle").textContent=st.t;
-  $("cStepBody").textContent=st.b;
-  $("cStepPaper").textContent=st.p;
-  $("cPrev").disabled=cStep===0;
-  $("cNext").disabled=cStep===lv.steps.length-1;
-  $("cCompleteStep").textContent=S.courseDone[`${cLvl}-${cStep}`]?"Step Completed ✓":"Mark Step Done";
-  drawCourseBlueprint();
-}
-
-$("cPrev").onclick=()=>{if(cStep>0){cStep--;renderCourse()}};
-$("cNext").onclick=()=>{if(cStep<COURSE[cLvl].steps.length-1){cStep++;renderCourse()}};
-$("cCompleteStep").onclick=()=>{
-  const key=`${cLvl}-${cStep}`;
-  if(S.courseDone[key]){delete S.courseDone[key];keep("courseDone",S.courseDone);$("cStatus").textContent="Step unchecked.";renderCourse();return}
-  S.courseDone[key]=true;keep("courseDone",S.courseDone);
-  awardXP(35,$("cStatus"),`Completed ${COURSE[cLvl].lvl} Step ${cStep+1}`);
-  renderCourse();
-};
-
 function renderArt(){
   const c=$("artOut").getContext("2d");seed=Math.max(1,seed);
   applyStyleToCanvas(T[current].n,srcCanvas,c,320,240,10,125);
@@ -1240,19 +883,78 @@ function rankName(){
   return"Sketchbook Rookie";
 }
 
+function currentChallengeLevel(){
+  const cnt=S.days50.length;
+  if(cnt>=41)return LEVELS[4];
+  if(cnt>=31)return LEVELS[3];
+  if(cnt>=21)return LEVELS[2];
+  if(cnt>=11)return LEVELS[1];
+  return LEVELS[0];
+}
+
+function dayTier(d){return LEVELS.find(l=>d>=l.start&&d<=l.end)||LEVELS[0]}
+function dayPrompt(d){
+  const style=T[(d-1)%T.length];
+  const base=PAPER_TASKS[(d-1)%PAPER_TASKS.length];
+  const tier=dayTier(d);
+  if(tier.lv===1)return `${base} Focus: ${style.n} on a single page.`;
+  if(tier.lv===2)return `Apply ${style.n} to an everyday object on paper (5 min).`;
+  if(tier.lv===3)return `Draw two angles of the same object using ${style.n}.`;
+  if(tier.lv===4)return `Combine ${style.n} with ${T[(d+3)%T.length].n} on one paper spread.`;
+  return `Full-page ${style.n} study with value scale & border.`;
+}
+
+function renderChallenge50(){
+  const tier=currentChallengeLevel();
+  $("cBar").value=S.days50.length;
+  $("cSummary").textContent=`${S.days50.length} / 50 days complete · Level ${tier.lv} (${tier.name})`;
+
+  const ladder=$("levelLadder");ladder.innerHTML="";
+  LEVELS.forEach(l=>{
+    const span=document.createElement("span");
+    span.className="level-pill"+(l.lv===tier.lv?" active":"");
+    span.textContent=`Lv.${l.lv} ${l.name} (${l.start}-${l.end})`;
+    ladder.append(span);
+  });
+
+  const dTier=dayTier(selectedDay);
+  const done=S.days50.includes(selectedDay);
+  $("dayTitle").textContent=`Day ${selectedDay} · Lv.${dTier.lv} ${dTier.name} · ${T[(selectedDay-1)%T.length].n}`;
+  $("dayDesc").textContent=dayPrompt(selectedDay);
+  $("toggleDay").textContent=done?"Completed (Undo)":"Mark Day Complete";
+
+  const grid=$("daysGrid");grid.innerHTML="";
+  for(let d=1;d<=50;d++){
+    const b=document.createElement("button");
+    const isDone=S.days50.includes(d);
+    b.className="day-btn"+(isDone?" done":"")+(d===selectedDay?" selected":"");
+    b.innerHTML=`<span>${d}</span><span class="d-tier">L${dayTier(d).lv}</span>`;
+    b.onclick=()=>{selectedDay=d;renderChallenge50()};
+    grid.append(b);
+  }
+}
+
+$("toggleDay").onclick=()=>{
+  const idx=S.days50.indexOf(selectedDay);
+  if(idx>=0){S.days50.splice(idx,1)}
+  else{S.days50.push(selectedDay);S.xp+=40;if(!S.days.includes(day()))S.days.push(day());keep("xp",S.xp);keep("days",S.days)}
+  keep("days50",S.days50);
+  renderChallenge50();passport();
+};
+$("openDayStyle").onclick=()=>open((selectedDay-1)%T.length);
+
 function getChecklist(){
   const lineCnt=T.filter(t=>t.g==="line"&&S.done.includes(t.n)).length;
   const dotCnt=T.filter(t=>t.g==="dot"&&S.done.includes(t.n)).length;
   const paintCnt=T.filter(t=>t.g==="paint"&&S.done.includes(t.n)).length;
   const noteCnt=Object.values(S.notes).filter(v=>v&&v.trim().length>0).length;
-  const courseCnt=Object.keys(S.courseDone||{}).length;
   return[
     ["3 line styles",lineCnt>=3],
     ["2 dot styles",dotCnt>=2],
     ["3 paint/value styles",paintCnt>=3],
-    ["2-day streak",streak()>=2],
-    ["2 paper notes",noteCnt>=2],
-    ["6+ course steps",courseCnt>=6]
+    ["10+ challenge days",S.days50.length>=10],
+    ["2 reflection notes",noteCnt>=2],
+    ["8+ total stamps",S.done.length>=8]
   ];
 }
 
@@ -1260,7 +962,7 @@ function open(i,mixName=null){
   stopTimer();clearTimeout(spinT);spinT=null;speechSynthesis?.cancel();
   current=i;remix=mixName;const t=T[i];
   $("lesson").hidden=false;
-  $("bossText").hidden=!mixName;$("bossText").textContent=mixName?"Mashup Remix: two paper styles fused":"";
+  $("bossText").hidden=!mixName;$("bossText").textContent=mixName?"Mashup Remix: two hand-drawn styles fused":"";
   $("name").textContent=mixName?`${t.n} × ${mixName}`:t.n;
   $("level").textContent=t.l;$("rankChip").textContent=rankName();
   $("story").textContent=t.x;$("medium").textContent=t.m;$("tip").textContent=t.tip;
@@ -1310,7 +1012,7 @@ $("stamp").onclick=()=>{
 $("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
 $("read").onclick=()=>{const u=new SpeechSynthesisUtterance(T[current].x);speechSynthesis.cancel();speechSynthesis.speak(u)};
 
-/* --- MINI-GAME: SPOT THE STYLE --- */
+/* --- SPOT THE STYLE --- */
 let gRound=1,gScore=0,gAnswer=0,gLocked=false;
 const gSample=document.createElement("canvas");gSample.width=320;gSample.height=240;
 function newGuessRound(){
@@ -1345,119 +1047,6 @@ function newGuessRound(){
 }
 $("gNext").onclick=()=>{gRound=gRound>=5?1:gRound+1;if(gRound===1)gScore=0;newGuessRound()};
 
-/* --- MINI-GAME 2: VALUE MATCH (Pencil shading eye-trainer) --- */
-let vRound=1,vScore=0,vAnswer=0,vLocked=false;
-const vScales=[
-  {label:"Paper Highlight",shade:0.06,tip:"Leave untouched paper on the lit edge."},
-  {label:"Light Hatch",shade:0.25,tip:"Wide, even 45° strokes."},
-  {label:"Midtone Wash",shade:0.48,tip:"Closer parallel strokes or soft 2B."},
-  {label:"Cross-Hatch Core",shade:0.70,tip:"Two intersecting stroke angles."},
-  {label:"Deep Ink Anchor",shade:0.90,tip:"Dense overlap or contact shadow."}
-];
-function newValueRound(){
-  vLocked=false;
-  vAnswer=Math.floor(Math.random()*vScales.length);
-  const cv=$("valCanvas"),c=cv.getContext("2d");
-  c.fillStyle="#fffdf8";c.fillRect(0,0,420,190);
-  // Reference strip at top
-  c.fillStyle="#635875";c.font="700 12px system-ui,sans-serif";
-  c.fillText("5-STEP PAPER VALUE REFERENCE",24,26);
-  vScales.forEach((s,i)=>{
-    const x=24+i*76,y=36,w=66,h=44;
-    c.fillStyle="#fffdf8";c.fillRect(x,y,w,h);
-    c.fillStyle=`rgba(27,20,38,${s.shade})`;c.fillRect(x,y,w,h);
-    c.strokeStyle="#1b1426";c.lineWidth=1.5;c.strokeRect(x,y,w,h);
-  });
-  // Mystery swatch
-  const target=vScales[vAnswer];
-  const mx=155,my=104,mw=110,mh=64;
-  c.fillStyle="#fffdf8";c.fillRect(mx,my,mw,mh);
-  c.fillStyle=`rgba(27,20,38,${target.shade})`;c.fillRect(mx,my,mw,mh);
-  c.strokeStyle="#6d28d9";c.lineWidth=2.5;c.strokeRect(mx,my,mw,mh);
-  c.fillStyle="#6d28d9";c.font="800 12px system-ui,sans-serif";c.fillText("?",mx+mw/2-4,my+mh/2+4);
-
-  const pool=[vAnswer];
-  while(pool.length<4){const r=Math.floor(Math.random()*vScales.length);if(!pool.includes(r))pool.push(r)}
-  pool.sort(()=>Math.random()-.5);
-  $("vRound").textContent=vRound;$("vScore").textContent=vScore;$("vBest").textContent=S.vBest;
-  $("vStatus").textContent="Which value step matches the framed swatch?";
-  $("vChoices").innerHTML="";
-  pool.forEach(idx=>{
-    const b=document.createElement("button");b.className="choice-btn";b.textContent=vScales[idx].label;
-    b.onclick=()=>{
-      if(vLocked)return;vLocked=true;
-      if(idx===vAnswer){
-        b.classList.add("ok");vScore++;
-        if(vScore>S.vBest){S.vBest=vScore;keep("vBest",S.vBest)}
-        awardXP(30,$("vStatus"),`Matched · ${target.tip}`);
-      }else{
-        b.classList.add("bad");
-        $("vStatus").textContent=`That was ${target.label} — ${target.tip}`;
-      }
-      $("vScore").textContent=vScore;$("vBest").textContent=S.vBest;
-    };
-    $("vChoices").append(b);
-  });
-}
-$("vNext").onclick=()=>{vRound=vRound>=5?1:vRound+1;if(vRound===1)vScore=0;newValueRound()};
-
-/* --- MINI-GAME 3: CONTOUR LOCK (Missing construction step) --- */
-let eRound=1,eScore=0,eAnswer=0,eLocked=false;
-const ePrompts=[
-  {q:"Centerline & Box",hint:"Light axis + outer bounds before curves."},
-  {q:"Ellipse Lock",hint:"Top and bottom rims before side walls."},
-  {q:"Light Arrow",hint:"Pick one shadow side before hatching."},
-  {q:"Contact Shadow",hint:"Anchor the base onto the table."}
-];
-function newEdgeRound(){
-  eLocked=false;
-  eAnswer=eRound%ePrompts.length;
-  const cv=$("edgeCanvas"),c=cv.getContext("2d");
-  c.fillStyle="#fffdf8";c.fillRect(0,0,420,210);
-  c.strokeStyle="#cbd5e1";c.setLineDash([5,5]);c.strokeRect(16,16,388,178);c.setLineDash([]);
-  // Draw cylinder with one missing cue
-  c.strokeStyle="#1b1426";c.lineWidth=2.4;
-  if(eAnswer!==1){c.beginPath();c.ellipse(210,58,52,14,0,0,7);c.stroke()}
-  c.beginPath();c.moveTo(158,58);c.lineTo(158,166);c.moveTo(262,58);c.lineTo(262,166);c.stroke();
-  c.beginPath();c.ellipse(210,166,52,14,0,0,7);c.stroke();
-  if(eAnswer!==0){c.strokeStyle="#ec4899";c.setLineDash([4,4]);c.beginPath();c.moveTo(210,30);c.lineTo(210,188);c.stroke();c.setLineDash([])}
-  if(eAnswer!==2){c.strokeStyle="#6d28d9";c.lineWidth=2;c.beginPath();c.moveTo(46,40);c.lineTo(92,76);c.stroke()}
-  if(eAnswer!==3){c.fillStyle="rgba(27,20,38,.22)";c.beginPath();c.ellipse(218,182,78,13,0,0,7);c.fill()}
-
-  const pool=[0,1,2,3].sort(()=>Math.random()-.5);
-  $("eRound").textContent=eRound;$("eScore").textContent=eScore;$("eBest").textContent=S.eBest;
-  $("eStatus").textContent="Which pen-and-paper blueprint cue is missing?";
-  $("eChoices").innerHTML="";
-  pool.forEach(idx=>{
-    const b=document.createElement("button");b.className="choice-btn";b.textContent=ePrompts[idx].q;
-    b.onclick=()=>{
-      if(eLocked)return;eLocked=true;
-      if(idx===eAnswer){
-        b.classList.add("ok");eScore++;
-        if(eScore>S.eBest){S.eBest=eScore;keep("eBest",S.eBest)}
-        awardXP(30,$("eStatus"),`Locked · ${ePrompts[idx].hint}`);
-      }else{
-        b.classList.add("bad");
-        $("eStatus").textContent=`Missing: ${ePrompts[eAnswer].q}.`;
-      }
-      $("eScore").textContent=eScore;$("eBest").textContent=S.eBest;
-    };
-    $("eChoices").append(b);
-  });
-}
-$("eNext").onclick=()=>{eRound=eRound>=5?1:eRound+1;if(eRound===1)eScore=0;newEdgeRound()};
-
-document.querySelectorAll(".game-tab").forEach(tab=>{
-  tab.onclick=()=>{
-    document.querySelectorAll(".game-tab").forEach(t=>t.classList.remove("active"));
-    tab.classList.add("active");
-    const g=tab.dataset.game;
-    $("game-guess").hidden=g!=="guess";
-    $("game-value").hidden=g!=="value";
-    $("game-edge").hidden=g!=="edge";
-  };
-});
-
 function drawCard(){
   const cv=$("card"),W=900,H=560;cv.width=W;cv.height=H;
   const c=cv.getContext("2d");
@@ -1468,12 +1057,13 @@ function drawCard(){
   c.strokeStyle="rgba(255,255,255,.18)";c.lineWidth=2;
   c.strokeRect(22,22,W-44,H-44);
 
+  const tier=currentChallengeLevel();
   c.fillStyle="#fff";c.font="800 34px system-ui,sans-serif";
   c.fillText("STROKES THROUGH TIME",48,78);
   c.fillStyle="#f9a8d4";c.font="700 18px system-ui,sans-serif";
-  c.fillText(`PEN & PAPER PASSPORT  ·  ${rankName().toUpperCase()}`,48,110);
+  c.fillText(`PEN & PAPER PASSPORT  ·  LV.${tier.lv} ${tier.name.toUpperCase()}`,48,110);
 
-  const stats=`${S.done.length}/${T.length} Stamps   |   ${S.xp} XP   |   ${streak()}d Streak`;
+  const stats=`${S.done.length}/${T.length} Stamps  |  ${S.days50.length}/50 Days  |  ${S.xp} XP`;
   c.fillStyle="#e9d5ff";c.font="600 18px system-ui,sans-serif";
   c.fillText(stats,48,144);
 
@@ -1543,15 +1133,21 @@ function passport(){
 }
 
 $("save").onclick=()=>{drawCard();const a=document.createElement("a");a.href=$("card").toDataURL("image/png");a.download="strokes-passport.png";a.click();$("msg").textContent="Passport downloaded with checklist."};
-$("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps · ${S.xp} XP in Strokes Through Time.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
-$("clear").onclick=()=>{if(!confirm("Clear all stamps, notes, course progress, and XP?"))return;combo=0;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0,gBest:0,vBest:0,eBest:0,courseDone:{}};Object.keys(S).forEach(k=>keep(k,S[k]));renderCourse();passport()};
+$("share").onclick=async()=>{const txt=`${S.done.length}/${T.length} stamps · ${S.days50.length}/50 challenge days · ${S.xp} XP.`;try{await navigator.share({text:txt})}catch{$("msg").textContent=txt}};
+$("clear").onclick=()=>{if(!confirm("Clear all stamps, notes, challenge days, and XP?"))return;combo=0;S={done:[],notes:{},thumbs:{},days:[],secs:0,xp:0,gBest:0,days50:[]};Object.keys(S).forEach(k=>keep(k,S[k]));renderChallenge50();passport()};
 $("dark").onclick=()=>{const on=document.body.classList.toggle("dark");$("dark").textContent=on?"Light":"Dark";keep("dark",on)};
 let size=load("size",16);function resize(d){size=Math.min(20,Math.max(14,size+d));document.documentElement.style.setProperty("--size",size+"px");keep("size",size)}
 $("bigger").onclick=()=>resize(1);$("smaller").onclick=()=>resize(-1);
 
 S=readState();
 if(load("dark",false)){document.body.classList.add("dark");$("dark").textContent="Light"}
-resize(0);drawWheel();drawSample("mug");renderCourse();passport();newGuessRound();newValueRound();newEdgeRound();
+resize(0);drawWheel();drawSample("mug");renderChallenge50();passport();newGuessRound();
 </script>
 </body>
 </html>
+
+
+
+
+
+
