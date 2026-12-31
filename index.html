@@ -36,13 +36,13 @@ body.dark h1{color:#c9a4ff}
 #pad{touch-action:none;cursor:crosshair}#card{max-width:320px}
 label{display:block;margin:6px 0}input[type=range]{width:100%}
 .banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:bold}
-/* Cooking Diary HUD & Tickets */
+/* HUD & Tasks */
 .hud{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;background:#fffdf5;color:#2b1b3d;padding:10px;border-radius:14px;font-weight:bold;border:2px solid #ffb703;margin:10px 0}
 body.dark .hud{background:#3a2d4d;color:#fff}
-.tickets{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.ticket{min-width:170px;background:#fffdf5;border:2px dashed #ff5c8a;border-radius:12px;padding:10px;text-align:left;color:#2b1b3d}
-.ticket.vip{border-color:#ffb703;background:#fff9db}
-.ticket.done{border-style:solid;border-color:#06d6a0;opacity:.75}
+.tasks{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.task{min-width:170px;background:#fffdf5;border:2px dashed #ff5c8a;border-radius:12px;padding:10px;text-align:left;color:#2b1b3d}
+.task.vip{border-color:#ffb703;background:#fff9db}
+.task.done{border-style:solid;border-color:#06d6a0;opacity:.75}
 .days-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
 .day-btn{padding:6px 0;margin:0;border-radius:6px;font-size:.8em;background:#eee;color:#444}
 .day-btn.done{background:#06d6a0;color:#043}
@@ -76,41 +76,39 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 <p class="center">Slow-looking warm-ups · 50-Day Atelier Challenge & Art History Arcade.</p>
 
 <div class="center">
-  <button id="dark">Dark mode</button><button id="bigger">A+</button><button id="smaller">A-</button><button id="demo" class="alt" aria-pressed="false">Demo / Judge Mode</button>
+  <button id="dark">Dark mode</button><button id="bigger">A+</button><button id="smaller">A-</button>
 </div>
 
 <div class="hud" id="hud">
   <span>Day <span id="hudDay">1</span>/50</span>
   <span>🪙 <span id="hudCoins">0</span></span>
   <span>🔥 Combo x<span id="hudCombo">1</span></span>
-  <span>Season: <span id="hudSeason">Prep Counter</span></span>
 </div>
 
-<p class="banner" id="demoBanner" hidden>DEMO MODE: sample data. Your real progress is untouched and nothing here is saved.</p>
 <p class="banner" id="warn" role="alert" hidden></p>
 <p class="center" id="stats"></p>
 
-<!-- Cooking Diary Order Counter -->
+<!-- Daily Queue -->
 <div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <h2 style="margin:0">Order Counter — Day <span id="ticketDay">1</span></h2>
+    <h2 style="margin:0">Daily Queue — Day <span id="queueDay">1</span></h2>
     <button id="musicBtn" class="gold" hidden>♪ Play Ambient</button>
   </div>
-  <p id="seasonDesc" style="margin:4px 0 10px;font-size:.9em"></p>
-  <div class="tickets" id="tickets"></div>
+  <div class="tasks" id="tasks" style="margin-top:10px"></div>
   <details style="margin-top:8px">
     <summary style="cursor:pointer;font-weight:bold">50-Day Challenge Map (click any day)</summary>
     <div class="days-grid" id="daysGrid"></div>
   </details>
 </div>
 
-<!-- 3 New Mini-Games Arcade -->
+<!-- 4 Mini-Games Arcade -->
 <div class="card">
   <h2 style="margin-top:0">Atelier Side-Games (Earn Extra Coins!)</h2>
   <div class="tabs">
     <button class="active" onclick="showGame('palette',this)">🎨 Palette Mixer</button>
     <button onclick="showGame('timeline',this)">🏛️ Art History Timeline</button>
     <button onclick="showGame('artist',this)">🕵️ Guess the Artist</button>
+    <button onclick="showGame('medium',this)">🖌️ Medium Matcher</button>
   </div>
 
   <!-- Game 1: Palette Mixer -->
@@ -150,19 +148,29 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
       <button onclick="newQuiz()">Next Clue</button>
     </div>
   </div>
+
+  <!-- Game 4: Medium Matcher -->
+  <div id="game-medium" hidden>
+    <p id="mediumClue" style="font-size:1.05em;font-weight:bold;margin:6px 0"></p>
+    <div class="choice-grid" id="mediumChoices"></div>
+    <div class="center" style="margin-top:8px">
+      <p id="mediumMsg" role="status" style="font-weight:bold;margin:4px 0"></p>
+      <button onclick="newMedium()">Next Prompt</button>
+    </div>
+  </div>
 </div>
 
 <!-- Drawing Technique Wheel -->
 <div class="card center">
   <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="560" height="560" role="img" aria-label="Technique wheel"></canvas></div>
-  <button id="spin">Spin the wheel</button><button id="daily" class="alt">Today's ticket</button><button id="boss" disabled>Boss challenge (3 stamps)</button>
+  <button id="spin">Spin the wheel</button><button id="daily" class="alt">Today's task</button><button id="boss" disabled>Boss challenge (3 stamps)</button>
 </div>
 
 <!-- Lesson & Drawing Pad -->
 <div class="card" id="lesson" hidden>
   <p class="banner" id="bossText" hidden></p>
   <h2 id="name" tabindex="-1"></h2>
-  <span class="tag" id="level"></span> <span class="tag vip" id="ticketBadge" hidden>VIP ORDER</span>
+  <span class="tag" id="level"></span> <span class="tag vip" id="taskBadge" hidden>PRIORITY TASK</span>
   <p class="center"><canvas id="example" width="320" height="260" aria-label="Example mug drawing"></canvas><br><small>Simple example of the technique, not a historical artwork</small></p>
   <p id="story"></p>
   <h3>You need</h3><ul id="materials"></ul>
@@ -190,15 +198,15 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     </div>
   </div>
   <div class="center" style="margin-top:12px">
-    <button id="stamp" class="alt" disabled>Serve order & stamp passport</button>
+    <button id="stamp" class="alt" disabled>Complete task & stamp passport</button>
     <p id="stampMsg" role="status"></p>
   </div>
 </div>
 
-<!-- Cafe Upgrades & Gallery -->
+<!-- Studio Upgrades & Gallery -->
 <div class="card">
   <h2>Atelier Studio & Upgrades</h2>
-  <p style="font-size:.9em">Spend coins earned from orders and side-games to upgrade your studio.</p>
+  <p style="font-size:.9em">Spend coins earned from tasks and side-games to upgrade your studio.</p>
   <div class="shop-grid" id="shop"></div>
   <h3>Your Wall Gallery <span id="plantDecor" hidden>🌿</span></h3>
   <div class="gallery" id="gallery"></div>
@@ -244,15 +252,8 @@ x:"Cross-contour lines travel across a form's surface. British sculptor Henry Mo
 x:"The grid method divides a view into squares to study proportion. Albrecht Dürer illustrated artists looking through squared screens."}
 ];
 
-const SEASONS=[
-  {name:"Prep Counter",desc:"Days 1–10: Fast eyes & loose wrists.",pool:["Blind contour","Gesture","Continuous line"]},
-  {name:"Sauce & Glaze",desc:"Days 11–20: Build value, tone, and light.",pool:["Hatching","Cross-hatching","Scribble shading","Chiaroscuro"]},
-  {name:"Garnish & Plating",desc:"Days 21–30: Read negative shapes and volume.",pool:["Negative space","Silhouette","Cross-contour"]},
-  {name:"Tasting Menu",desc:"Days 31–40: Patience, precision, and grids.",pool:["Pointillism","Grid method","Cross-hatching"]},
-  {name:"Chef's Table",desc:"Days 41–50: Timed mashups & Day 50 mastery.",pool:T.map(t=>t.n)}
-];
 const SHOP=[
-  {id:"lamp",name:"Warm Cafe Lamp",cost:20,icon:"💡"},
+  {id:"lamp",name:"Warm Studio Lamp",cost:20,icon:"💡"},
   {id:"plant",name:"Atelier Plant",cost:35,icon:"🌿"},
   {id:"music",name:"Lo-Fi Drone Synth",cost:50,icon:"🎵"}
 ];
@@ -278,15 +279,22 @@ const QUIZ=[
   {q:"Made playful continuous-line animal drawings and co-founded Cubism.",a:"Pablo Picasso",o:["Pablo Picasso","Caravaggio","Georges Seurat","Albrecht Dürer"]},
   {q:"French sculptor famous for rapid, energetic gesture drawings of moving models.",a:"Auguste Rodin",o:["Auguste Rodin","Georges Seurat","Caravaggio","Albrecht Dürer"]}
 ];
+const MEDIUMS=[
+  {q:"Water-soluble pigment painted onto wet lime plaster on a wall.",a:"Fresco",o:["Fresco","Woodcut","Pastel","Lithography"]},
+  {q:"Printmaking method where the image is drawn with a greasy crayon on stone.",a:"Lithography",o:["Lithography","Fresco","Etching","Tempera"]},
+  {q:"Fast-drying pigment mixed with egg yolk, common before oil paint.",a:"Egg tempera",o:["Egg tempera","Acrylic","Charcoal"," Gouache"]},
+  {q:"Lines bitten into a metal plate using acid rather than carved by hand.",a:"Etching",o:["Etching","Fresco","Monoprint","Mosaic"]},
+  {q:"Dry, powdered pigment sticks held together with minimal binder.",a:"Pastel",o:["Pastel","Oil on canvas","Encaustic","Cyanotype"]}
+];
 
 const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
 const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let demo=false,activeDay=1,activeTicket=null,ambientOsc=null;
+let activeDay=1,activeTask=null,ambientOsc=null;
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch(e){return d}};
-const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
+const keep=(k,v)=>{try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
 let S,current=0,turn=0,length=300,left=300,timer=null,spinT=null,hasPad=false,hasPhoto=null,drawing=false;
 const readState=()=>({
   done:load("done",[]).filter(n=>T.some(t=>t.n===n)),
@@ -296,7 +304,7 @@ const readState=()=>({
 
 /* ---- Mini-Games ---- */
 window.showGame=(id,btn)=>{
-  ["palette","timeline","artist"].forEach(g=>$("game-"+g).hidden=g!==id);
+  ["palette","timeline","artist","medium"].forEach(g=>$("game-"+g).hidden=g!==id);
   btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
 };
@@ -362,25 +370,46 @@ window.answerQuiz=(ans,btn)=>{
   }
 };
 
-/* ---- 50-day ticket generator ---- */
-function seasonFor(d){return SEASONS[Math.min(4,Math.floor((d-1)/10))]}
-function ticketFor(d){
-  const s=seasonFor(d),name=s.pool[(d*3)%s.pool.length],obj=objects[(d*5)%objects.length],vip=d%5===0;
-  return {day:d,name,idx:T.findIndex(t=>t.n===name),obj,vip,secs:vip?60:(d<=10?60:180),noUndo:vip||(d>40),reward:vip?30:15};
+// 4. Medium Matcher
+let curMedium=null;
+window.newMedium=()=>{
+  curMedium=MEDIUMS[Math.floor(Math.random()*MEDIUMS.length)];
+  $("mediumClue").textContent=curMedium.q;$("mediumMsg").textContent="";
+  const opts=[...curMedium.o].sort(()=>Math.random()-.5);
+  $("mediumChoices").innerHTML=opts.map(o=>`<button onclick="answerMedium('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("");
+};
+window.answerMedium=(ans,btn)=>{
+  $("mediumChoices").querySelectorAll("button").forEach(b=>b.disabled=true);
+  if(ans===curMedium.a){
+    S.coins+=15;keep("coins",S.coins);renderStudio();
+    $("mediumMsg").textContent="Spot on! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043";
+  }else{
+    $("mediumMsg").textContent="Not quite — it was "+curMedium.a+".";btn.style.background="#ff5c8a";
+  }
+};
+
+/* ---- 50-day task generator ---- */
+function taskFor(d){
+  const t=T[(d*3)%T.length];
+  const obj=objects[(d*5)%objects.length];
+  const vip=d%5===0;
+  const secs=vip?60:(d<=10?60:180);
+  const noUndo=vip||(d>40);
+  return {day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,vip,secs,noUndo,reward:vip?30:15};
 }
 function renderStudio(){
-  const d=activeDay,s=seasonFor(d),tk=ticketFor(d);
-  $("hudDay").textContent=d;$("hudCoins").textContent=S.coins;$("hudCombo").textContent=S.combo;$("hudSeason").textContent=s.name;
-  $("ticketDay").textContent=d;$("seasonDesc").textContent=s.desc;
+  const d=activeDay,tk=taskFor(d);
+  $("hudDay").textContent=d;$("hudCoins").textContent=S.coins;$("hudCombo").textContent=S.combo;
+  $("queueDay").textContent=d;
   const done=S.daysDone.includes(d);
-  $("tickets").innerHTML=`
-    <div class="ticket ${tk.vip?"vip":""} ${done?"done":""}">
-      <strong>${tk.vip?"⭐ VIP Critic":"Ticket #"+d}</strong><br>
+  $("tasks").innerHTML=`
+    <div class="task ${tk.vip?"vip":""} ${done?"done":""}">
+      <strong>${tk.vip?"⭐ Priority":"Task #"+d}</strong><br>
       ${tk.name} · <i>${tk.obj}</i><br>
       <small>${tk.secs/60}m${tk.noUndo?" · No-undo":""} · +${tk.reward}🪙</small><br>
-      <button onclick="openTicket(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Take order"}</button>
+      <button onclick="openTask(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Start task"}</button>
     </div>
-    <div class="ticket">
+    <div class="task">
       <strong>Bonus Warm-Up</strong><br>
       Any wheel spin or random object<br>
       <small>+10🪙 per stamp</small>
@@ -405,262 +434,9 @@ function renderStudio(){
   $("gallery").innerHTML=entries.length?entries.map(([k,u])=>`<div class="frame" title="${k}"><img src="${u}" alt="${k}"></div>`).join(""):'<div class="frame">Empty</div>';
 }
 window.selectDay=d=>{activeDay=d;renderStudio()};
-window.openTicket=d=>{
-  activeDay=d;const tk=ticketFor(d);activeTicket=tk;
-  open(tk.idx,tk.vip?"VIP Order: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);
-  $("object").textContent=tk.obj;$("ticketBadge").hidden=!tk.vip;
-  setLength(demo?10:tk.secs);
-  if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}
-};
-window.buy=(id,cost)=>{
-  if(S.coins<cost||S.owned.includes(id))return;
-  S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio();
-};
-
-/* ---- Ambient Music Box ---- */
-$("musicBtn").onclick=()=>{
-  unlockAudio();if(!audio)return;
-  if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}
-  const o=audio.createOscillator(),g=audio.createGain();
-  o.type="sine";o.frequency.value=220;g.gain.value=0.04;
-  o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
-};
-
-/* ---- sharp canvases ---- */
-const DPR=window.devicePixelRatio||1;
-function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
-function drawWheel(){
-  const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;
-  T.forEach((t,i)=>{
-    const s=-Math.PI/2+i*a;
-    c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();
-    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore();
-  });
-}
-function drawExample(i,cv=$("example")){
-  const c=setup(cv,320,260),name=T[i].n;
-  let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  c.clearRect(0,0,320,260);
-  c.strokeStyle=c.fillStyle="#222";c.lineWidth=2;c.lineCap="round";
-  const body=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");
-  body.ellipse(145,60,65,18,0,0,Math.PI*2);
-  const solid=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60 Q145 30 80 60 Z");
-  const handle=new Path2D("M207 85 C275 80 268 180 201 175");
-  const outline=()=>{c.stroke(body);c.stroke(handle)};
-  const line=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};
-  const inside=fn=>{c.save();c.clip(solid);fn();c.restore()};
-  if(name=="Hatching"||name=="Cross-hatching"){
-    outline();inside(()=>{c.lineWidth=1.3;
-      for(let x=145;x<300;x+=8)line(x,50,x-55,230);
-      if(name=="Cross-hatching")for(let x=110;x<250;x+=9)line(x,50,x+90,230);
-    });
-  }else if(name=="Pointillism"){
-    for(let k=0;k<6000;k++){
-      const x=75+r()*190,y=42+r()*190;
-      const onBody=c.isPointInPath(solid,x*DPR,y*DPR);
-      c.lineWidth=14;const onHandle=c.isPointInStroke(handle,x*DPR,y*DPR);
-      if(!onBody&&!onHandle)continue;
-      if(r()>(x-60)/190)continue;
-      c.fillStyle=["#2457d6","#e63968","#f08c00"][Math.floor(r()*3)];
-      c.beginPath();c.arc(x,y,1.8,0,7);c.fill();
-    }
-  }else if(name=="Blind contour"){
-    c.beginPath();c.moveTo(95,70);
-    [[130,35],[215,55],[175,85],[88,52],[70,140],[105,215],[190,230],[232,190],[196,62],[255,95],[270,165],[180,160],[215,200]].forEach(p=>c.quadraticCurveTo(p[0]-25*r(),p[1]+25*r(),p[0],p[1]));
-    c.stroke();
-  }else if(name=="Chiaroscuro"){
-    c.fillStyle="#141018";c.fillRect(0,0,320,260);
-    const g=c.createLinearGradient(80,0,210,0);g.addColorStop(0,"#fff6dc");g.addColorStop(.45,"#b59a70");g.addColorStop(1,"#231a20");
-    c.fillStyle=g;c.fill(solid);c.strokeStyle="#6b5a48";c.lineWidth=12;c.stroke(handle);
-    c.fillStyle="#2b2028";c.beginPath();c.ellipse(145,60,60,13,0,0,7);c.fill();
-  }else if(name=="Gesture"){
-    c.lineWidth=2.5;
-    for(let k=0;k<4;k++){c.save();c.translate(r()*10-5,r()*10-5);
-      c.beginPath();c.moveTo(78,55);c.quadraticCurveTo(75,150,98,215);c.moveTo(212,50);c.quadraticCurveTo(215,150,192,220);
-      c.moveTo(75,62);c.quadraticCurveTo(145,30+r()*20,215,62);c.moveTo(85,205);c.quadraticCurveTo(145,245,205,200);c.stroke();c.stroke(handle);c.restore();}
-  }else if(name=="Continuous line"){
-    c.stroke(new Path2D("M20 225 C50 225 100 215 90 205 L80 60 C80 36 210 36 210 60 C210 84 80 84 80 60 C80 36 210 36 210 60 L207 85 C275 80 268 180 201 175 L200 205 C180 228 110 228 90 205 C150 240 240 235 300 225"));
-  }else if(name=="Scribble shading"){
-    outline();inside(()=>{c.lineWidth=1;
-      for(let k=0;k<650;k++){const x=110+Math.sqrt(r())*105,y=45+r()*190;c.beginPath();c.ellipse(x,y,3+r()*9,3+r()*6,r()*3,0,5.5);c.stroke();}
-    });
-  }else if(name=="Negative space"){
-    c.fillStyle="#222";c.fillRect(30,15,260,230);
-    c.fillStyle="#fffdf5";c.fill(solid);c.beginPath();c.ellipse(145,60,65,18,0,0,7);c.fill();
-    c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle);
-  }else if(name=="Silhouette"){
-    c.fill(solid);c.lineWidth=18;c.stroke(handle);
-  }else if(name=="Cross-contour"){
-    outline();inside(()=>{c.lineWidth=1.3;
-      for(let y=85;y<225;y+=18){c.beginPath();c.ellipse(145,y,68,18,0,0,Math.PI);c.stroke();}
-      for(let x=100;x<200;x+=22)line(x,70,145+(x-145)*.85,225);
-    });
-  }else{
-    c.strokeStyle="#9bbcff";c.lineWidth=1;
-    for(let x=40;x<=290;x+=25)line(x,25,x,250);
-    for(let y=25;y<=250;y+=25)line(40,y,290,y);
-    c.strokeStyle="#222";c.lineWidth=2.5;outline();
-  }
-}
-
-const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
-function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];
-  $("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
-
-/* ---- attempt & side-by-side compare ---- */
-const pad=$("pad");let pc;
-function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
-const point=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left-pad.clientLeft)*320/pad.clientWidth,(e.clientY-r.top-pad.clientTop)*260/pad.clientHeight]};
-pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);const[x,y]=point(e);pc.beginPath();pc.moveTo(x,y);pc.lineTo(x+.1,y+.1);pc.stroke();hasPad=true;if($("noUndo").checked)$("wipe").disabled=true};
-pad.onpointermove=e=>{if(!drawing)return;const[x,y]=point(e);pc.lineTo(x,y);pc.stroke()};
-pad.onpointerup=pad.onpointercancel=()=>{if(drawing){drawing=false;compare()}};
-const source=()=>hasPhoto||(hasPad?pad:null);
-function fit(c,img,w,h){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k)}
-function compare(){
-  const src=source();$("compare").hidden=!src;$("stamp").disabled=!src;if(!src)return;
-  drawExample(current,$("ref"));
-  const m=setup($("mine"),320,260);fit(m,src,320,260);
-}
-
-/* ---- lesson ---- */
-function open(i,boss){
-  clearTimeout(spinT);spinT=null;
-  current=i;const t=T[i];
-  $("lesson").hidden=false;$("ticketBadge").hidden=true;
-  $("bossText").hidden=!boss;$("bossText").textContent=boss?"Boss challenge: "+boss:"";
-  $("name").textContent=t.n;$("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
-  $("materials").innerHTML=t.m.map(x=>"<li>"+x+"</li>").join("");
-  $("steps").innerHTML=t.s.map(x=>"<li>"+x+"</li>").join("");
-  $("stampMsg").textContent="";
-  hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;$("noUndo").disabled=false;
-  resetPad();setLength(demo?10:length);drawExample(i);compare();
-  $("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth"});
-  $("name").focus({preventScroll:true});
-}
-
-/* ---- passport and card ---- */
-const images={};
-function thumb(n){const u=S.thumbs[n];if(!u)return null;if(!images[u]){const im=new Image();im.onload=drawCard;im.src=u;images[u]=im}return images[u].complete&&images[u].width?images[u]:null}
-const rank=()=>{const p=S.done.length/T.length;return p===1?"Master of Strokes":p>=.5?"Studio Explorer":"Curious Beginner"};
-function drawCard(){
-  const cols=3,rows=Math.ceil(T.length/cols),W=1080,H=380+rows*250;
-  const cv=$("card");cv.width=W;cv.height=H;const x=cv.getContext("2d");
-  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#ffe3b3");g.addColorStop(.5,"#ffc2d6");g.addColorStop(1,"#c9d7ff");x.fillStyle=g;x.fillRect(0,0,W,H);
-  const pct=Math.round(S.done.length/T.length*100);
-  x.fillStyle="#4b1b9b";x.font="bold 64px sans-serif";x.fillText("Strokes Through Time",60,100);
-  x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50",60,170);
-  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+streak()+"-day streak",60,222);
-  x.fillStyle="#fff";x.fillRect(60,250,960,26);x.fillStyle="#7b2ff7";x.fillRect(60,250,960*pct/100,26);
-  T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);
-    x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);
-    if(got&&im)x.drawImage(im,px+25,py+5,260,195);else{x.fillStyle="#888";x.font="60px sans-serif";x.textAlign="center";x.fillText(got?"✓":"?",px+155,py+120);x.textAlign="left"}
-    x.fillStyle=got?"#065f46":"#666";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText((got?"✓ ":"")+t.n,px+155,py+222);x.textAlign="left"});
-  if(demo){x.fillStyle="#c1121f";x.font="bold 40px sans-serif";x.fillText("DEMO: sample data",60,H-25)}
-}
-function passport(){
-  $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);
-    b.textContent=(d?"\u2713 ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTicket=null;open(i)};$("passport").append(b)});
-  $("bar").max=T.length;$("bar").value=S.done.length;
-  $("count").textContent=S.done.length+" of "+T.length+" stamps. Rank: "+rank();
-  $("boss").disabled=S.done.length<3;$("boss").textContent=S.done.length<3?"Boss challenge (3 stamps)":"Boss challenge";
-  stats();renderStudio();drawCard();
-}
-
-/* ---- timer and sound ---- */
-let audio=null;
-function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
-function beep(){if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=660;o.onended=()=>o.disconnect();o.start();o.stop(audio.currentTime+.6)}
-function show(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
-function stop(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);stats()}}
-function setLength(s){stop();s=Math.round(s);if(s>=60)length=s;left=s;$("time").dataset.len=s;show()}
-function confetti(){if(REDUCE)return;document.querySelectorAll(".confetti").forEach(e=>e.remove());
-  for(let i=0;i<20;i++){const s=document.createElement("span");s.className="confetti";s.setAttribute("aria-hidden","true");s.textContent=["🎨","✨","🪙","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
-
-/* ---- controls ---- */
-$("spin").onclick=()=>{
-  if(spinT)return;stop();activeTicket=null;
-  let pool=T.map((t,i)=>i).filter(i=>!S.done.includes(T[i].n));
-  if(!pool.length)pool=T.map((t,i)=>i);
-  if(pool.length>1)pool=pool.filter(i=>i!==current);
-  const i=pool[Math.floor(Math.random()*pool.length)],slice=360/T.length;
-  turn+=1440+((360-(i*slice+slice/2)-turn%360)+360)%360;
-  $("wheel").style.transform="rotate("+turn+"deg)";
-  spinT=setTimeout(()=>open(i),REDUCE?100:3100);
-};
-$("daily").onclick=()=>openTicket(activeDay);
-const bosses=[["Blind contour","Blind contour with a 1-minute limit",60],["Cross-hatching","Cross-hatch only the negative space",300],["Continuous line","One unbroken line in 1 minute",60],["Silhouette","Gesture first, then fill it as a silhouette",60]];
-let bossNo=0;
-$("boss").onclick=()=>{activeTicket=null;const[n,text,secs]=bosses[bossNo++%bosses.length];open(T.findIndex(t=>t.n===n),text);setLength(demo?10:secs)};
-document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLength(b.dataset.m*60));
-$("start").onclick=()=>{
-  if(timer)return;unlockAudio();if(!left)left=+$("time").dataset.len;show();
-  timer=setInterval(()=>{left--;S.secs++;show();if(!left){stop();$("time").textContent="Time's up!";beep()}},1000);
-};
-$("pause").onclick=stop;
-$("reset").onclick=()=>setLength(+$("time").dataset.len);
-$("newObject").onclick=()=>{const rest=objects.filter(o=>o!==$("object").textContent);$("object").textContent=rest[Math.floor(Math.random()*rest.length)]};
-$("wipe").onclick=()=>{resetPad();compare()};
-$("noUndo").onchange=()=>{if($("noUndo").checked&&hasPad){$("wipe").disabled=true;$("noUndo").disabled=true}if(!$("noUndo").checked)$("wipe").disabled=false};
-$("photo").onchange=()=>{
-  const f=$("photo").files[0];if(!f)return;
-  const url=URL.createObjectURL(f),im=new Image(),at=current;
-  im.onload=()=>{URL.revokeObjectURL(url);if(at!==current)return;hasPhoto=im;compare()};
-  im.onerror=()=>{URL.revokeObjectURL(url);warn("That file could not be read as a picture. Try a JPG or PNG.")};
-  im.src=url;
-};
-$("stamp").onclick=()=>{
-  const n=T[current].n,src=source();if(!src)return;
-  const t=document.createElement("canvas");t.width=160;t.height=120;const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,src,160,120);
-  S.thumbs[n]=t.toDataURL("image/jpeg",.7);
-  if(!S.done.includes(n))S.done.push(n);
-  if(!S.days.includes(day()))S.days.push(day());
-  const o=$("object").textContent;S.objs[o]=(S.objs[o]||0)+1;
-  const earned=(activeTicket?activeTicket.reward:10)*Math.min(3,S.combo);
-  S.coins+=earned;S.combo=Math.min(5,S.combo+1);
-  if(activeTicket&&!S.daysDone.includes(activeTicket.day)){
-    S.daysDone.push(activeTicket.day);
-    if(activeDay<50)activeDay++;
-  }
-  const ok=[keep("done",S.done),keep("thumbs",S.thumbs),keep("days",S.days),keep("objs",S.objs),keep("coins",S.coins),keep("combo",S.combo),keep("daysDone",S.daysDone)].every(Boolean);
-  $("stampMsg").textContent=(demo?"Demo: ":"")+"Order served! +"+earned+"🪙 (Combo x"+S.combo+")" + (ok||demo?"":" — NOT saved.");
-  passport();confetti();
-};
-$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, and days?"))return;
-  S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[]};
-  Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;passport()};
-$("demo").onclick=()=>{
-  stop();clearTimeout(spinT);spinT=null;demo=!demo;
-  if(demo){
-    S={done:[],thumbs:{},days:[day()],secs:1440,objs:{"a mug":8},coins:85,combo:3,daysDone:[1,2,3,4,5],owned:["lamp","plant"]};
-    const t=document.createElement("canvas"),s=document.createElement("canvas");t.width=160;t.height=120;
-    T.slice(0,8).forEach((x,i)=>{drawExample(i,s);const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,s,160,120);S.done.push(x.n);S.thumbs[x.n]=t.toDataURL("image/jpeg",.7)});
-    activeDay=6;
-  }else{S=readState();activeDay=1}
-  $("demo").textContent=demo?"Exit Demo Mode":"Demo / Judge Mode";$("demo").setAttribute("aria-pressed",demo);
-  $("demoBanner").hidden=!demo;$("lesson").hidden=true;passport();
-};
-$("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
-let size=load("size",16);
-function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
-$("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
-function cardFile(){drawCard();const bin=atob($("card").toDataURL("image/png").split(",")[1]);return new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],"art-passport.png",{type:"image/png"})}
-function download(){const url=URL.createObjectURL(cardFile()),a=document.createElement("a");a.href=url;a.download="art-passport.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("save").onclick=()=>{try{download();$("msg").textContent="Card download started."}catch(e){warn("Could not create the card: "+e.message)}};
-$("share").onclick=async()=>{
-  const text=(demo?"[Demo] ":"")+"Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps).";
-  const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";
-  try{
-    const file=cardFile();
-    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:text+" "+link});
-    else{download();$("msg").textContent="This browser can't share images, so the card was downloaded."}
-  }catch(e){if(e.name!=="AbortError")warn("Sharing failed. Use Download card instead.")}
-};
-
-S=readState();
-if(load("dark",false))document.body.classList.add("dark");
-resize(0);drawWheel();newPigment();resetTimeline();newQuiz();passport();
-</script>
-</body>
-</html>
+window.openTask=d=>{
+  activeDay=d;const tk=taskFor(d);activeTask=tk;
+  open(tk.idx,tk.vip?"Priority Task: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);
+  $("object").textContent=tk.obj;$("taskBadge").hidden=!tk.vip;
+  setLength(tk.secs);
+  if(
