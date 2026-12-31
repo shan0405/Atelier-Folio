@@ -79,7 +79,10 @@ body.dark .lock-box{background:#3a2d4d;color:#ffe066}
 body.dark .spec-sheet{background:#352847;color:#f3eaff}
 .spec-sheet ul{margin:6px 0 10px;padding-left:20px}
 .spec-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-#specDiagram{display:block;width:100%;max-width:340px;height:auto;margin:8px auto;background:#fffdf5;border:2px solid #ffb703;border-radius:10px}
+.plate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
+.plate-grid figure{margin:0;text-align:center}
+.plate-grid canvas{width:100%;height:auto;background:#fffdf5;border:1.5px solid #2b1b3d;border-radius:8px;display:block}
+.plate-grid figcaption{font-size:.76em;margin-top:3px;font-weight:600}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel{transition:none}.confetti{display:none}}
@@ -123,7 +126,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <h2 style="margin:0">Drafting & Painting Manual (20 Levels)</h2>
     <span class="tag" id="currStatus">Locked · 60🪙</span>
   </div>
-  <p style="margin:6px 0 10px;font-size:.9em">Construction specs, diagrams, ratios, and failure checks—no video fluff. Unlocks once you collect <strong>60 coins</strong>.</p>
+  <p style="margin:6px 0 10px;font-size:.9em">Construction plates, ratios, and failure checks—no video fluff. Unlocks once you collect <strong>60 coins</strong>.</p>
 
   <div class="lock-box" id="currLock">
     <strong>Vault Locked</strong><br>
@@ -139,8 +142,15 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
         <span class="tag vip" id="specFormula"></span>
       </div>
       <h3 id="specTitle" style="margin:4px 0"></h3>
-      <canvas id="specDiagram" width="340" height="190" aria-label="Level construction diagram"></canvas>
       <p id="specAim" style="margin:4px 0 8px"></p>
+
+      <strong>Construction Plates (Step-by-Step)</strong>
+      <div class="plate-grid">
+        <figure><canvas id="plate1" width="180" height="130"></canvas><figcaption>1. Block-in</figcaption></figure>
+        <figure><canvas id="plate2" width="180" height="130"></canvas><figcaption>2. Planes</figcaption></figure>
+        <figure><canvas id="plate3" width="180" height="130"></canvas><figcaption>3. Value / Finish</figcaption></figure>
+      </div>
+
       <strong>Key Landmarks & Ratios</strong>
       <ul id="specRatios"></ul>
       <strong>Drill</strong>
@@ -381,77 +391,84 @@ const readState=()=>({
   lvlsDone:load("lvlsDone",[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=20)
 });
 
-/* ---- sharp canvases ---- */
 const DPR=window.devicePixelRatio||1;
 function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
 
-/* ---- Manual Sample Diagrams ---- */
-function drawLevelDiagram(item){
-  const c=setup($("specDiagram"),340,190);
-  c.clearRect(0,0,340,190);
-  c.strokeStyle="#2b1b3d";c.fillStyle="#2b1b3d";c.lineWidth=2;c.lineCap="round";c.lineJoin="round";
-
-  if(item.track==="Form"){
-    c.save();c.setLineDash([4,4]);c.strokeStyle="#7b2ff7";
-    c.beginPath();c.moveTo(95,22);c.lineTo(95,168);c.moveTo(240,22);c.lineTo(240,168);c.stroke();c.restore();
-    c.strokeRect(55,48,80,96);
-    c.beginPath();c.ellipse(95,48,40,12,0,0,Math.PI*2);c.stroke();
-    const g=c.createRadialGradient(225,78,12,240,96,54);
-    g.addColorStop(0,"#fffdf5");g.addColorStop(.65,"#c9d7ff");g.addColorStop(1,"#5b4b7a");
-    c.fillStyle=g;c.beginPath();c.arc(240,96,46,0,Math.PI*2);c.fill();c.stroke();
-    if(item.lvl===2){
-      for(let i=0;i<5;i++){c.fillStyle=["#fffdf5","#e5dcf5","#b7a4d6","#7b5ea7","#3a235c"][i];c.fillRect(42+i*52,162,48,16);c.strokeRect(42+i*52,162,48,16)}
-    }
-  }else if(item.track==="Perspective"){
-    c.strokeStyle="#ff5c8a";c.beginPath();c.moveTo(15,95);c.lineTo(325,95);c.stroke();
-    c.strokeStyle="#7b2ff7";
-    [[110,95],[230,95]].forEach(([vx,vy])=>{
-      c.beginPath();c.arc(vx,vy,4,0,Math.PI*2);c.fill();
-      [[40,165],[170,175],[300,165],[50,35],[290,35]].forEach(([x,y])=>{c.beginPath();c.moveTo(vx,vy);c.lineTo(x,y);c.stroke()});
-    });
-    c.strokeStyle="#2b1b3d";c.strokeRect(128,68,84,56);
-  }else if(item.track==="Hands"){
-    c.strokeStyle="#7b2ff7";c.beginPath();c.arc(165,98,52,Math.PI*1.15,Math.PI*1.85);c.stroke();
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;
-    c.beginPath();c.moveTo(118,108);c.lineTo(212,96);c.lineTo(202,152);c.lineTo(128,158);c.closePath();c.stroke();
-    [128,150,172,194].forEach((x,i)=>{
-      const h=46-i*6;c.beginPath();c.moveTo(x,104-i*3);c.lineTo(x+4,104-i*3-h);c.stroke();
-    });
-    c.beginPath();c.moveTo(118,128);c.quadraticCurveTo(82,134,74,102);c.stroke();
-  }else if(item.track==="Heads"){
-    c.beginPath();c.arc(170,84,48,0,Math.PI*2);c.stroke();
-    c.beginPath();c.moveTo(122,84);c.lineTo(132,146);c.lineTo(170,168);c.lineTo(208,146);c.lineTo(218,84);c.stroke();
-    c.strokeStyle="#ff5c8a";c.beginPath();c.moveTo(116,96);c.lineTo(224,96);c.moveTo(170,26);c.quadraticCurveTo(182,96,170,172);c.stroke();
-  }else if(item.track==="Features"){
-    if(item.lvl===11){
-      c.beginPath();c.moveTo(75,98);c.quadraticCurveTo(170,40,265,98);c.quadraticCurveTo(170,156,75,98);c.stroke();
-      c.beginPath();c.arc(170,98,28,0,Math.PI*2);c.stroke();c.beginPath();c.arc(170,98,11,0,Math.PI*2);c.fill();
-    }else if(item.lvl===12){
-      c.beginPath();c.moveTo(170,32);c.lineTo(142,124);c.lineTo(198,124);c.closePath();c.stroke();
-      c.beginPath();c.ellipse(144,132,18,10,-.2,0,Math.PI*2);c.ellipse(196,132,18,10,.2,0,Math.PI*2);c.stroke();
+/* ---- Manual Step-by-Step Construction Plates ---- */
+function drawPlates(item){
+  const W=180,H=130;
+  for(let stage=1;stage<=3;stage++){
+    const c=setup($("plate"+stage),W,H);
+    c.fillStyle="#fffdf5";c.fillRect(0,0,W,H);
+    c.strokeStyle="#2b1b3d";c.fillStyle="#2b1b3d";c.lineWidth=1.6;
+    const t=item.track;
+    if(t==="Hands"){
+      // Wedge + arc + fingers
+      c.save();c.translate(90,68);c.rotate(-0.18);
+      if(stage===1){
+        c.setLineDash([4,4]);c.strokeRect(-26,-8,52,44);c.setLineDash([]);
+        c.beginPath();c.arc(0,-8,26,Math.PI,0);c.stroke();
+      }else if(stage===2){
+        c.strokeRect(-26,-8,52,44);
+        [-20,-7,7,20].forEach((x,i)=>{c.beginPath();c.moveTo(x,-8);c.lineTo(x,-42+i*4);c.stroke();});
+        c.beginPath();c.moveTo(-26,22);c.lineTo(-48,4);c.lineTo(-34,-6);c.stroke();
+      }else{
+        c.fillStyle="#d8cbe8";c.beginPath();c.roundRect(-26,-8,52,44,10);c.fill();c.stroke();
+        [-20,-7,7,20].forEach((x,i)=>{c.fillStyle=i<2?"#fffdf5":"#b9a6d4";c.beginPath();c.roundRect(x-5,-44+i*4,10,38-i*4,5);c.fill();c.stroke();});
+        c.fillStyle="#c9b4e3";c.beginPath();c.ellipse(-42,10,14,9,-.5,0,7);c.fill();c.stroke();
+      }
+      c.restore();
+    }else if(t==="Heads"||t==="Features"){
+      if(stage===1){
+        c.setLineDash([4,4]);c.beginPath();c.arc(90,65,36,0,7);c.stroke();c.setLineDash([]);
+        c.beginPath();c.moveTo(90,22);c.lineTo(90,108);c.moveTo(54,65);c.lineTo(126,65);c.stroke();
+      }else if(stage===2){
+        c.beginPath();c.arc(90,56,32,0,7);c.stroke();
+        c.beginPath();c.moveTo(58,56);c.lineTo(66,98);c.lineTo(90,110);c.lineTo(114,98);c.lineTo(122,56);c.stroke();
+        c.strokeRect(66,52,16,8);c.strokeRect(98,52,16,8);
+      }else{
+        c.fillStyle="#e4d8f2";c.beginPath();c.ellipse(90,66,34,42,0,0,7);c.fill();c.stroke();
+        c.fillStyle="#5b4378";c.beginPath();c.ellipse(75,58,7,4,0,0,7);c.ellipse(105,58,7,4,0,0,7);c.fill();
+        c.beginPath();c.moveTo(90,60);c.lineTo(86,76);c.lineTo(94,76);c.stroke();
+        c.beginPath();c.moveTo(78,92);c.quadraticCurveTo(90,99,102,92);c.stroke();
+      }
+    }else if(t==="Perspective"){
+      c.strokeStyle="#8b7aa8";c.beginPath();c.moveTo(0,45);c.lineTo(W,45);c.stroke();
+      c.strokeStyle="#2b1b3d";
+      if(stage===1){
+        c.setLineDash([4,4]);c.strokeRect(42,60,96,46);c.setLineDash([]);
+      }else if(stage===2){
+        c.strokeRect(42,60,96,46);
+        c.beginPath();c.moveTo(90,45);c.lineTo(42,60);c.moveTo(90,45);c.lineTo(138,60);c.moveTo(90,45);c.lineTo(138,106);c.stroke();
+      }else{
+        c.fillStyle="#d5c6eb";c.beginPath();c.moveTo(42,60);c.lineTo(90,45);c.lineTo(138,60);c.lineTo(90,78);c.closePath();c.fill();c.stroke();
+        c.fillStyle="#9b84be";c.beginPath();c.moveTo(42,60);c.lineTo(90,78);c.lineTo(90,114);c.lineTo(42,96);c.closePath();c.fill();c.stroke();
+      }
+    }else if(t==="Painting"||t==="Composition"){
+      if(stage===1){
+        c.setLineDash([3,3]);c.strokeRect(24,20,132,90);c.beginPath();c.arc(74,72,22,0,7);c.stroke();c.setLineDash([]);
+      }else if(stage===2){
+        c.fillStyle="#cbb8e6";c.fillRect(24,20,132,90);
+        c.fillStyle="#ff8fab";c.beginPath();c.arc(74,72,22,0,7);c.fill();c.strokeRect(24,20,132,90);
+      }else{
+        const g=c.createLinearGradient(24,20,156,110);g.addColorStop(0,"#ffe5d9");g.addColorStop(1,"#7b2ff7");
+        c.fillStyle=g;c.fillRect(24,20,132,90);
+        c.fillStyle="#ffb703";c.beginPath();c.arc(74,70,22,0,7);c.fill();
+        c.fillStyle="#3a0ca3";c.beginPath();c.arc(82,76,12,0,7);c.fill();c.strokeRect(24,20,132,90);
+      }
     }else{
-      c.beginPath();c.moveTo(85,102);c.quadraticCurveTo(170,64,255,102);c.quadraticCurveTo(170,148,85,102);c.moveTo(85,102);c.quadraticCurveTo(170,114,255,102);c.stroke();
+      // Form, Drapery, Integration
+      if(stage===1){
+        c.setLineDash([4,4]);c.beginPath();c.moveTo(90,16);c.lineTo(90,114);c.stroke();c.strokeRect(52,34,76,62);c.setLineDash([]);
+      }else if(stage===2){
+        c.beginPath();c.ellipse(90,36,38,10,0,0,7);c.moveTo(52,36);c.lineTo(58,98);c.quadraticCurveTo(90,112,122,98);c.lineTo(128,36);c.stroke();
+        c.beginPath();c.moveTo(90,46);c.lineTo(90,106);c.stroke();
+      }else{
+        c.fillStyle="#e5daf5";c.beginPath();c.moveTo(52,36);c.lineTo(58,98);c.quadraticCurveTo(90,112,122,98);c.lineTo(128,36);c.closePath();c.fill();
+        c.fillStyle="#8e73b8";c.beginPath();c.moveTo(90,46);c.lineTo(128,36);c.lineTo(122,98);c.quadraticCurveTo(106,105,90,106);c.closePath();c.fill();
+        c.beginPath();c.ellipse(90,36,38,10,0,0,7);c.stroke();
+      }
     }
-  }else if(item.track==="Drapery"){
-    c.beginPath();c.moveTo(95,24);c.lineTo(245,24);c.stroke();
-    [110,145,180,215].forEach((x,i)=>{
-      c.beginPath();c.moveTo(x,24);c.bezierCurveTo(x-16,74,x+18,118,x-6,168);c.stroke();
-      if(i<3){c.fillStyle=i%2?"#e5dcf5":"#fffdf5";c.fillRect(x+2,30,26,120)}
-    });
-  }else if(item.track==="Composition"){
-    for(let i=0;i<3;i++){
-      const x=34+i*102;
-      c.fillStyle="#2b1b3d";c.fillRect(x,34,86,120);
-      c.fillStyle="#fffdf5";c.beginPath();c.arc(x+43,88,24+i*4,0,Math.PI*2);c.fill();
-      c.strokeStyle="#7b2ff7";c.strokeRect(x,34,86,120);
-    }
-  }else if(item.track==="Painting"){
-    const stops=["#2b1b3d","#5b4b7a","#9e7bb5","#e0a96d","#ffe3b3"];
-    stops.forEach((col,i)=>{c.fillStyle=col;c.fillRect(36+i*54,48,50,94);c.strokeRect(36+i*54,48,50,94)});
-  }else{
-    c.strokeStyle="#7b2ff7";c.strokeRect(65,30,210,130);
-    c.beginPath();c.moveTo(170,30);c.lineTo(170,160);c.moveTo(65,95);c.lineTo(275,95);c.stroke();
-    c.strokeStyle="#2b1b3d";c.beginPath();c.arc(170,95,42,0,Math.PI*2);c.stroke();
   }
 }
 
@@ -486,8 +503,8 @@ function renderCurriculum(){
   $("specTrack").textContent=item.track;
   $("specFormula").textContent=item.formula;
   $("specTitle").textContent="Level "+item.lvl+": "+item.title;
-  drawLevelDiagram(item);
   $("specAim").textContent=item.aim;
+  drawPlates(item);
   $("specRatios").innerHTML=item.ratios.map(r=>"<li>"+r+"</li>").join("");
   $("specDrill").textContent=item.drill;
   $("specTrap").textContent=item.trap;
@@ -520,7 +537,6 @@ window.showGame=(id,btn)=>{
   btn.classList.add("active");
 };
 
-// 1. Palette Mixer
 let curPig=PIGMENTS[0];
 window.newPigment=()=>{
   curPig=PIGMENTS[Math.floor(Math.random()*PIGMENTS.length)];
@@ -543,7 +559,6 @@ window.submitMix=()=>{
   $("mixMsg").textContent=`Match: ${pct}%! `+(reward>0?`+${reward}🪙 earned!`:"Try getting closer (60%+ for coins).");
 };
 
-// 2. Art History Timeline
 let tlPicked=[];
 window.resetTimeline=()=>{
   tlPicked=[];$("tlSelected").textContent="";$("tlMsg").textContent="";
@@ -563,7 +578,6 @@ window.pickEra=(order,name,btn)=>{
   }
 };
 
-// 3. Guess the Artist
 let curQuiz=null;
 window.newQuiz=()=>{
   curQuiz=QUIZ[Math.floor(Math.random()*QUIZ.length)];
@@ -581,7 +595,6 @@ window.answerQuiz=(ans,btn)=>{
   }
 };
 
-// 4. Medium & Tool Match
 let curMed=null;
 window.newMedium=()=>{
   curMed=MEDIUMS[Math.floor(Math.random()*MEDIUMS.length)];
@@ -657,7 +670,6 @@ window.buy=(id,cost)=>{
   S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio();
 };
 
-/* ---- Ambient Music Box ---- */
 $("musicBtn").onclick=()=>{
   unlockAudio();if(!audio)return;
   if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}
@@ -745,7 +757,6 @@ function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.g
 function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];
   $("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
 
-/* ---- attempt & side-by-side compare ---- */
 const pad=$("pad");let pc;
 function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
 const point=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left-pad.clientLeft)*320/pad.clientWidth,(e.clientY-r.top-pad.clientTop)*260/pad.clientHeight]};
@@ -760,7 +771,6 @@ function compare(){
   const m=setup($("mine"),320,260);fit(m,src,320,260);
 }
 
-/* ---- lesson ---- */
 function open(i,boss){
   clearTimeout(spinT);spinT=null;
   current=i;const t=T[i];
@@ -776,7 +786,6 @@ function open(i,boss){
   $("name").focus({preventScroll:true});
 }
 
-/* ---- passport and card ---- */
 const images={};
 function thumb(n){const u=S.thumbs[n];if(!u)return null;if(!images[u]){const im=new Image();im.onload=drawCard;im.src=u;images[u]=im}return images[u].complete&&images[u].width?images[u]:null}
 const rank=()=>{const p=S.done.length/T.length;return p===1?"Master of Strokes":p>=.5?"Studio Explorer":"Curious Beginner"};
@@ -804,7 +813,6 @@ function passport(){
   stats();renderStudio();drawCard();
 }
 
-/* ---- timer and sound ---- */
 let audio=null;
 function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
 function beep(){if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=660;o.onended=()=>o.disconnect();o.start();o.stop(audio.currentTime+.6)}
@@ -814,7 +822,6 @@ function setLength(s){stop();s=Math.round(s);if(s>=60)length=s;left=s;$("time").
 function confetti(){if(REDUCE)return;document.querySelectorAll(".confetti").forEach(e=>e.remove());
   for(let i=0;i<20;i++){const s=document.createElement("span");s.className="confetti";s.setAttribute("aria-hidden","true");s.textContent=["🎨","✨","🪙","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
 
-/* ---- controls ---- */
 $("spin").onclick=()=>{
   if(spinT)return;stop();activeTask=null;
   let pool=T.map((t,i)=>i).filter(i=>!S.done.includes(T[i].n));
