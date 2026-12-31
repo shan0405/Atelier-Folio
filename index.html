@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;line-height:1.55;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px);transition:background .4s}
 body.lamp{background:linear-gradient(135deg,#ffd699,#ffb3c6,#e0c3fc)}
-main{max-width:600px;margin:auto;padding:16px}
+main{max-width:620px;margin:auto;padding:16px}
 h1{text-align:center;margin:8px 0;color:#7b2ff7}
 .card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 18px #0002}
 button{font:inherit;border:0;border-radius:999px;padding:10px 16px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer}
@@ -31,9 +31,9 @@ body.dark .card{background:#2a2038}
 body.dark h1{color:#c9a4ff}
 .confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.5s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 200px;margin:0;text-align:center}
-.row canvas,#pad,#card,.study-pad{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
-#pad,.study-pad{touch-action:none;cursor:crosshair}#card{max-width:320px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 170px;margin:0;text-align:center}
+.row canvas,#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
+#pad,.acad-pad{touch-action:none;cursor:crosshair}#card{max-width:320px}
 label{display:block;margin:6px 0}input[type=range]{width:100%}
 .banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:bold}
 /* HUD & Daily Board */
@@ -67,17 +67,17 @@ body.dark .hud{background:#3a2d4d;color:#fff}
 .tl-item:hover{background:#f3eaff}
 .fact-box{background:#fffdf5;color:#2b1b3d;border-left:4px solid #7b2ff7;border-radius:8px;padding:10px;margin:8px 0;font-size:.92em}
 body.dark .fact-box{background:#3a2d4d;color:#f3eaff}
-/* Serious 20-Level Curriculum */
-.lock-box{background:#fff9db;color:#3a2c00;border:2px dashed #ffb703;border-radius:14px;padding:14px;text-align:center}
-body.dark .lock-box{background:#3a2d4d;color:#ffe066}
-.lvl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-.lvl-btn{margin:0;padding:8px 4px;border-radius:10px;font-size:.82em;background:#eee;color:#2b1b3d}
-.lvl-btn.done{background:#06d6a0;color:#043;font-weight:bold}
-.lvl-btn.cur{background:#7b2ff7;color:#fff;font-weight:bold}
-.step-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.85em;font-weight:bold;background:#f3eaff;color:#4b1b9b;margin-bottom:8px}
-.ref-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-.ref-pair figure{margin:0;text-align:center}
-.ref-pair canvas{width:100%;height:auto;background:#fffdf5;border:2px solid #ffb703;border-radius:8px}
+/* 20-Level Academy */
+.lvl-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:10px 0}
+.lvl-btn{padding:6px 0;margin:0;border-radius:8px;font-size:.82em;background:#eee;color:#2b1b3d;font-weight:bold}
+.lvl-btn.done{background:#06d6a0;color:#043}
+.lvl-btn.active{outline:3px solid #7b2ff7;background:#fff9db}
+.step-bar{display:flex;gap:8px;margin:8px 0}
+.step-pill{flex:1;padding:8px;border-radius:10px;background:#eee;color:#2b1b3d;font-weight:bold;text-align:center;font-size:.9em}
+.step-pill.active{background:#7b2ff7;color:#fff}
+.step-pill.done{background:#06d6a0;color:#043}
+.lock-box{border:2px dashed #7b2ff7;border-radius:14px;padding:18px;text-align:center;background:#fffdf5;color:#2b1b3d}
+body.dark .lock-box{background:#3a2d4d;color:#f3eaff}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel{transition:none}.confetti{display:none}}
@@ -86,7 +86,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 <body>
 <main>
 <h1>Strokes Through Time</h1>
-<p class="center">Slow-looking warm-ups · 50-Day Atelier Challenge & Art History Arcade.</p>
+<p class="center">Slow-looking warm-ups · 50-Day Atelier Challenge, Art History Arcade & 20-Level Drafting Academy.</p>
 
 <div class="center">
   <button id="dark">Dark mode</button><button id="bigger">A+</button><button id="smaller">A-</button>
@@ -96,7 +96,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   <span>Day <span id="hudDay">1</span>/50</span>
   <span>🪙 <span id="hudCoins">0</span></span>
   <span>🔥 Combo x<span id="hudCombo">1</span></span>
-  <span>📚 <span id="hudLevels">0</span>/20</span>
+  <span>📘 <span id="hudLevels">0</span>/20</span>
 </div>
 
 <p class="banner" id="warn" role="alert" hidden></p>
@@ -113,6 +113,49 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <summary style="cursor:pointer;font-weight:bold">50-Day Challenge Map (click any day)</summary>
     <div class="days-grid" id="daysGrid"></div>
   </details>
+</div>
+
+<!-- 20-Level Drafting Academy (Coin-Gated) -->
+<div class="card" id="academyCard">
+  <h2 style="margin-top:0">Drafting Academy — 20 Serious Levels</h2>
+  <div class="lock-box" id="academyLock">
+    <p style="margin:0 0 8px;font-weight:bold">🔒 Locked — Requires 40🪙 to enter</p>
+    <p style="margin:0 0 12px;font-size:.9em">Earn coins from Daily Board tasks or the 4 art-history mini-games below.</p>
+    <button class="gold" id="unlockAcademyBtn" onclick="unlockAcademy()">Unlock Academy (40🪙)</button>
+  </div>
+
+  <div id="academyBody" hidden>
+    <div class="lvl-grid" id="lvlGrid"></div>
+    <h3 id="lvlTitle" style="margin:8px 0 4px"></h3>
+    <p id="lvlFocus" style="margin:0 0 8px;font-size:.9em;opacity:.85"></p>
+
+    <div class="step-bar">
+      <div class="step-pill active" id="pill1">Step 1: Outline</div>
+      <div class="step-pill" id="pill2">Step 2: Practice</div>
+    </div>
+    <p id="stepInstruction" style="font-weight:bold;margin:6px 0"></p>
+
+    <div class="row">
+      <figure>
+        <canvas id="acadFinal" width="220" height="180"></canvas>
+        <figcaption>Final</figcaption>
+      </figure>
+      <figure>
+        <canvas id="acadOutline" width="220" height="180"></canvas>
+        <figcaption id="outlineCap">Outline</figcaption>
+      </figure>
+      <figure>
+        <canvas id="acadPad" class="acad-pad" width="220" height="180"></canvas>
+        <figcaption>Practice</figcaption>
+      </figure>
+    </div>
+
+    <div class="center" style="margin-top:10px">
+      <button onclick="clearAcadPad()">Clear Practice</button>
+      <button class="gold" id="stepActionBtn" onclick="completeAcadStep()">Complete Step 1 (Outline)</button>
+      <p id="acadMsg" role="status" style="font-weight:bold;margin:6px 0"></p>
+    </div>
+  </div>
 </div>
 
 <!-- 4 Mini-Games Arcade -->
@@ -167,35 +210,6 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <div class="center" style="margin-top:8px">
       <p id="medMsg" role="status" style="font-weight:bold;margin:4px 0"></p>
       <button onclick="newMedium()">Next Prompt</button>
-    </div>
-  </div>
-</div>
-
-<!-- Serious 20-Level Atelier Curriculum (Coins-Gated) -->
-<div class="card" id="curriculumCard">
-  <h2 style="margin-top:0">Serious Atelier — 20 Construction Levels</h2>
-  <div class="lock-box" id="currLock">
-    <strong>🔒 Unlocks at 40 Coins</strong>
-    <p style="margin:6px 0">Current balance: <span id="lockCoins">0</span> / 40🪙. Complete tasks or side-games to enter the drafting room.</p>
-  </div>
-  <div id="currBody" hidden>
-    <div class="lvl-grid" id="lvlGrid"></div>
-    <div class="step-pill" id="stepPill">Step 1 of 2 · Outline Construction</div>
-    <h3 id="lvlTitle" style="margin:4px 0"></h3>
-    <p id="lvlBrief" style="margin:4px 0 8px;font-size:.94em"></p>
-
-    <div class="ref-pair">
-      <figure><canvas id="lvlOutline" width="260" height="220"></canvas><figcaption>Outline</figcaption></figure>
-      <figure><canvas id="lvlFinal" width="260" height="220"></canvas><figcaption>Final</figcaption></figure>
-    </div>
-
-    <p style="margin:6px 0 4px;font-weight:bold">Practice Pad (<span id="padStageLabel">Step 1: Construct the outline</span>)</p>
-    <canvas id="studyPad" class="study-pad" width="520" height="280"></canvas>
-    <div class="center">
-      <button id="clearStudy">Clear pad</button>
-      <button class="alt" id="nextStepBtn">Proceed to Step 2 (Final)</button>
-      <button class="gold" id="completeLvlBtn" hidden>Finish Level (+20🪙)</button>
-      <p id="lvlMsg" role="status" style="font-weight:bold;margin:4px 0"></p>
     </div>
   </div>
 </div>
@@ -265,77 +279,48 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 </main>
 
 <script>
-const UNLOCK_COINS=40;
 const T=[
-{n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",
-x:"Hatching builds shadow from lines that run side by side. Printmakers relied on it because an engraved plate cannot hold a soft grey wash. Albrecht Dürer, working in Germany around 1500, became famous for engravings where carefully spaced lines describe fur, fabric, skin and stone."},
-{n:"Cross-hatching",l:"Easy",m:["Fine pen or sharp pencil","Paper"],s:["Outline the object","Add one layer of parallel lines in the shadow","Cross them with a second layer where it is darkest"],tip:"Let ink dry before you cross it.",
-x:"Cross-hatching is hatching with a second set of lines laid across the first. Michelangelo used networks of crossing pen strokes in drawings to model muscles, a bit like a sculptor cutting stone."},
-{n:"Pointillism",l:"Patient",m:["Coloured pens or markers","Paper"],s:["Lightly outline the object","Dot it with two or three colours","Crowd the dots where you want shadow"],tip:"Tap straight down and take your time.",
-x:"Pointillism builds a picture from small separate touches of colour. In the 1880s the French painter Georges Seurat applied paint in tiny dabs so your eye does part of the mixing."},
-{n:"Blind contour",l:"Easy",m:["Pen","Paper"],s:["Put the object in front of you","Fix your eyes on its edge","Move pen and eyes together without looking down"],tip:"It should look strange. That means you were looking.",
-x:"Blind contour drawing asks you to watch the object, never your paper, while your hand slowly follows the edges. Kimon Nicolaïdes described it in The Natural Way to Draw (1941)."},
-{n:"Chiaroscuro",l:"Medium",m:["Soft pencil, charcoal or black marker","Paper","A lamp"],s:["Shine one lamp from the side","Mark the lit and shadow areas","Darken the shadow and background boldly"],tip:"Half close your eyes to see the big shapes.",
-x:"Chiaroscuro comes from Italian words for light and dark. Caravaggio placed brightly lit figures against deep shadow, as though a single beam entered a dark room."},
-{n:"Gesture",l:"Easy",m:["Marker or soft pencil","Several sheets of paper"],s:["Look for the main movement or tilt","Sketch the whole object in 30 seconds","Repeat from different angles"],tip:"Move your whole arm, not just your fingers.",
-x:"Gesture drawing captures energy and main shape in quick strokes. Sculptor Auguste Rodin made many rapid drawings of moving models without fussing over details."},
-{n:"Continuous line",l:"Easy",m:["Pen","Paper"],s:["Pick a starting point","Draw everything without lifting the pen","Travel back over lines to reach new parts"],tip:"Mistakes stay. Keep moving.",
-x:"A continuous line drawing connects edges, details, and shadows in one travelling path. Pablo Picasso produced playful animal drawings this way."},
-{n:"Scribble shading",l:"Easy",m:["Ballpoint pen","Paper"],s:["Outline the object loosely","Make small loops in the shadow","Layer more loops in the darkest places"],tip:"Keep your pressure light and relaxed.",
-x:"Scribble shading uses loose, tangled strokes to build form. Swiss artist Alberto Giacometti often drew with restless, searching lines."},
-{n:"Negative space",l:"Medium",m:["Black marker","Paper"],s:["Draw a box around your view","Look at the shapes around the object and inside its handle","Fill those spaces and leave the object blank"],tip:"Forget it is a mug. See only shapes.",
-x:"Negative space is the area around and between objects. Betty Edwards popularised this in Drawing on the Right Side of the Brain (1979)."},
-{n:"Silhouette",l:"Easy",m:["Black marker","Paper"],s:["Turn the object to its most recognisable side","Trace its outer shape lightly","Fill it in completely"],tip:"The handle should stick out clearly.",
-x:"A silhouette shows a subject through its outline alone. Named after Étienne de Silhouette, cut-paper profiles were popular before photography."},
-{n:"Cross-contour",l:"Medium",m:["Pen or pencil","Paper"],s:["Outline the object","Imagine stripes wrapped around it","Draw curves that follow the surface"],tip:"Curves near the rim should echo its oval.",
-x:"Cross-contour lines travel across a form's surface. British sculptor Henry Moore used curving lines like these to describe volume."},
-{n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a photo","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square.",
-x:"The grid method divides a view into squares to study proportion. Albrecht Dürer illustrated artists looking through squared screens."}
+{n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",x:"Hatching builds shadow from lines that run side by side. Albrecht Dürer became famous for engravings where carefully spaced lines describe fur, fabric, and stone."},
+{n:"Cross-hatching",l:"Easy",m:["Fine pen or sharp pencil","Paper"],s:["Outline the object","Add one layer of parallel lines in the shadow","Cross them with a second layer where it is darkest"],tip:"Let ink dry before you cross it.",x:"Cross-hatching lays a second set of lines across the first. Michelangelo used crossing pen strokes to model muscles."},
+{n:"Pointillism",l:"Patient",m:["Coloured pens or markers","Paper"],s:["Lightly outline the object","Dot it with two or three colours","Crowd the dots where you want shadow"],tip:"Tap straight down and take your time.",x:"Georges Seurat applied paint in tiny dabs so your eye mixes them from a distance."},
+{n:"Blind contour",l:"Easy",m:["Pen","Paper"],s:["Put the object in front of you","Fix your eyes on its edge","Move pen and eyes together without looking down"],tip:"It should look strange. That means you were looking.",x:"Kimon Nicolaïdes taught blind contour to train visual accuracy over memory clichés."},
+{n:"Chiaroscuro",l:"Medium",m:["Soft pencil, charcoal or black marker","Paper","A lamp"],s:["Shine one lamp from the side","Mark the lit and shadow areas","Darken the shadow and background boldly"],tip:"Half close your eyes to see the big shapes.",x:"Caravaggio used strong light-dark contrast to make figures feel sculptural."},
+{n:"Gesture",l:"Easy",m:["Marker or soft pencil","Several sheets of paper"],s:["Look for the main movement or tilt","Sketch the whole object in 30 seconds","Repeat from different angles"],tip:"Move your whole arm, not just your fingers.",x:"Auguste Rodin made rapid gesture sketches to capture movement before detail."},
+{n:"Continuous line",l:"Easy",m:["Pen","Paper"],s:["Pick a starting point","Draw everything without lifting the pen","Travel back over lines to reach new parts"],tip:"Mistakes stay. Keep moving.",x:"Pablo Picasso used unbroken line paths to simplify subjects."},
+{n:"Scribble shading",l:"Easy",m:["Ballpoint pen","Paper"],s:["Outline the object loosely","Make small loops in the shadow","Layer more loops in the darkest places"],tip:"Keep your pressure light and relaxed.",x:"Alberto Giacometti built form through searching, layered loops."},
+{n:"Negative space",l:"Medium",m:["Black marker","Paper"],s:["Draw a box around your view","Look at the shapes around the object and inside its handle","Fill those spaces and leave the object blank"],tip:"Forget it is a mug. See only shapes.",x:"Betty Edwards popularised negative-space drawing to break symbol habits."},
+{n:"Silhouette",l:"Easy",m:["Black marker","Paper"],s:["Turn the object to its most recognisable side","Trace its outer shape lightly","Fill it in completely"],tip:"The handle should stick out clearly.",x:"Silhouettes test whether an outer contour alone reads instantly."},
+{n:"Cross-contour",l:"Medium",m:["Pen or pencil","Paper"],s:["Outline the object","Imagine stripes wrapped around it","Draw curves that follow the surface"],tip:"Curves near the rim should echo its oval.",x:"Henry Moore used cross-contour curves to describe volume on flat paper."},
+{n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a photo","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square.",x:"Squared grids help calibrate proportions when transferring studies."}
 ];
 
-const LEVELS_20=[
-  {t:"Hand Palm Box",kind:"hand",b:"Block the palm as a slightly tapered wedge before adding fingers."},
-  {t:"Relaxed Hand",kind:"hand",b:"Arc the knuckles first; keep fingers staggered, never equal length."},
-  {t:"Pointing Index",kind:"hand",b:"Align the forearm axis straight into the extended finger."},
-  {t:"Closed Fist",kind:"hand",b:"Pack four compressed finger blocks against a tucked thumb."},
-  {t:"Head & Jaw Wedge",kind:"face",b:"Split cranial sphere from jaw planes with center and brow lines."},
-  {t:"Eye Socket Planes",kind:"face",b:"Carve orbital cavities before placing eyelids and irises."},
-  {t:"Nose Bridge Prism",kind:"face",b:"Establish wedge tilt, bottom plane, and wing curves."},
-  {t:"Lip Line & Volume",kind:"face",b:"Track the parting line wave, then shade upper vs. lower mass."},
-  {t:"Ear Shell Axis",kind:"face",b:"Tilt the outer rim parallel to the jaw angle."},
-  {t:"3/4 Portrait Grid",kind:"face",b:"Shift the vertical midline toward the turned cheek."},
-  {t:"Perspective Cube",kind:"form",b:"Converge top and bottom edges toward two horizon points."},
-  {t:"Cylinder ellipses",kind:"form",b:"Widen ellipses as they move farther from eye level."},
-  {t:"Sphere Core Shadow",kind:"form",b:"Separate highlight, core shadow, and reflected bounce."},
-  {t:"Cast Shadow Vector",kind:"form",b:"Anchor contact darkness directly beneath the base."},
-  {t:"Foreshortened Arm",kind:"form",b:"Overlap overlapping cylinders to show depth toward you."},
-  {t:"Torso Rib & Pelvis",kind:"form",b:"Counter-tilt ribcage and pelvis masses for weight."},
-  {t:"Fold Compression",kind:"form",b:"Anchor tension lines where fabric pulls or bunches."},
-  {t:"Tree Crown Masses",kind:"paint",b:"Group leaves into 3 value clumps instead of individual twigs."},
-  {t:"Archway Depth",kind:"paint",b:"Step receding arches smaller with atmospheric haze."},
-  {t:"Layered Paint Study",kind:"paint",b:"Lay dark underpainting, mid-tone wash, then crisp edge lifts."}
+const ACADEMY_COST=40;
+const LEVELS=[
+  {title:"1. Sphere Core Shadow",focus:"Form & terminator",shape:"sphere",s1:"Draw a clean circle + center axis.",s2:"Lay curved core shadow + cast ellipse."},
+  {title:"2. 1-Point Box",focus:"Horizon & convergence",shape:"box",s1:"Draw front square + horizon lines.",s2:"Add receding edges + shade side plane."},
+  {title:"3. Cylinder Tilt",focus:"Ellipse degree",shape:"cylinder",s1:"Draw top/bottom ellipses + side walls.",s2:"Shade far edge + cast ground shadow."},
+  {title:"4. Hand Mitten Block",focus:"Palm wedge + thumb",shape:"mitten",s1:"Block palm pentagon + thumb triangle.",s2:"Round knuckle planes + wrist taper."},
+  {title:"5. Finger Joints",focus:"Phalange rhythm",shape:"fingers",s1:"Plot 3 segment arcs across digits.",s2:"Taper tips + crease shadows."},
+  {title:"6. Relaxed Hand",focus:"S-curve silhouette",shape:"hand",s1:"Trace palm arc + staggered finger lanes.",s2:"Shade under-knuckle valleys."},
+  {title:"7. Eye Planes",focus:"Orbital socket",shape:"eye",s1:"Draw almond lid + iris circle.",s2:"Shade upper lid fold + pupil depth."},
+  {title:"8. Nose Wedge",focus:"Bridge & nostrils",shape:"nose",s1:"Build triangular prism + base line.",s2:"Shade underside + wing shadows."},
+  {title:"9. Lip Curve",focus:"Center seam",shape:"lips",s1:"Mark philtrum + wave mouth line.",s2:"Shade lower lip bounce + corners."},
+  {title:"10. Ear Shell",focus:"Helix & bowl",shape:"ear",s1:"Draw C-outer rim + Y-ridge.",s2:"Darken concha cavity + lobe."},
+  {title:"11. Head Construction",focus:"Cranium & jaw",shape:"head",s1:"Sphere + side plane + jaw angle.",s2:"Add brow/nose/chin cross-lines."},
+  {title:"12. Skull Planes",focus:"Brow & cheekbone",shape:"skull",s1:"Facet orbit boxes + zygomatic arch.",s2:"Hatch temple & jaw shadow planes."},
+  {title:"13. Torso Bean",focus:"Ribcage vs pelvis",shape:"torso",s1:"Connect upper/lower bean masses.",s2:"Add centerline twist + flank tone."},
+  {title:"14. Fold Drapery",focus:"Anchor & tension",shape:"drape",s1:"Pin two anchors + sweeping folds.",s2:"Darken troughs between pleats."},
+  {title:"15. Tree Massing",focus:"Canopy silhouette",shape:"tree",s1:"Trunk fork + cloud outer boundary.",s2:"Group leaf shadow clusters."},
+  {title:"16. Arch Perspective",focus:"Keystone foreshortening",shape:"arch",s1:"Draw front arch + depth rails.",s2:"Shade inner vault thickness."},
+  {title:"17. Still-Life Value",focus:"3-value grouping",shape:"vase",s1:"Construct symmetry axis + silhouette.",s2:"Lock light, mid, and dark passes."},
+  {title:"18. High-Key Study",focus:"Subtle separation",shape:"sphere",s1:"Light construction ring only.",s2:"Whispered edge tone + soft cast."},
+  {title:"19. Paint Block-In",focus:"Flat color planes",shape:"box",s1:"Divide into 3 big color shapes.",s2:"Fill opaque tempera/gouache blocks."},
+  {title:"20. Portrait Pass",focus:"Proportions check",shape:"head",s1:"Map eye-line & symmetry axis.",s2:"Final tonal finish + highlight."}
 ];
 
-const SHOP=[
-  {id:"lamp",name:"Warm Cafe Lamp",cost:20,icon:"💡"},
-  {id:"plant",name:"Atelier Plant",cost:35,icon:"🌿"},
-  {id:"music",name:"Lo-Fi Drone Synth",cost:50,icon:"🎵"}
-];
-const PIGMENTS=[
-  {name:"Ultramarine (Vermeer)",r:28,g:57,b:187},
-  {name:"Terracotta (Etruscan)",r:204,g:78,b:52},
-  {name:"Imperial Ochre",r:204,g:144,b:34},
-  {name:"Celadon Jade",r:118,g:174,b:138},
-  {name:"Tyrian Purple",r:102,g:2,b:60}
-];
-const MOVEMENTS=[
-  {name:"Renaissance (1400s)",order:1},
-  {name:"Baroque (1600s)",order:2},
-  {name:"Impressionism (1870s)",order:3},
-  {name:"Pointillism (1880s)",order:4},
-  {name:"Cubism (1907)",order:5},
-  {name:"Pop Art (1950s)",order:6}
-];
+const SHOP=[{id:"lamp",name:"Warm Cafe Lamp",cost:20,icon:"💡"},{id:"plant",name:"Atelier Plant",cost:35,icon:"🌿"},{id:"music",name:"Lo-Fi Drone Synth",cost:50,icon:"🎵"}];
+const PIGMENTS=[{name:"Ultramarine (Vermeer)",r:28,g:57,b:187},{name:"Terracotta (Etruscan)",r:204,g:78,b:52},{name:"Imperial Ochre",r:204,g:144,b:34},{name:"Celadon Jade",r:118,g:174,b:138},{name:"Tyrian Purple",r:102,g:2,b:60}];
+const MOVEMENTS=[{name:"Renaissance (1400s)",order:1},{name:"Baroque (1600s)",order:2},{name:"Impressionism (1870s)",order:3},{name:"Pointillism (1880s)",order:4},{name:"Cubism (1907)",order:5},{name:"Pop Art (1950s)",order:6}];
 const QUIZ=[
   {q:"Known for dramatic single-lamp lighting (chiaroscuro) in 1600s Italy.",a:"Caravaggio",o:["Caravaggio","Georges Seurat","Andy Warhol","Claude Monet"]},
   {q:"Painted 'A Sunday Afternoon on the Island of La Grande Jatte' using tiny dots.",a:"Georges Seurat",o:["Georges Seurat","Michelangelo","Alberto Giacometti","Henry Moore"]},
@@ -344,17 +329,17 @@ const QUIZ=[
   {q:"French sculptor famous for rapid, energetic gesture drawings of moving models.",a:"Auguste Rodin",o:["Auguste Rodin","Georges Seurat","Caravaggio","Albrecht Dürer"]}
 ];
 const MEDIUMS=[
-  {q:"Which wall-painting method bonds pigment directly into wet lime plaster so it dries as part of the wall?",a:"True Fresco",o:["True Fresco","Pastel Chalk","Watercolor Wash","Silkscreen"],fact:"Because 'buon fresco' cures chemically with the plaster, it lasts centuries—used in Renaissance chapels."},
-  {q:"Which binder dries slowly enough for artists to blend soft gradients and translucent glazes over weeks?",a:"Linseed Oil",o:["Linseed Oil","Egg Tempera","India Ink","Gum Arabic"],fact:"Oil glazing became central in Northern Europe and Venice because thin transparent layers build luminous depth."},
-  {q:"Which early panel-painting binder dries fast and forces crisp, hatching-like strokes before setting?",a:"Egg Tempera",o:["Egg Tempera","Acrylic Polymer","Spray Enamel","Charcoal"],fact:"Before oil dominated, medieval and early Renaissance altarpieces relied on egg yolk emulsions on wood panels."},
-  {q:"Which printmaking surface is incised with a steel burin to hold ink for multiple editions?",a:"Copperplate Engraving",o:["Copperplate Engraving","Monotype Glass","Batik Wax","Gouache"],fact:"Engraved plates made cross-hatching and tonal studies shareable across Europe long before photography."}
+  {q:"Which wall-painting method bonds pigment directly into wet lime plaster?",a:"True Fresco",o:["True Fresco","Pastel Chalk","Watercolor Wash","Silkscreen"],fact:"Buon fresco cures chemically with wet plaster for long-term durability."},
+  {q:"Which binder dries slowly enough for translucent glazes over weeks?",a:"Linseed Oil",o:["Linseed Oil","Egg Tempera","India Ink","Gum Arabic"],fact:"Oil glazing builds luminous depth through thin transparent layers."},
+  {q:"Which early panel binder dries fast and rewards crisp strokes?",a:"Egg Tempera",o:["Egg Tempera","Acrylic Polymer","Spray Enamel","Charcoal"],fact:"Egg tempera was standard on wood panels before oil painting spread."},
+  {q:"Which printmaking surface is incised with a burin for editions?",a:"Copperplate Engraving",o:["Copperplate Engraving","Monotype Glass","Batik Wax","Gouache"],fact:"Engraved plates spread hatching and tonal studies widely."}
 ];
 
 const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
 const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let activeDay=1,activeTask=null,ambientOsc=null,curLvl=0,lvlStep=1,studyDirty=false;
+let activeDay=1,activeTask=null,ambientOsc=null,acadLvl=0,acadStep=1,acadDrawing=false;
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch(e){return d}};
 const keep=(k,v)=>{try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
@@ -363,8 +348,113 @@ const readState=()=>({
   done:load("done",[]).filter(n=>T.some(t=>t.n===n)),
   thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),objs:load("objs",{}),
   coins:load("coins",0),combo:load("combo",1),daysDone:load("daysDone",[]),owned:load("owned",[]),
-  levelsDone:load("levelsDone",[])
+  academyUnlocked:load("academyUnlocked",false),levelsDone:load("levelsDone",[])
 });
+
+/* ---- 20-Level Drafting Academy ---- */
+function drawShape(c,type,shaded){
+  c.clearRect(0,0,220,180);
+  c.fillStyle="#fffdf5";c.fillRect(0,0,220,180);
+  c.strokeStyle="#2b1b3d";c.lineWidth=2;c.lineCap="round";c.lineJoin="round";
+  const g=c.createLinearGradient(40,30,180,150);
+  g.addColorStop(0,"#fff3d6");g.addColorStop(.65,"#d8c7ff");g.addColorStop(1,"#5b4b7a");
+  if(type==="sphere"){
+    c.beginPath();c.arc(110,86,46,0,Math.PI*2);
+    if(shaded){c.fillStyle=g;c.fill()}c.stroke();
+    c.beginPath();c.ellipse(110,145,42,10,0,0,Math.PI*2);if(shaded){c.fillStyle="#0003";c.fill()}else c.stroke();
+  }else if(type==="box"){
+    c.strokeRect(56,64,74,74);
+    c.beginPath();c.moveTo(56,64);c.lineTo(96,38);c.lineTo(170,38);c.lineTo(130,64);
+    c.moveTo(170,38);c.lineTo(170,112);c.lineTo(130,138);c.stroke();
+    if(shaded){c.fillStyle="#7b2ff733";c.beginPath();c.moveTo(130,64);c.lineTo(170,38);c.lineTo(170,112);c.lineTo(130,138);c.closePath();c.fill()}
+  }else if(type==="cylinder"){
+    c.beginPath();c.ellipse(110,44,44,14,0,0,Math.PI*2);c.moveTo(66,44);c.lineTo(66,136);c.ellipse(110,136,44,14,0,0,Math.PI);c.moveTo(154,44);c.lineTo(154,136);c.stroke();
+    if(shaded){c.fillStyle=g;c.fillRect(68,46,84,88)}
+  }else if(type==="mitten"||type==="hand"){
+    c.beginPath();c.roundRect(74,56,72,82,18);c.moveTo(74,104);c.lineTo(46,86);c.lineTo(56,68);c.lineTo(74,82);c.stroke();
+    if(type==="hand"){c.beginPath();[92,110,128].forEach(x=>{c.moveTo(x,56);c.lineTo(x,126)});c.stroke()}
+    if(shaded){c.fillStyle="#ff5c8a28";c.fillRect(114,58,30,78)}
+  }else if(type==="fingers"){
+    [54,92,130,168].forEach((x,i)=>{const h=92-Math.abs(i-1.5)*14;c.beginPath();c.roundRect(x-12,40,24,h,10);c.stroke();if(shaded){c.fillStyle="#06d6a033";c.fillRect(x-10,42,10,h-4)}});
+  }else if(type==="eye"){
+    c.beginPath();c.moveTo(36,92);c.quadraticCurveTo(110,36,184,92);c.quadraticCurveTo(110,148,36,92);c.stroke();
+    c.beginPath();c.arc(110,92,24,0,Math.PI*2);if(shaded){c.fillStyle="#4b1b9b";c.fill()}c.stroke();
+  }else if(type==="nose"){
+    c.beginPath();c.moveTo(110,34);c.lineTo(76,126);c.lineTo(144,126);c.closePath();c.stroke();
+    if(shaded){c.fillStyle="#2b1b3d22";c.beginPath();c.moveTo(110,34);c.lineTo(144,126);c.lineTo(110,126);c.closePath();c.fill()}
+  }else if(type==="lips"){
+    c.beginPath();c.moveTo(46,94);c.quadraticCurveTo(85,68,110,84);c.quadraticCurveTo(135,68,174,94);c.quadraticCurveTo(110,136,46,94);c.stroke();
+    if(shaded){c.fillStyle="#ff5c8a44";c.beginPath();c.ellipse(110,106,44,14,0,0,Math.PI);c.fill()}
+  }else if(type==="ear"){
+    c.beginPath();c.ellipse(110,92,38,56,0,0,Math.PI*2);c.moveTo(110,56);c.quadraticCurveTo(134,88,104,116);c.stroke();
+    if(shaded){c.fillStyle="#2b1b3d25";c.beginPath();c.arc(106,96,14,0,Math.PI*2);c.fill()}
+  }else if(type==="head"||type==="skull"){
+    c.beginPath();c.arc(110,78,44,0,Math.PI*2);c.moveTo(68,84);c.lineTo(78,136);c.lineTo(110,152);c.lineTo(142,136);c.lineTo(152,84);c.stroke();
+    if(type==="skull"){c.strokeRect(76,68,24,18);c.strokeRect(120,68,24,18)}
+    if(shaded){c.fillStyle="#7b2ff726";c.fillRect(112,40,38,105)}
+  }else if(type==="torso"){
+    c.beginPath();c.ellipse(110,62,48,26,0,0,Math.PI*2);c.ellipse(110,126,38,22,0,0,Math.PI*2);c.stroke();
+  }else if(type==="drape"){
+    [52,88,124,160].forEach((x,i)=>{c.beginPath();c.moveTo(x,30);c.bezierCurveTo(x-18,80,x+18,110,x-8,154);c.stroke();if(shaded&&i%2){c.strokeStyle="#0004";c.lineWidth=8;c.stroke();c.strokeStyle="#2b1b3d";c.lineWidth=2}});
+  }else if(type==="tree"){
+    c.beginPath();c.moveTo(104,158);c.lineTo(116,158);c.lineTo(112,102);c.lineTo(108,102);c.closePath();c.stroke();
+    c.beginPath();c.arc(110,74,42,0,Math.PI*2);if(shaded){c.fillStyle="#06d6a055";c.fill()}c.stroke();
+  }else{
+    c.beginPath();c.moveTo(52,150);c.lineTo(52,84);c.arc(110,84,58,Math.PI,0);c.lineTo(168,150);c.stroke();
+    if(shaded){c.fillStyle="#ffb70338";c.fillRect(54,86,18,62)}
+  }
+}
+window.unlockAcademy=()=>{
+  if(S.academyUnlocked||S.coins<ACADEMY_COST)return;
+  S.coins-=ACADEMY_COST;S.academyUnlocked=true;
+  keep("coins",S.coins);keep("academyUnlocked",true);renderAcademy();renderStudio();
+};
+window.clearAcadPad=()=>{const c=$("acadPad").getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,220,180)};
+function renderAcademy(){
+  $("hudLevels").textContent=S.levelsDone.length;
+  $("academyLock").hidden=S.academyUnlocked;
+  $("academyBody").hidden=!S.academyUnlocked;
+  $("unlockAcademyBtn").disabled=S.coins<ACADEMY_COST;
+  if(!S.academyUnlocked)return;
+
+  $("lvlGrid").innerHTML=LEVELS.map((lv,i)=>{
+    const cls=["lvl-btn"];
+    if(S.levelsDone.includes(i))cls.push("done");
+    if(i===acadLvl)cls.push("active");
+    return `<button class="${cls.join(" ")}" onclick="selectAcadLvl(${i})">${i+1}</button>`;
+  }).join("");
+
+  const lv=LEVELS[acadLvl];
+  $("lvlTitle").textContent=lv.title;
+  $("lvlFocus").textContent="Focus: "+lv.focus;
+  $("pill1").className="step-pill"+(acadStep===1?" active":" done");
+  $("pill2").className="step-pill"+(acadStep===2?" active":"");
+  $("stepInstruction").textContent=acadStep===1?"Step 1: "+lv.s1:"Step 2: "+lv.s2;
+  $("outlineCap").textContent=acadStep===1?"Outline Guide":"Value / Form Guide";
+  $("stepActionBtn").textContent=acadStep===1?"Next → Step 2 (Practice)":"Finish Level (+10🪙)";
+
+  drawShape($("acadFinal").getContext("2d"),lv.shape,true);
+  drawShape($("acadOutline").getContext("2d"),lv.shape,acadStep===2);
+}
+window.selectAcadLvl=i=>{acadLvl=i;acadStep=1;$("acadMsg").textContent="";clearAcadPad();renderAcademy()};
+window.completeAcadStep=()=>{
+  if(acadStep===1){acadStep=2;renderAcademy();return}
+  if(!S.levelsDone.includes(acadLvl)){
+    S.levelsDone.push(acadLvl);keep("levelsDone",S.levelsDone);
+  }
+  S.coins+=10;keep("coins",S.coins);
+  $("acadMsg").textContent=`Level ${acadLvl+1} complete! +10🪙`;
+  if(acadLvl<LEVELS.length-1){acadLvl++;acadStep=1;clearAcadPad()}
+  renderAcademy();renderStudio();confetti();
+};
+(()=>{
+  const p=$("acadPad"),c=p.getContext("2d");clearAcadPad();
+  c.lineWidth=2.4;c.lineCap="round";c.strokeStyle="#2b1b3d";
+  const pt=e=>{const r=p.getBoundingClientRect();return[(e.clientX-r.left)*220/r.width,(e.clientY-r.top)*180/r.height]};
+  p.onpointerdown=e=>{acadDrawing=true;p.setPointerCapture(e.pointerId);const[x,y]=pt(e);c.beginPath();c.moveTo(x,y);c.lineTo(x+.1,y+.1);c.stroke()};
+  p.onpointermove=e=>{if(!acadDrawing)return;const[x,y]=pt(e);c.lineTo(x,y);c.stroke()};
+  p.onpointerup=p.onpointercancel=()=>{acadDrawing=false};
+})();
 
 /* ---- Mini-Games ---- */
 window.showGame=(id,btn)=>{
@@ -372,339 +462,89 @@ window.showGame=(id,btn)=>{
   btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
 };
-
 let curPig=PIGMENTS[0];
-window.newPigment=()=>{
-  curPig=PIGMENTS[Math.floor(Math.random()*PIGMENTS.length)];
-  $("targetName").textContent=curPig.name;
-  $("targetSwatch").style.background=`rgb(${curPig.r},${curPig.g},${curPig.b})`;
-  $("mixMsg").textContent="";updateMix();
-};
-window.updateMix=()=>{
-  const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;
-  $("rVal").textContent=r;$("gVal").textContent=g;$("bVal").textContent=b;
-  $("mixSwatch").style.background=`rgb(${r},${g},${b})`;
-};
+window.newPigment=()=>{curPig=PIGMENTS[Math.floor(Math.random()*PIGMENTS.length)];$("targetName").textContent=curPig.name;$("targetSwatch").style.background=`rgb(${curPig.r},${curPig.g},${curPig.b})`;$("mixMsg").textContent="";updateMix()};
+window.updateMix=()=>{const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;$("rVal").textContent=r;$("gVal").textContent=g;$("bVal").textContent=b;$("mixSwatch").style.background=`rgb(${r},${g},${b})`};
 window.submitMix=()=>{
   const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;
-  const dist=Math.hypot(r-curPig.r,g-curPig.g,b-curPig.b);
-  const pct=Math.max(0,Math.round(100-(dist/441)*100));
+  const pct=Math.max(0,Math.round(100-(Math.hypot(r-curPig.r,g-curPig.g,b-curPig.b)/441)*100));
   const reward=pct>=90?20:pct>=75?10:pct>=60?5:0;
-  if(reward>0){S.coins+=reward;keep("coins",S.coins);renderStudio();}
+  if(reward>0){S.coins+=reward;keep("coins",S.coins);renderStudio();renderAcademy()}
   $("mixMsg").textContent=`Match: ${pct}%! `+(reward>0?`+${reward}🪙 earned!`:"Try getting closer (60%+ for coins).");
 };
-
 let tlPicked=[];
-window.resetTimeline=()=>{
-  tlPicked=[];$("tlSelected").textContent="";$("tlMsg").textContent="";
-  const shuffled=[...MOVEMENTS].sort(()=>Math.random()-.5);
-  $("tlPool").innerHTML=shuffled.map(m=>`<button class="tl-item" onclick="pickEra(${m.order},'${m.name}',this)">${m.name}</button>`).join("");
-};
+window.resetTimeline=()=>{tlPicked=[];$("tlSelected").textContent="";$("tlMsg").textContent="";$("tlPool").innerHTML=[...MOVEMENTS].sort(()=>Math.random()-.5).map(m=>`<button class="tl-item" onclick="pickEra(${m.order},'${m.name}',this)">${m.name}</button>`).join("")};
 window.pickEra=(order,name,btn)=>{
-  if(order!==tlPicked.length+1){
-    $("tlMsg").textContent=`Oops! "${name}" is not next. Resetting...`;
-    setTimeout(resetTimeline,900);return;
-  }
-  btn.disabled=true;btn.style.opacity=.4;
-  tlPicked.push(name);$("tlSelected").textContent=tlPicked.join(" → ");
-  if(tlPicked.length===MOVEMENTS.length){
-    S.coins+=25;keep("coins",S.coins);renderStudio();
-    $("tlMsg").textContent="Perfect timeline! +25🪙 earned!";
-  }
+  if(order!==tlPicked.length+1){$("tlMsg").textContent=`Oops! "${name}" is not next.`;setTimeout(resetTimeline,900);return}
+  btn.disabled=true;btn.style.opacity=.4;tlPicked.push(name);$("tlSelected").textContent=tlPicked.join(" → ");
+  if(tlPicked.length===MOVEMENTS.length){S.coins+=25;keep("coins",S.coins);renderStudio();renderAcademy();$("tlMsg").textContent="Perfect timeline! +25🪙 earned!"}
 };
-
 let curQuiz=null;
-window.newQuiz=()=>{
-  curQuiz=QUIZ[Math.floor(Math.random()*QUIZ.length)];
-  $("quizClue").textContent=curQuiz.q;$("quizMsg").textContent="";
-  const opts=[...curQuiz.o].sort(()=>Math.random()-.5);
-  $("quizChoices").innerHTML=opts.map(o=>`<button onclick="answerQuiz('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("");
-};
+window.newQuiz=()=>{curQuiz=QUIZ[Math.floor(Math.random()*QUIZ.length)];$("quizClue").textContent=curQuiz.q;$("quizMsg").textContent="";$("quizChoices").innerHTML=[...curQuiz.o].sort(()=>Math.random()-.5).map(o=>`<button onclick="answerQuiz('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("")};
 window.answerQuiz=(ans,btn)=>{
   $("quizChoices").querySelectorAll("button").forEach(b=>b.disabled=true);
-  if(ans===curQuiz.a){
-    S.coins+=15;keep("coins",S.coins);renderStudio();
-    $("quizMsg").textContent="Correct! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043";
-  }else{
-    $("quizMsg").textContent="Not quite — it was "+curQuiz.a+".";btn.style.background="#ff5c8a";
-  }
+  if(ans===curQuiz.a){S.coins+=15;keep("coins",S.coins);renderStudio();renderAcademy();$("quizMsg").textContent="Correct! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}
+  else{$("quizMsg").textContent="Not quite — it was "+curQuiz.a+".";btn.style.background="#ff5c8a"}
 };
-
 let curMed=null;
-window.newMedium=()=>{
-  curMed=MEDIUMS[Math.floor(Math.random()*MEDIUMS.length)];
-  $("medPrompt").textContent=curMed.q;$("medMsg").textContent="";$("medFact").hidden=true;
-  const opts=[...curMed.o].sort(()=>Math.random()-.5);
-  $("medChoices").innerHTML=opts.map(o=>`<button onclick="answerMedium('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("");
-};
+window.newMedium=()=>{curMed=MEDIUMS[Math.floor(Math.random()*MEDIUMS.length)];$("medPrompt").textContent=curMed.q;$("medMsg").textContent="";$("medFact").hidden=true;$("medChoices").innerHTML=[...curMed.o].sort(()=>Math.random()-.5).map(o=>`<button onclick="answerMedium('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("")};
 window.answerMedium=(ans,btn)=>{
   $("medChoices").querySelectorAll("button").forEach(b=>b.disabled=true);
   $("medFact").hidden=false;$("medFact").textContent="Art History Note: "+curMed.fact;
-  if(ans===curMed.a){
-    S.coins+=15;keep("coins",S.coins);renderStudio();
-    $("medMsg").textContent="Spot on! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043";
-  }else{
-    $("medMsg").textContent="Answer: "+curMed.a+".";btn.style.background="#ff5c8a";
-  }
+  if(ans===curMed.a){S.coins+=15;keep("coins",S.coins);renderStudio();renderAcademy();$("medMsg").textContent="Spot on! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}
+  else{$("medMsg").textContent="Answer: "+curMed.a+".";btn.style.background="#ff5c8a"}
 };
 
-/* ---- Serious 20-Level Atelier ---- */
-function drawStudyArt(cv,lvlIndex,mode){
-  const c=cv.getContext("2d"),w=cv.width,h=cv.height;
-  const item=LEVELS_20[lvlIndex];
-  c.clearRect(0,0,w,h);c.fillStyle="#fffdf5";c.fillRect(0,0,w,h);
-  c.save();c.translate(w/2,h/2);
-  const s=Math.min(w,h)/240;c.scale(s,s);
-  const outlineStyle=()=>{c.strokeStyle="#7b2ff7";c.setLineDash([6,5]);c.lineWidth=2};
-  const finalStyle=()=>{c.strokeStyle="#222";c.setLineDash([]);c.lineWidth=2.6};
-
-  if(item.kind==="hand"){
-    if(mode==="outline"||mode==="both"){
-      outlineStyle();
-      c.strokeRect(-44,-20,88,92);
-      c.beginPath();c.moveTo(-44,-20);c.lineTo(44,-20);c.moveTo(-44,72);c.lineTo(-78,102);c.stroke();
-    }
-    if(mode==="final"||mode==="both"){
-      finalStyle();c.fillStyle="#f3d5c0";
-      c.beginPath();c.roundRect(-42,-18,84,88,18);c.fill();c.stroke();
-      [-28,-9,10,29].forEach((x,i)=>{
-        const len=i===1?64:i===2?58:i===0?46:38;
-        c.beginPath();c.roundRect(x,-18-len,16,len,8);c.fill();c.stroke();
-      });
-      c.beginPath();c.roundRect(-74,16,36,24,10);c.fill();c.stroke();
-    }
-  }else if(item.kind==="face"){
-    if(mode==="outline"||mode==="both"){
-      outlineStyle();
-      c.beginPath();c.arc(0,-18,68,0,Math.PI*2);c.moveTo(-58,10);c.lineTo(0,86);c.lineTo(58,10);c.moveTo(-72,-18);c.lineTo(72,-18);c.moveTo(0,-92);c.lineTo(0,94);c.stroke();
-    }
-    if(mode==="final"||mode==="both"){
-      finalStyle();c.fillStyle="#f3d5c0";
-      c.beginPath();c.moveTo(0,-84);c.bezierCurveTo(68,-84,72,22,0,84);c.bezierCurveTo(-72,22,-68,-84,0,-84);c.fill();c.stroke();
-      c.fillStyle="#2b1b3d";
-      c.beginPath();c.ellipse(-28,-16,12,6,0,0,7);c.ellipse(28,-16,12,6,0,0,7);c.fill();
-      c.beginPath();c.moveTo(0,-16);c.lineTo(-10,24);c.lineTo(10,24);c.stroke();
-      c.strokeStyle="#b55269";c.beginPath();c.moveTo(-22,52);c.quadraticCurveTo(0,62,22,52);c.stroke();
-    }
-  }else if(item.kind==="form"){
-    if(mode==="outline"||mode==="both"){
-      outlineStyle();
-      c.beginPath();c.moveTo(-64,-34);c.lineTo(0,-72);c.lineTo(64,-34);c.lineTo(64,36);c.lineTo(0,74);c.lineTo(-64,36);c.closePath();c.moveTo(0,-72);c.lineTo(0,74);c.stroke();
-    }
-    if(mode==="final"||mode==="both"){
-      finalStyle();
-      c.fillStyle="#e8d8ff";c.beginPath();c.moveTo(0,-70);c.lineTo(62,-33);c.lineTo(62,35);c.lineTo(0,72);c.closePath();c.fill();c.stroke();
-      c.fillStyle="#cbb2f5";c.beginPath();c.moveTo(-62,-33);c.lineTo(0,-70);c.lineTo(0,72);c.lineTo(-62,35);c.closePath();c.fill();c.stroke();
-    }
-  }else{
-    if(mode==="outline"||mode==="both"){
-      outlineStyle();
-      c.beginPath();c.arc(-28,-16,42,0,7);c.arc(26,-10,48,0,7);c.moveTo(-78,76);c.lineTo(78,76);c.stroke();
-    }
-    if(mode==="final"||mode==="both"){
-      finalStyle();
-      const g=c.createLinearGradient(0,-70,0,80);g.addColorStop(0,"#06d6a0");g.addColorStop(1,"#1d6f5f");
-      c.fillStyle=g;c.beginPath();c.arc(-28,-16,42,0,7);c.arc(26,-10,48,0,7);c.fill();c.stroke();
-      c.fillStyle="#2b1b3d";c.fillRect(-10,-10,20,86);
-    }
-  }
-  c.restore();
-}
-
-const studyPad=$("studyPad");const spc=studyPad.getContext("2d");let spDraw=false;
-function resetStudyPad(){
-  spc.clearRect(0,0,studyPad.width,studyPad.height);
-  spc.fillStyle="#fffdf5";spc.fillRect(0,0,studyPad.width,studyPad.height);
-  if(lvlStep===1)drawStudyArt(studyPad,curLvl,"outline");
-  spc.lineWidth=2.6;spc.lineCap=spc.lineJoin="round";spc.strokeStyle="#222";
-  studyDirty=false;$("lvlMsg").textContent="";
-}
-const spPoint=e=>{const r=studyPad.getBoundingClientRect();return[(e.clientX-r.left)*studyPad.width/r.width,(e.clientY-r.top)*studyPad.height/r.height]};
-studyPad.onpointerdown=e=>{spDraw=true;studyPad.setPointerCapture(e.pointerId);const[x,y]=spPoint(e);spc.beginPath();spc.moveTo(x,y);spc.lineTo(x+.1,y+.1);spc.stroke();studyDirty=true};
-studyPad.onpointermove=e=>{if(!spDraw)return;const[x,y]=spPoint(e);spc.lineTo(x,y);spc.stroke()};
-studyPad.onpointerup=studyPad.onpointercancel=()=>{spDraw=false};
-
-function renderCurriculum(){
-  const unlocked=S.coins>=UNLOCK_COINS || S.levelsDone.length>0;
-  $("currLock").hidden=unlocked;$("currBody").hidden=!unlocked;
-  $("lockCoins").textContent=S.coins;$("hudLevels").textContent=S.levelsDone.length;
-  if(!unlocked)return;
-  $("lvlGrid").innerHTML=LEVELS_20.map((lv,i)=>{
-    const done=S.levelsDone.includes(i);
-    const cls=["lvl-btn"];if(done)cls.push("done");if(i===curLvl)cls.push("cur");
-    return `<button class="${cls.join(" ")}" onclick="selectLevel(${i})" title="${lv.t}">${done?"✓ ":""}L${i+1}</button>`;
-  }).join("");
-  const lv=LEVELS_20[curLvl];
-  $("lvlTitle").textContent=`Level ${curLvl+1}: ${lv.t}`;
-  $("lvlBrief").textContent=lv.b;
-  drawStudyArt($("lvlOutline"),curLvl,"outline");
-  drawStudyArt($("lvlFinal"),curLvl,"final");
-  $("stepPill").textContent=lvlStep===1?"Step 1 of 2 · Outline Construction":"Step 2 of 2 · Final Pass";
-  $("padStageLabel").textContent=lvlStep===1?"Step 1: Trace/build the outline":"Step 2: Draw the final form freehand";
-  $("nextStepBtn").hidden=lvlStep!==1;
-  $("completeLvlBtn").hidden=lvlStep!==2;
-}
-window.selectLevel=i=>{curLvl=i;lvlStep=1;resetStudyPad();renderCurriculum()};
-$("clearStudy").onclick=resetStudyPad;
-$("nextStepBtn").onclick=()=>{
-  if(!studyDirty){$("lvlMsg").textContent="Draw the outline first before moving to Step 2.";return}
-  lvlStep=2;resetStudyPad();renderCurriculum();
-};
-$("completeLvlBtn").onclick=()=>{
-  if(!studyDirty){$("lvlMsg").textContent="Draw the final pass on the pad to finish.";return}
-  if(!S.levelsDone.includes(curLvl))S.levelsDone.push(curLvl);
-  S.coins+=20;
-  keep("levelsDone",S.levelsDone);keep("coins",S.coins);
-  $("lvlMsg").textContent=`Level ${curLvl+1} complete! +20🪙`;
-  if(curLvl<LEVELS_20.length-1)curLvl++;
-  lvlStep=1;resetStudyPad();renderStudio();confetti();
-};
-
-/* ---- 50-day task generator ---- */
-function taskFor(d){
-  const t=T[(d*3)%T.length],obj=objects[(d*5)%objects.length],featured=d%5===0;
-  return {day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,featured,secs:featured?60:(d<=10?60:180),noUndo:featured||(d>40),reward:featured?30:15};
-}
+/* ---- 50-Day Board ---- */
+function taskFor(d){const t=T[(d*3)%T.length],obj=objects[(d*5)%objects.length],featured=d%5===0;return{day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,featured,secs:featured?60:(d<=10?60:180),noUndo:featured||(d>40),reward:featured?30:15}}
 function renderStudio(){
   const d=activeDay,tk=taskFor(d);
-  $("hudDay").textContent=d;$("hudCoins").textContent=S.coins;$("hudCombo").textContent=S.combo;$("hudLevels").textContent=S.levelsDone.length;
-  $("taskDay").textContent=d;
+  $("hudDay").textContent=d;$("hudCoins").textContent=S.coins;$("hudCombo").textContent=S.combo;$("taskDay").textContent=d;
   const done=S.daysDone.includes(d);
-  $("tasks").innerHTML=`
-    <div class="task ${tk.featured?"vip":""} ${done?"done":""}">
-      <strong>${tk.featured?"⭐ Featured Task":"Day "+d+" Task"}</strong><br>
-      ${tk.name} · <i>${tk.obj}</i><br>
-      <small>${tk.secs/60}m${tk.noUndo?" · No-undo":""} · +${tk.reward}🪙</small><br>
-      <button onclick="openTask(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Start task"}</button>
-    </div>
-    <div class="task">
-      <strong>Bonus Warm-Up</strong><br>Any wheel spin or random object<br><small>+10🪙 per stamp</small>
-    </div>`;
-  let g="";
-  for(let i=1;i<=50;i++){
-    const cls=["day-btn"];if(S.daysDone.includes(i))cls.push("done");if(i===d)cls.push("active");if(i%5===0)cls.push("vip");
-    g+=`<button class="${cls.join(" ")}" onclick="selectDay(${i})">${i}</button>`;
-  }
+  $("tasks").innerHTML=`<div class="task ${tk.featured?"vip":""} ${done?"done":""}"><strong>${tk.featured?"⭐ Featured Task":"Day "+d+" Task"}</strong><br>${tk.name} · <i>${tk.obj}</i><br><small>${tk.secs/60}m${tk.noUndo?" · No-undo":""} · +${tk.reward}🪙</small><br><button onclick="openTask(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Start task"}</button></div><div class="task"><strong>Bonus Warm-Up</strong><br>Any wheel spin or random object<br><small>+10🪙 per stamp</small></div>`;
+  let g="";for(let i=1;i<=50;i++){const c=["day-btn"];if(S.daysDone.includes(i))c.push("done");if(i===d)c.push("active");if(i%5===0)c.push("vip");g+=`<button class="${c.join(" ")}" onclick="selectDay(${i})">${i}</button>`}
   $("daysGrid").innerHTML=g;
-  $("shop").innerHTML=SHOP.map(it=>{
-    const own=S.owned.includes(it.id);
-    return `<div class="shop-item ${own?"owned":""}">
-      <div style="font-size:1.4em">${it.icon}</div><strong>${it.name}</strong><br>
-      ${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}
-    </div>`;
-  }).join("");
+  $("shop").innerHTML=SHOP.map(it=>{const own=S.owned.includes(it.id);return`<div class="shop-item ${own?"owned":""}"><div style="font-size:1.4em">${it.icon}</div><strong>${it.name}</strong><br>${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}</div>`}).join("");
   document.body.classList.toggle("lamp",S.owned.includes("lamp"));
-  $("plantDecor").hidden=!S.owned.includes("plant");
-  $("musicBtn").hidden=!S.owned.includes("music");
+  $("plantDecor").hidden=!S.owned.includes("plant");$("musicBtn").hidden=!S.owned.includes("music");
   const entries=Object.entries(S.thumbs).slice(-8);
   $("gallery").innerHTML=entries.length?entries.map(([k,u])=>`<div class="frame" title="${k}"><img src="${u}" alt="${k}"></div>`).join(""):'<div class="frame">Empty</div>';
-  renderCurriculum();
+  $("unlockAcademyBtn").disabled=S.coins<ACADEMY_COST;
 }
 window.selectDay=d=>{activeDay=d;renderStudio()};
-window.openTask=d=>{
-  activeDay=d;const tk=taskFor(d);activeTask=tk;
-  open(tk.idx,tk.featured?"Featured Task: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);
-  $("object").textContent=tk.obj;$("taskBadge").hidden=!tk.featured;
-  setLength(tk.secs);
-  if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}
-};
-window.buy=(id,cost)=>{
-  if(S.coins<cost||S.owned.includes(id))return;
-  S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio();
-};
+window.openTask=d=>{activeDay=d;const tk=taskFor(d);activeTask=tk;open(tk.idx,tk.featured?"Featured Task: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);$("object").textContent=tk.obj;$("taskBadge").hidden=!tk.featured;setLength(tk.secs);if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}};
+window.buy=(id,cost)=>{if(S.coins<cost||S.owned.includes(id))return;S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio()};
 
 /* ---- Ambient Music Box ---- */
-$("musicBtn").onclick=()=>{
-  unlockAudio();if(!audio)return;
-  if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}
-  const o=audio.createOscillator(),g=audio.createGain();
-  o.type="sine";o.frequency.value=220;g.gain.value=0.04;
-  o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
-};
+$("musicBtn").onclick=()=>{unlockAudio();if(!audio)return;if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=220;g.gain.value=.04;o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient"};
 
-/* ---- sharp canvases ---- */
+/* ---- Canvases, Wheel & Passport ---- */
 const DPR=window.devicePixelRatio||1;
 function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
-function drawWheel(){
-  const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;
-  T.forEach((t,i)=>{
-    const s=-Math.PI/2+i*a;
-    c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();
-    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore();
-  });
-}
+function drawWheel(){const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;T.forEach((t,i)=>{const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore()})}
 function drawExample(i,cv=$("example")){
-  const c=setup(cv,320,260),name=T[i].n;
-  let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  c.clearRect(0,0,320,260);
-  c.strokeStyle=c.fillStyle="#222";c.lineWidth=2;c.lineCap="round";
-  const body=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");
-  body.ellipse(145,60,65,18,0,0,Math.PI*2);
+  const c=setup(cv,320,260),name=T[i].n;let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  c.clearRect(0,0,320,260);c.strokeStyle=c.fillStyle="#222";c.lineWidth=2;c.lineCap="round";
+  const body=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");body.ellipse(145,60,65,18,0,0,Math.PI*2);
   const solid=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60 Q145 30 80 60 Z");
   const handle=new Path2D("M207 85 C275 80 268 180 201 175");
-  const outline=()=>{c.stroke(body);c.stroke(handle)};
-  const line=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};
+  const outline=()=>{c.stroke(body);c.stroke(handle)};const line=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};
   const inside=fn=>{c.save();c.clip(solid);fn();c.restore()};
-  if(name=="Hatching"||name=="Cross-hatching"){
-    outline();inside(()=>{c.lineWidth=1.3;
-      for(let x=145;x<300;x+=8)line(x,50,x-55,230);
-      if(name=="Cross-hatching")for(let x=110;x<250;x+=9)line(x,50,x+90,230);
-    });
-  }else if(name=="Pointillism"){
-    for(let k=0;k<6000;k++){
-      const x=75+r()*190,y=42+r()*190;
-      const onBody=c.isPointInPath(solid,x*DPR,y*DPR);
-      c.lineWidth=14;const onHandle=c.isPointInStroke(handle,x*DPR,y*DPR);
-      if(!onBody&&!onHandle)continue;
-      if(r()>(x-60)/190)continue;
-      c.fillStyle=["#2457d6","#e63968","#f08c00"][Math.floor(r()*3)];
-      c.beginPath();c.arc(x,y,1.8,0,7);c.fill();
-    }
-  }else if(name=="Blind contour"){
-    c.beginPath();c.moveTo(95,70);
-    [[130,35],[215,55],[175,85],[88,52],[70,140],[105,215],[190,230],[232,190],[196,62],[255,95],[270,165],[180,160],[215,200]].forEach(p=>c.quadraticCurveTo(p[0]-25*r(),p[1]+25*r(),p[0],p[1]));
-    c.stroke();
-  }else if(name=="Chiaroscuro"){
-    c.fillStyle="#141018";c.fillRect(0,0,320,260);
-    const g=c.createLinearGradient(80,0,210,0);g.addColorStop(0,"#fff6dc");g.addColorStop(.45,"#b59a70");g.addColorStop(1,"#231a20");
-    c.fillStyle=g;c.fill(solid);c.strokeStyle="#6b5a48";c.lineWidth=12;c.stroke(handle);
-    c.fillStyle="#2b2028";c.beginPath();c.ellipse(145,60,60,13,0,0,7);c.fill();
-  }else if(name=="Gesture"){
-    c.lineWidth=2.5;
-    for(let k=0;k<4;k++){c.save();c.translate(r()*10-5,r()*10-5);
-      c.beginPath();c.moveTo(78,55);c.quadraticCurveTo(75,150,98,215);c.moveTo(212,50);c.quadraticCurveTo(215,150,192,220);
-      c.moveTo(75,62);c.quadraticCurveTo(145,30+r()*20,215,62);c.moveTo(85,205);c.quadraticCurveTo(145,245,205,200);c.stroke();c.stroke(handle);c.restore();}
-  }else if(name=="Continuous line"){
-    c.stroke(new Path2D("M20 225 C50 225 100 215 90 205 L80 60 C80 36 210 36 210 60 C210 84 80 84 80 60 C80 36 210 36 210 60 L207 85 C275 80 268 180 201 175 L200 205 C180 228 110 228 90 205 C150 240 240 235 300 225"));
-  }else if(name=="Scribble shading"){
-    outline();inside(()=>{c.lineWidth=1;
-      for(let k=0;k<650;k++){const x=110+Math.sqrt(r())*105,y=45+r()*190;c.beginPath();c.ellipse(x,y,3+r()*9,3+r()*6,r()*3,0,5.5);c.stroke();}
-    });
-  }else if(name=="Negative space"){
-    c.fillStyle="#222";c.fillRect(30,15,260,230);
-    c.fillStyle="#fffdf5";c.fill(solid);c.beginPath();c.ellipse(145,60,65,18,0,0,7);c.fill();
-    c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle);
-  }else if(name=="Silhouette"){
-    c.fill(solid);c.lineWidth=18;c.stroke(handle);
-  }else if(name=="Cross-contour"){
-    outline();inside(()=>{c.lineWidth=1.3;
-      for(let y=85;y<225;y+=18){c.beginPath();c.ellipse(145,y,68,18,0,0,Math.PI);c.stroke();}
-      for(let x=100;x<200;x+=22)line(x,70,145+(x-145)*.85,225);
-    });
-  }else{
-    c.strokeStyle="#9bbcff";c.lineWidth=1;
-    for(let x=40;x<=290;x+=25)line(x,25,x,250);
-    for(let y=25;y<=250;y+=25)line(40,y,290,y);
-    c.strokeStyle="#222";c.lineWidth=2.5;outline();
-  }
+  if(name=="Hatching"||name=="Cross-hatching"){outline();inside(()=>{c.lineWidth=1.3;for(let x=145;x<300;x+=8)line(x,50,x-55,230);if(name=="Cross-hatching")for(let x=110;x<250;x+=9)line(x,50,x+90,230)})}
+  else if(name=="Pointillism"){for(let k=0;k<6000;k++){const x=75+r()*190,y=42+r()*190;if(!c.isPointInPath(solid,x*DPR,y*DPR)&&r()>.2)continue;c.fillStyle=["#2457d6","#e63968","#f08c00"][Math.floor(r()*3)];c.beginPath();c.arc(x,y,1.8,0,7);c.fill()}}
+  else if(name=="Blind contour"){c.beginPath();c.moveTo(95,70);[[130,35],[215,55],[175,85],[88,52],[70,140],[105,215],[190,230],[232,190],[196,62],[255,95],[270,165],[180,160],[215,200]].forEach(p=>c.quadraticCurveTo(p[0]-25*r(),p[1]+25*r(),p[0],p[1]));c.stroke()}
+  else if(name=="Chiaroscuro"){c.fillStyle="#141018";c.fillRect(0,0,320,260);const g=c.createLinearGradient(80,0,210,0);g.addColorStop(0,"#fff6dc");g.addColorStop(.45,"#b59a70");g.addColorStop(1,"#231a20");c.fillStyle=g;c.fill(solid);c.strokeStyle="#6b5a48";c.lineWidth=12;c.stroke(handle)}
+  else if(name=="Gesture"){c.lineWidth=2.5;for(let k=0;k<4;k++){c.save();c.translate(r()*10-5,r()*10-5);c.beginPath();c.moveTo(78,55);c.quadraticCurveTo(75,150,98,215);c.moveTo(212,50);c.quadraticCurveTo(215,150,192,220);c.stroke();c.stroke(handle);c.restore()}}
+  else if(name=="Continuous line"){c.stroke(new Path2D("M20 225 C50 225 100 215 90 205 L80 60 C80 36 210 36 210 60 L207 85 C275 80 268 180 201 175 L200 205 C180 228 110 228 90 205 L300 225"))}
+  else if(name=="Scribble shading"){outline();inside(()=>{c.lineWidth=1;for(let k=0;k<650;k++){const x=110+Math.sqrt(r())*105,y=45+r()*190;c.beginPath();c.ellipse(x,y,3+r()*9,3+r()*6,r()*3,0,5.5);c.stroke()}})}
+  else if(name=="Negative space"){c.fillStyle="#222";c.fillRect(30,15,260,230);c.fillStyle="#fffdf5";c.fill(solid);c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle)}
+  else if(name=="Silhouette"){c.fill(solid);c.lineWidth=18;c.stroke(handle)}
+  else if(name=="Cross-contour"){outline();inside(()=>{c.lineWidth=1.3;for(let y=85;y<225;y+=18){c.beginPath();c.ellipse(145,y,68,18,0,0,Math.PI);c.stroke()}})}
+  else{c.strokeStyle="#9bbcff";c.lineWidth=1;for(let x=40;x<=290;x+=25)line(x,25,x,250);for(let y=25;y<=250;y+=25)line(40,y,290,y);c.strokeStyle="#222";c.lineWidth=2.5;outline()}
 }
-
 const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
-function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];
-  $("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
-
-/* ---- attempt & side-by-side compare ---- */
+function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];$("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
 const pad=$("pad");let pc;
 function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
 const point=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left-pad.clientLeft)*320/pad.clientWidth,(e.clientY-r.top-pad.clientTop)*260/pad.clientHeight]};
@@ -713,138 +553,75 @@ pad.onpointermove=e=>{if(!drawing)return;const[x,y]=point(e);pc.lineTo(x,y);pc.s
 pad.onpointerup=pad.onpointercancel=()=>{if(drawing){drawing=false;compare()}};
 const source=()=>hasPhoto||(hasPad?pad:null);
 function fit(c,img,w,h){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k)}
-function compare(){
-  const src=source();$("compare").hidden=!src;$("stamp").disabled=!src;if(!src)return;
-  drawExample(current,$("ref"));
-  const m=setup($("mine"),320,260);fit(m,src,320,260);
-}
-
-/* ---- lesson ---- */
+function compare(){const src=source();$("compare").hidden=!src;$("stamp").disabled=!src;if(!src)return;drawExample(current,$("ref"));fit(setup($("mine"),320,260),src,320,260)}
 function open(i,boss){
-  clearTimeout(spinT);spinT=null;
-  current=i;const t=T[i];
-  $("lesson").hidden=false;$("taskBadge").hidden=true;
-  $("bossText").hidden=!boss;$("bossText").textContent=boss?"Boss challenge: "+boss:"";
+  clearTimeout(spinT);spinT=null;current=i;const t=T[i];
+  $("lesson").hidden=false;$("taskBadge").hidden=true;$("bossText").hidden=!boss;$("bossText").textContent=boss?"Boss challenge: "+boss:"";
   $("name").textContent=t.n;$("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
-  $("materials").innerHTML=t.m.map(x=>"<li>"+x+"</li>").join("");
-  $("steps").innerHTML=t.s.map(x=>"<li>"+x+"</li>").join("");
-  $("stampMsg").textContent="";
-  hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;$("noUndo").disabled=false;
-  resetPad();setLength(length);drawExample(i);compare();
-  $("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth"});
-  $("name").focus({preventScroll:true});
+  $("materials").innerHTML=t.m.map(x=>"<li>"+x+"</li>").join("");$("steps").innerHTML=t.s.map(x=>"<li>"+x+"</li>").join("");
+  $("stampMsg").textContent="";hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;$("noUndo").disabled=false;
+  resetPad();setLength(length);drawExample(i);compare();$("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth"});$("name").focus({preventScroll:true});
 }
-
-/* ---- passport and card ---- */
 const images={};
 function thumb(n){const u=S.thumbs[n];if(!u)return null;if(!images[u]){const im=new Image();im.onload=drawCard;im.src=u;images[u]=im}return images[u].complete&&images[u].width?images[u]:null}
 const rank=()=>{const p=S.done.length/T.length;return p===1?"Master of Strokes":p>=.5?"Studio Explorer":"Curious Beginner"};
 function drawCard(){
-  const cols=3,rows=Math.ceil(T.length/cols),W=1080,H=380+rows*250;
-  const cv=$("card");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const cols=3,rows=Math.ceil(T.length/cols),W=1080,H=380+rows*250,cv=$("card");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#ffe3b3");g.addColorStop(.5,"#ffc2d6");g.addColorStop(1,"#c9d7ff");x.fillStyle=g;x.fillRect(0,0,W,H);
   const pct=Math.round(S.done.length/T.length*100);
   x.fillStyle="#4b1b9b";x.font="bold 64px sans-serif";x.fillText("Strokes Through Time",60,100);
   x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50",60,170);
-  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+S.levelsDone.length+"/20 levels",60,222);
+  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+streak()+"-day streak",60,222);
   x.fillStyle="#fff";x.fillRect(60,250,960,26);x.fillStyle="#7b2ff7";x.fillRect(60,250,960*pct/100,26);
-  T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);
-    x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);
-    if(got&&im)x.drawImage(im,px+25,py+5,260,195);else{x.fillStyle="#888";x.font="60px sans-serif";x.textAlign="center";x.fillText(got?"✓":"?",px+155,py+120);x.textAlign="left"}
-    x.fillStyle=got?"#065f46":"#666";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText((got?"✓ ":"")+t.n,px+155,py+222);x.textAlign="left"});
+  T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);if(got&&im)x.drawImage(im,px+25,py+5,260,195);else{x.fillStyle="#888";x.font="60px sans-serif";x.textAlign="center";x.fillText(got?"✓":"?",px+155,py+120);x.textAlign="left"}x.fillStyle=got?"#065f46":"#666";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText((got?"✓ ":"")+t.n,px+155,py+222);x.textAlign="left"})
 }
 function passport(){
   $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);
-    b.textContent=(d?"\u2713 ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTask=null;open(i)};$("passport").append(b)});
-  $("bar").max=T.length;$("bar").value=S.done.length;
-  $("count").textContent=S.done.length+" of "+T.length+" stamps. Rank: "+rank();
+  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTask=null;open(i)};$("passport").append(b)});
+  $("bar").max=T.length;$("bar").value=S.done.length;$("count").textContent=S.done.length+" of "+T.length+" stamps. Rank: "+rank();
   $("boss").disabled=S.done.length<3;$("boss").textContent=S.done.length<3?"Boss challenge (3 stamps)":"Boss challenge";
-  stats();renderStudio();drawCard();
+  stats();renderStudio();renderAcademy();drawCard();
 }
-
-/* ---- timer and sound ---- */
 let audio=null;
 function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
 function beep(){if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=660;o.onended=()=>o.disconnect();o.start();o.stop(audio.currentTime+.6)}
 function show(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
 function stop(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);stats()}}
 function setLength(s){stop();s=Math.round(s);if(s>=60)length=s;left=s;$("time").dataset.len=s;show()}
-function confetti(){if(REDUCE)return;document.querySelectorAll(".confetti").forEach(e=>e.remove());
-  for(let i=0;i<20;i++){const s=document.createElement("span");s.className="confetti";s.setAttribute("aria-hidden","true");s.textContent=["🎨","✨","🪙","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
-
-/* ---- controls ---- */
-$("spin").onclick=()=>{
-  if(spinT)return;stop();activeTask=null;
-  let pool=T.map((t,i)=>i).filter(i=>!S.done.includes(T[i].n));
-  if(!pool.length)pool=T.map((t,i)=>i);
-  if(pool.length>1)pool=pool.filter(i=>i!==current);
-  const i=pool[Math.floor(Math.random()*pool.length)],slice=360/T.length;
-  turn+=1440+((360-(i*slice+slice/2)-turn%360)+360)%360;
-  $("wheel").style.transform="rotate("+turn+"deg)";
-  spinT=setTimeout(()=>open(i),REDUCE?100:3100);
-};
+function confetti(){if(REDUCE)return;document.querySelectorAll(".confetti").forEach(e=>e.remove());for(let i=0;i<20;i++){const s=document.createElement("span");s.className="confetti";s.setAttribute("aria-hidden","true");s.textContent=["🎨","✨","🪙","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
+$("spin").onclick=()=>{if(spinT)return;stop();activeTask=null;let pool=T.map((t,i)=>i).filter(i=>!S.done.includes(T[i].n));if(!pool.length)pool=T.map((t,i)=>i);if(pool.length>1)pool=pool.filter(i=>i!==current);const i=pool[Math.floor(Math.random()*pool.length)],slice=360/T.length;turn+=1440+((360-(i*slice+slice/2)-turn%360)+360)%360;$("wheel").style.transform="rotate("+turn+"deg)";spinT=setTimeout(()=>open(i),REDUCE?100:3100)};
 $("daily").onclick=()=>openTask(activeDay);
 const bosses=[["Blind contour","Blind contour with a 1-minute limit",60],["Cross-hatching","Cross-hatch only the negative space",300],["Continuous line","One unbroken line in 1 minute",60],["Silhouette","Gesture first, then fill it as a silhouette",60]];
-let bossNo=0;
-$("boss").onclick=()=>{activeTask=null;const[n,text,secs]=bosses[bossNo++%bosses.length];open(T.findIndex(t=>t.n===n),text);setLength(secs)};
+let bossNo=0;$("boss").onclick=()=>{activeTask=null;const[n,text,secs]=bosses[bossNo++%bosses.length];open(T.findIndex(t=>t.n===n),text);setLength(secs)};
 document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLength(b.dataset.m*60));
-$("start").onclick=()=>{
-  if(timer)return;unlockAudio();if(!left)left=+$("time").dataset.len;show();
-  timer=setInterval(()=>{left--;S.secs++;show();if(!left){stop();$("time").textContent="Time's up!";beep()}},1000);
-};
-$("pause").onclick=stop;
-$("reset").onclick=()=>setLength(+$("time").dataset.len);
+$("start").onclick=()=>{if(timer)return;unlockAudio();if(!left)left=+$("time").dataset.len;show();timer=setInterval(()=>{left--;S.secs++;show();if(!left){stop();$("time").textContent="Time's up!";beep()}},1000)};
+$("pause").onclick=stop;$("reset").onclick=()=>setLength(+$("time").dataset.len);
 $("newObject").onclick=()=>{const rest=objects.filter(o=>o!==$("object").textContent);$("object").textContent=rest[Math.floor(Math.random()*rest.length)]};
 $("wipe").onclick=()=>{resetPad();compare()};
 $("noUndo").onchange=()=>{if($("noUndo").checked&&hasPad){$("wipe").disabled=true;$("noUndo").disabled=true}if(!$("noUndo").checked)$("wipe").disabled=false};
-$("photo").onchange=()=>{
-  const f=$("photo").files[0];if(!f)return;
-  const url=URL.createObjectURL(f),im=new Image(),at=current;
-  im.onload=()=>{URL.revokeObjectURL(url);if(at!==current)return;hasPhoto=im;compare()};
-  im.onerror=()=>{URL.revokeObjectURL(url);warn("That file could not be read as a picture. Try a JPG or PNG.")};
-  im.src=url;
-};
+$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image(),at=current;im.onload=()=>{URL.revokeObjectURL(url);if(at!==current)return;hasPhoto=im;compare()};im.onerror=()=>{URL.revokeObjectURL(url);warn("Could not read image.")};im.src=url};
 $("stamp").onclick=()=>{
   const n=T[current].n,src=source();if(!src)return;
   const t=document.createElement("canvas");t.width=160;t.height=120;const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,src,160,120);
-  S.thumbs[n]=t.toDataURL("image/jpeg",.7);
-  if(!S.done.includes(n))S.done.push(n);
-  if(!S.days.includes(day()))S.days.push(day());
+  S.thumbs[n]=t.toDataURL("image/jpeg",.7);if(!S.done.includes(n))S.done.push(n);if(!S.days.includes(day()))S.days.push(day());
   const o=$("object").textContent;S.objs[o]=(S.objs[o]||0)+1;
-  const earned=(activeTask?activeTask.reward:10)*Math.min(3,S.combo);
-  S.coins+=earned;S.combo=Math.min(5,S.combo+1);
-  if(activeTask&&!S.daysDone.includes(activeTask.day)){
-    S.daysDone.push(activeTask.day);
-    if(activeDay<50)activeDay++;
-  }
+  const earned=(activeTask?activeTask.reward:10)*Math.min(3,S.combo);S.coins+=earned;S.combo=Math.min(5,S.combo+1);
+  if(activeTask&&!S.daysDone.includes(activeTask.day)){S.daysDone.push(activeTask.day);if(activeDay<50)activeDay++}
   const ok=[keep("done",S.done),keep("thumbs",S.thumbs),keep("days",S.days),keep("objs",S.objs),keep("coins",S.coins),keep("combo",S.combo),keep("daysDone",S.daysDone)].every(Boolean);
-  $("stampMsg").textContent="Task complete! +"+earned+"🪙 (Combo x"+S.combo+")"+(ok?"":" — NOT saved.");
-  passport();confetti();
+  $("stampMsg").textContent="Task complete! +"+earned+"🪙 (Combo x"+S.combo+")"+(ok?"":" — NOT saved.");passport();confetti();
 };
-$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, days, and levels?"))return;
-  S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[],levelsDone:[]};
-  Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;curLvl=0;lvlStep=1;resetStudyPad();passport()};
+$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, academy levels, and days?"))return;S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[],academyUnlocked:false,levelsDone:[]};Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;acadLvl=0;acadStep=1;passport()};
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
-let size=load("size",16);
-function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
+let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
 $("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
 function cardFile(){drawCard();const bin=atob($("card").toDataURL("image/png").split(",")[1]);return new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],"art-passport.png",{type:"image/png"})}
 function download(){const url=URL.createObjectURL(cardFile()),a=document.createElement("a");a.href=url;a.download="art-passport.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("save").onclick=()=>{try{download();$("msg").textContent="Card download started."}catch(e){warn("Could not create the card: "+e.message)}};
-$("share").onclick=async()=>{
-  const text="Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps).";
-  const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";
-  try{
-    const file=cardFile();
-    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:text+" "+link});
-    else{download();$("msg").textContent="This browser can't share images, so the card was downloaded."}
-  }catch(e){if(e.name!=="AbortError")warn("Sharing failed. Use Download card instead.")}
-};
+$("save").onclick=()=>{try{download();$("msg").textContent="Card download started."}catch(e){warn("Could not create card.")}};
+$("share").onclick=async()=>{const text="Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps).";const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";try{const file=cardFile();if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:text+" "+link});else{download();$("msg").textContent="Card downloaded."}}catch(e){if(e.name!=="AbortError")warn("Sharing failed.")}};
 
 S=readState();
 if(load("dark",false))document.body.classList.add("dark");
-resize(0);drawWheel();newPigment();resetTimeline();newQuiz();newMedium();resetStudyPad();passport();
+resize(0);drawWheel();newPigment();resetTimeline();newQuiz();newMedium();passport();
 </script>
 </body>
 </html>
