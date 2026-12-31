@@ -25,20 +25,16 @@ button.gold{background:#ffb703;color:#2b1b3d;font-weight:bold}
 progress{width:100%;height:16px;accent-color:#ff5c8a}
 #passport button{background:#eee;color:#444}
 #passport button.done{background:#06d6a0;color:#043}
-textarea{width:100%;font:inherit;border-radius:10px;padding:8px}
 body.dark{background:#17111f;color:#f3eaff}
 body.dark.lamp{background:#24182e}
 body.dark .card{background:#2a2038}
 body.dark h1{color:#c9a4ff}
 .confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.5s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 200px;margin:0;text-align:center}
-.row canvas,#overlay,#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
+#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
 #pad{touch-action:none;cursor:crosshair}#card{max-width:320px}
-label{display:block;margin:6px 0}input[type=range]{width:100%}
-fieldset{border:1px solid #bbb;border-radius:10px;margin:8px 0}fieldset label{display:inline-block;margin-right:14px}
+label{display:block;margin:6px 0}
 .banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:bold}
-/* Cooking Diary HUD & Tickets */
 .hud{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;background:#fffdf5;color:#2b1b3d;padding:10px;border-radius:14px;font-weight:bold;border:2px solid #ffb703;margin:10px 0}
 body.dark .hud{background:#3a2d4d;color:#fff}
 .tickets{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
@@ -56,6 +52,12 @@ body.dark .hud{background:#3a2d4d;color:#fff}
 .shop-grid{display:flex;flex-wrap:wrap;gap:8px}
 .shop-item{flex:1 1 120px;border:2px solid #ddd;border-radius:12px;padding:8px;text-align:center}
 .shop-item.owned{border-color:#06d6a0;background:#e6fcf5;color:#063}
+.arcade-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.swatch{width:64px;height:64px;border-radius:14px;border:3px solid #2b1b3d;margin:auto}
+.flash-grid{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:12px auto}
+.flash-cell{width:64px;height:64px;border-radius:12px;background:#eee;color:#2b1b3d;margin:0;padding:0}
+.flash-cell.lit{background:#ff5c8a;color:#fff}
+.flash-cell.picked{background:#06d6a0;color:#043}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel{transition:none}.confetti{display:none}}
@@ -81,7 +83,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 <p class="banner" id="warn" role="alert" hidden></p>
 <p class="center" id="stats"></p>
 
-<!-- Cooking Diary Order Counter -->
+<!-- 50-Day Order Counter -->
 <div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 style="margin:0">Order Counter — Day <span id="ticketDay">1</span></h2>
@@ -95,20 +97,19 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   </details>
 </div>
 
+<!-- Technique Wheel -->
 <div class="card center">
   <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="560" height="560" role="img" aria-label="Technique wheel"></canvas></div>
   <button id="spin">Spin the wheel</button><button id="daily" class="alt">Today's ticket</button><button id="boss" disabled>Boss challenge (3 stamps)</button>
 </div>
 
+<!-- Lesson & Scratchpad -->
 <div class="card" id="lesson" hidden>
   <p class="banner" id="bossText" hidden></p>
   <h2 id="name" tabindex="-1"></h2>
   <span class="tag" id="level"></span> <span class="tag vip" id="ticketBadge" hidden>VIP ORDER</span>
   <p class="center"><canvas id="example" width="320" height="260" aria-label="Example mug drawing"></canvas><br><small>Simple example of the technique, not a historical artwork</small></p>
   <p id="story"></p>
-  <button id="read" aria-pressed="false">Read aloud</button>
-  <label>Speed <select id="rate"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label>
-  <label>Voice <select id="voice"><option value="">Default</option></select></label>
   <h3>You need</h3><ul id="materials"></ul>
   <h3>Steps</h3><ol id="steps"></ol>
   <p><b>Tip:</b> <span id="tip"></span></p>
@@ -126,37 +127,51 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   <label><input type="checkbox" id="noUndo"> No-undo mode (pen only, no clearing)</label>
   <button id="wipe">Clear pad</button>
   <label>Add a photo <input type="file" id="photo" accept="image/*"></label>
-  <div id="compare" hidden>
-    <div class="row">
-      <figure><canvas id="ref"></canvas><figcaption>Reference mug</figcaption></figure>
-      <figure><canvas id="mine"></canvas><figcaption>Your attempt</figcaption></figure>
-    </div>
-    <h3>Overlay check</h3>
-    <p id="overlayHint">Line your drawing up with the mug to spot proportion drift.</p>
-    <canvas id="overlay" role="img" aria-label="Your attempt laid over the reference mug"></canvas>
-    <label>Opacity <input type="range" id="alpha" min="0" max="100" value="30"></label>
-    <label>Size <input type="range" id="zoom" min="50" max="200" value="100"></label>
-    <label>Left / right <input type="range" id="dx" min="-160" max="160" value="0"></label>
-    <label>Up / down <input type="range" id="dy" min="-130" max="130" value="0"></label>
-    <label><input type="checkbox" id="grid"> Show grid</label>
-    <h3>Self-check</h3>
-    <div id="rubric"></div>
+  <div class="center"><button id="stamp" class="alt" disabled>Serve order &amp; stamp passport</button><p id="stampMsg" role="status"></p></div>
+</div>
+
+<!-- 3 Mini Games -->
+<div class="card center">
+  <h2>Mini-Game Side Counter</h2>
+  <p style="margin:4px 0 10px;font-size:.9em">Quick rounds to earn extra coins for your studio.</p>
+  <div class="arcade-tabs">
+    <button class="gold" data-game="rhythm">1. Rhythm Tap</button>
+    <button class="alt" data-game="color">2. Color Mix</button>
+    <button data-game="flash">3. Memory Flash</button>
   </div>
-  <h3>Reflect</h3>
-  <label for="note">What did your eyes catch that your memory got wrong?</label>
-  <textarea id="note" rows="3"></textarea>
-  <div class="center"><button id="stamp" class="alt" disabled>Serve order & stamp passport</button><p id="stampMsg" role="status"></p></div>
+
+  <div id="game-rhythm">
+    <p>Tap on the beat (every 600ms) for 8 beats.</p>
+    <button id="rhythmStart">Start Beat</button>
+    <button id="rhythmTap" disabled>TAP!</button>
+    <p id="rhythmStatus" role="status"></p>
+  </div>
+
+  <div id="game-color" hidden>
+    <p>Pick the blend that matches the target swatch.</p>
+    <div class="swatch" id="colorTarget"></div>
+    <div id="colorChoices" style="margin-top:10px"></div>
+    <p id="colorStatus" role="status"></p>
+  </div>
+
+  <div id="game-flash" hidden>
+    <p>Watch the lit squares, then repeat them.</p>
+    <button id="flashStart">Show Pattern</button>
+    <div class="flash-grid" id="flashGrid"></div>
+    <p id="flashStatus" role="status"></p>
+  </div>
 </div>
 
 <!-- Cafe Upgrades & Gallery -->
 <div class="card">
-  <h2>Atelier Studio & Upgrades</h2>
-  <p style="font-size:.9em">Spend coins earned from completing orders to upgrade your studio.</p>
+  <h2>Atelier Studio &amp; Upgrades</h2>
+  <p style="font-size:.9em">Spend coins earned from completing orders or mini-games to upgrade your studio.</p>
   <div class="shop-grid" id="shop"></div>
   <h3>Your Wall Gallery <span id="plantDecor" hidden>🌿</span></h3>
   <div class="gallery" id="gallery"></div>
 </div>
 
+<!-- Passport -->
 <div class="card">
   <h2>Art passport</h2>
   <progress id="bar" value="0" aria-label="Passport progress"></progress>
@@ -171,30 +186,18 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 
 <script>
 const T=[
-{n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",
-x:"Hatching builds shadow from lines that run side by side. Printmakers relied on it because an engraved plate cannot hold a soft grey wash. Albrecht Dürer, working in Germany around 1500, became famous for engravings where carefully spaced lines describe fur, fabric, skin and stone. By changing only the spacing and direction, you can make a flat shape feel solid and round."},
-{n:"Cross-hatching",l:"Easy",m:["Fine pen or sharp pencil","Paper"],s:["Outline the object","Add one layer of parallel lines in the shadow","Cross them with a second layer where it is darkest"],tip:"Let ink dry before you cross it.",
-x:"Cross-hatching is hatching with a second set of lines laid across the first. Each new layer makes the area darker, so you can control shade almost like turning a dial. Michelangelo used networks of crossing pen strokes in some drawings to model muscles, a bit like a sculptor cutting stone. Start with few layers, because it is much easier to add darkness than remove it."},
-{n:"Pointillism",l:"Patient",m:["Coloured pens or markers","Paper"],s:["Lightly outline the object","Dot it with two or three colours","Crowd the dots where you want shadow"],tip:"Tap straight down and take your time.",
-x:"Pointillism builds a picture from small separate touches of colour. In the 1880s the French painter Georges Seurat studied ideas about how colours affect each other, then applied paint in tiny dabs. His large painting of people relaxing on the island of La Grande Jatte is the best known example. Seen from a distance, neighbouring dots appear to blend, so your eye does part of the mixing."},
-{n:"Blind contour",l:"Easy",m:["Pen","Paper"],s:["Put the object in front of you","Fix your eyes on its edge","Move pen and eyes together without looking down"],tip:"It should look strange. That means you were looking.",
-x:"Blind contour drawing asks you to watch the object, never your paper, while your hand slowly follows the edges. The art teacher Kimon Nicolaïdes described contour exercises in The Natural Way to Draw, published in 1941. The aim is not a neat picture. It trains you to notice what is really there instead of drawing the simple symbol of a mug that your memory offers."},
-{n:"Chiaroscuro",l:"Medium",m:["Soft pencil, charcoal or black marker","Paper","A lamp"],s:["Shine one lamp from the side","Mark the lit and shadow areas","Darken the shadow and background boldly"],tip:"Half close your eyes to see the big shapes.",
-x:"Chiaroscuro comes from the Italian words for light and dark. It means using strong contrast to make forms feel solid and scenes feel dramatic. Caravaggio, painting in Italy around 1600, often placed brightly lit figures against deep shadow, as though a single beam had entered a dark room. With one lamp and a soft pencil, you can turn an ordinary mug into something theatrical."},
-{n:"Gesture",l:"Easy",m:["Marker or soft pencil","Several sheets of paper"],s:["Look for the main movement or tilt","Sketch the whole object in 30 seconds","Repeat from different angles"],tip:"Move your whole arm, not just your fingers.",
-x:"Gesture drawing captures the energy and main shape of something in a few quick strokes. Artists often use it to warm up, especially when drawing people who cannot hold a pose for long. The sculptor Auguste Rodin made many rapid drawings of moving models, sometimes watching them more than the page. Speed stops you fussing over details and helps you see the whole subject at once."},
-{n:"Continuous line",l:"Easy",m:["Pen","Paper"],s:["Pick a starting point","Draw everything without lifting the pen","Travel back over lines to reach new parts"],tip:"Mistakes stay. Keep moving.",
-x:"A continuous line drawing is made without lifting the pen from the paper. Edges, details and even shadows are connected by one travelling path. Pablo Picasso produced playful drawings of animals and figures this way, showing how much a single line can suggest. Because you cannot stop and erase, you learn to simplify, commit to your choices and accept the wobbles as part of the picture."},
-{n:"Scribble shading",l:"Easy",m:["Ballpoint pen","Paper"],s:["Outline the object loosely","Make small loops in the shadow","Layer more loops in the darkest places"],tip:"Keep your pressure light and relaxed.",
-x:"Scribble shading uses loose, tangled strokes to build form. It can look careless, but the artist still decides where the lines gather and where the paper stays clear. The Swiss artist Alberto Giacometti often drew with many restless, searching lines, going over a head or object again and again. It is a friendly method if you feel nervous, because no single stroke has to be perfect."},
-{n:"Negative space",l:"Medium",m:["Black marker","Paper"],s:["Draw a box around your view","Look at the shapes around the object and inside its handle","Fill those spaces and leave the object blank"],tip:"Forget it is a mug. See only shapes.",
-x:"Negative space is the area around and between objects. Instead of drawing the mug, you draw everything that is not the mug, and the object appears in the blank paper left behind. Betty Edwards helped popularise this kind of exercise in her 1979 book Drawing on the Right Side of the Brain. It can improve proportions because unfamiliar shapes are harder to draw from memory."},
-{n:"Silhouette",l:"Easy",m:["Black marker","Paper"],s:["Turn the object to its most recognisable side","Trace its outer shape lightly","Fill it in completely"],tip:"The handle should stick out clearly.",
-x:"A silhouette is a solid shape that shows a subject through its outline alone. The name comes from Étienne de Silhouette, an eighteenth century French finance minister associated with penny pinching. Cut paper profile portraits were a cheaper choice than painted ones and became very popular before photography. Making one teaches you how much information an edge can carry, with no shading or detail at all."},
-{n:"Cross-contour",l:"Medium",m:["Pen or pencil","Paper"],s:["Outline the object","Imagine stripes wrapped around it","Draw curves that follow the surface"],tip:"Curves near the rim should echo its oval.",
-x:"Cross-contour lines travel across the surface of a form instead of only around its outside edge. Imagine rubber bands wrapped around a mug, or the lines on a map showing hills. The British sculptor Henry Moore used curving lines like these in drawings to describe the volume of figures. Even without shading, well placed curves can make a flat outline feel round and hollow."},
-{n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a printed photo, or use your photo editor","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square, not the whole object.",
-x:"The grid method divides a view into squares so you can copy one small part at a time. Renaissance artists explored devices like this to study proportion and perspective, and a woodcut by Albrecht Dürer shows an artist looking through a squared screen. Painters also use grids to enlarge small sketches. It is not cheating. It is a measuring tool that teaches careful looking."}
+{n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",x:"Hatching builds shadow from lines that run side by side. Printmakers relied on it because an engraved plate cannot hold a soft grey wash."},
+{n:"Cross-hatching",l:"Easy",m:["Fine pen or sharp pencil","Paper"],s:["Outline the object","Add one layer of parallel lines in the shadow","Cross them with a second layer where it is darkest"],tip:"Let ink dry before you cross it.",x:"Cross-hatching is hatching with a second set of lines laid across the first for deeper value control."},
+{n:"Pointillism",l:"Patient",m:["Coloured pens or markers","Paper"],s:["Lightly outline the object","Dot it with two or three colours","Crowd the dots where you want shadow"],tip:"Tap straight down and take your time.",x:"Pointillism builds a picture from small separate touches of colour that blend optically from a distance."},
+{n:"Blind contour",l:"Easy",m:["Pen","Paper"],s:["Put the object in front of you","Fix your eyes on its edge","Move pen and eyes together without looking down"],tip:"It should look strange. That means you were looking.",x:"Blind contour trains your eyes to track real edges instead of drawing a memorized symbol."},
+{n:"Chiaroscuro",l:"Medium",m:["Soft pencil, charcoal or black marker","Paper","A lamp"],s:["Shine one lamp from the side","Mark the lit and shadow areas","Darken the shadow and background boldly"],tip:"Half close your eyes to see the big shapes.",x:"Chiaroscuro uses strong contrast between light and dark to make forms feel solid."},
+{n:"Gesture",l:"Easy",m:["Marker or soft pencil","Several sheets of paper"],s:["Look for the main movement or tilt","Sketch the whole object in 30 seconds","Repeat from different angles"],tip:"Move your whole arm, not just your fingers.",x:"Gesture drawing captures movement and main proportions in fast, loose strokes."},
+{n:"Continuous line",l:"Easy",m:["Pen","Paper"],s:["Pick a starting point","Draw everything without lifting the pen","Travel back over lines to reach new parts"],tip:"Mistakes stay. Keep moving.",x:"Continuous line connects edges and details into one unbroken path without erasing."},
+{n:"Scribble shading",l:"Easy",m:["Ballpoint pen","Paper"],s:["Outline the object loosely","Make small loops in the shadow","Layer more loops in the darkest places"],tip:"Keep your pressure light and relaxed.",x:"Scribble shading builds tone from overlapping loops and searching strokes."},
+{n:"Negative space",l:"Medium",m:["Black marker","Paper"],s:["Draw a box around your view","Look at the shapes around the object and inside its handle","Fill those spaces and leave the object blank"],tip:"Forget it is a mug. See only shapes.",x:"Negative space focuses on the background and cutouts around a subject to check proportions."},
+{n:"Silhouette",l:"Easy",m:["Black marker","Paper"],s:["Turn the object to its most recognisable side","Trace its outer shape lightly","Fill it in completely"],tip:"The handle should stick out clearly.",x:"A silhouette tests whether an outer contour alone reads clearly."},
+{n:"Cross-contour",l:"Medium",m:["Pen or pencil","Paper"],s:["Outline the object","Imagine stripes wrapped around it","Draw curves that follow the surface"],tip:"Curves near the rim should echo its oval.",x:"Cross-contour lines wrap across a surface to show depth and curvature."},
+{n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a printed photo, or use your photo editor","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square, not the whole object.",x:"The grid method breaks a reference into small squares to train accurate placement."}
 ];
 const SEASONS=[
   {name:"Prep Counter",desc:"Days 1–10: Fast eyes & loose wrists.",pool:["Blind contour","Gesture","Continuous line"]},
@@ -212,7 +215,7 @@ const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
 const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let demo=false,activeDay=1,activeTicket=null,ambientOsc=null;
+let demo=false,activeDay=1,activeTicket=null,ambientOsc=null,audio=null;
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch(e){return d}};
 const keep=(k,v)=>{if(demo)return true;try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
@@ -222,17 +225,19 @@ const readState=()=>({
   notes:load("notes",{}),thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),objs:load("objs",{}),
   coins:load("coins",0),combo:load("combo",1),daysDone:load("daysDone",[]),owned:load("owned",[])
 });
+function awardCoins(base,label){
+  const earned=base*Math.min(3,S.combo);
+  S.coins+=earned;S.combo=Math.min(5,S.combo+1);
+  keep("coins",S.coins);keep("combo",S.combo);
+  renderStudio();drawCard();
+  if(label)label.textContent="+"+earned+"🪙 (Combo x"+S.combo+")";
+}
 
 /* ---- 50-day ticket generator ---- */
 function seasonFor(d){return SEASONS[Math.min(4,Math.floor((d-1)/10))]}
 function ticketFor(d){
-  const s=seasonFor(d);
-  const name=s.pool[(d*3)%s.pool.length];
-  const obj=objects[(d*5)%objects.length];
-  const vip=d%5===0;
-  const secs=vip?60:(d<=10?60:180);
-  const noUndo=vip||(d>40);
-  return {day:d,name,idx:T.findIndex(t=>t.n===name),obj,vip,secs,noUndo,reward:vip?30:15};
+  const s=seasonFor(d),name=s.pool[(d*3)%s.pool.length],obj=objects[(d*5)%objects.length],vip=d%5===0;
+  return {day:d,name,idx:T.findIndex(t=>t.n===name),obj,vip,secs:vip?60:(d<=10?60:180),noUndo:vip||d>40,reward:vip?30:15};
 }
 function renderStudio(){
   const d=activeDay,s=seasonFor(d),tk=ticketFor(d);
@@ -246,30 +251,20 @@ function renderStudio(){
       <small>${tk.secs/60}m${tk.noUndo?" · No-undo":""} · +${tk.reward}🪙</small><br>
       <button onclick="openTicket(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Take order"}</button>
     </div>
-    <div class="ticket">
-      <strong>Bonus Warm-Up</strong><br>
-      Any wheel spin or random object<br>
-      <small>+10🪙 per stamp</small>
-    </div>`;
+    <div class="ticket"><strong>Bonus Warm-Up</strong><br>Any wheel spin<br><small>+10🪙 per stamp</small></div>`;
   let g="";
   for(let i=1;i<=50;i++){
     const cls=["day-btn"];if(S.daysDone.includes(i))cls.push("done");if(i===d)cls.push("active");if(i%5===0)cls.push("vip");
     g+=`<button class="${cls.join(" ")}" onclick="selectDay(${i})">${i}</button>`;
   }
   $("daysGrid").innerHTML=g;
-  // Shop
   $("shop").innerHTML=SHOP.map(it=>{
     const own=S.owned.includes(it.id);
-    return `<div class="shop-item ${own?"owned":""}">
-      <div style="font-size:1.4em">${it.icon}</div>
-      <strong>${it.name}</strong><br>
-      ${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}
-    </div>`;
+    return `<div class="shop-item ${own?"owned":""}"><div style="font-size:1.4em">${it.icon}</div><strong>${it.name}</strong><br>${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}</div>`;
   }).join("");
   document.body.classList.toggle("lamp",S.owned.includes("lamp"));
   $("plantDecor").hidden=!S.owned.includes("plant");
   $("musicBtn").hidden=!S.owned.includes("music");
-  // Gallery wall (last 8 sketches)
   const entries=Object.entries(S.thumbs).slice(-8);
   $("gallery").innerHTML=entries.length?entries.map(([k,u])=>`<div class="frame" title="${k}"><img src="${u}" alt="${k}"></div>`).join(""):'<div class="frame">Empty</div>';
 }
@@ -281,21 +276,85 @@ window.openTicket=d=>{
   setLength(demo?10:tk.secs);
   if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}
 };
-window.buy=(id,cost)=>{
-  if(S.coins<cost||S.owned.includes(id))return;
-  S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio();
-};
+window.buy=(id,cost)=>{if(S.coins<cost||S.owned.includes(id))return;S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio()};
 
-/* ---- Ambient Music Box (Web Audio) ---- */
+/* ---- Audio ---- */
+function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
+function beep(freq=660,dur=.12){if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=freq;o.onended=()=>o.disconnect();o.start();o.stop(audio.currentTime+dur)}
 $("musicBtn").onclick=()=>{
   unlockAudio();if(!audio)return;
   if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}
-  const o=audio.createOscillator(),g=audio.createGain();
-  o.type="sine";o.frequency.value=220;g.gain.value=0.04;
-  o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
+  const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=220;g.gain.value=0.04;o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
 };
 
-/* ---- sharp canvases ---- */
+/* ---- 3 Mini Games ---- */
+document.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{
+  ["rhythm","color","flash"].forEach(g=>$("game-"+g).hidden=g!==b.dataset.game);
+  if(b.dataset.game==="color")initColorGame();
+  if(b.dataset.game==="flash")initFlashGame();
+});
+
+// 1. Rhythm Tap
+let beatTimer=null,beatCount=0,taps=0;
+$("rhythmStart").onclick=()=>{
+  unlockAudio();clearInterval(beatTimer);beatCount=0;taps=0;
+  $("rhythmTap").disabled=false;$("rhythmStatus").textContent="Listen to the pulse...";
+  beatTimer=setInterval(()=>{
+    beatCount++;beep(beatCount%4===1?880:520,.08);
+    $("rhythmStatus").textContent="Beat "+beatCount+"/8";
+    if(beatCount>=8){
+      clearInterval(beatTimer);$("rhythmTap").disabled=true;
+      if(taps>=5){awardCoins(12,$("rhythmStatus"));$("rhythmStatus").textContent="Nice groove! "+taps+"/8 taps · +"+(12*Math.min(3,S.combo))+"🪙"}
+      else $("rhythmStatus").textContent="Only "+taps+"/8 taps — try again.";
+    }
+  },600);
+};
+$("rhythmTap").onclick=()=>{taps++;beep(440,.06)};
+
+// 2. Color Mix
+let targetHex="";
+function initColorGame(){
+  const base=[[255,92,138],[255,183,3],[6,214,160],[76,201,240]];
+  const pick=()=>base[Math.floor(Math.random()*base.length)];
+  const mix=(a,b)=>[Math.round((a[0]+b[0])/2),Math.round((a[1]+b[1])/2),Math.round((a[2]+b[2])/2)];
+  const a=pick(),b=pick(),t=mix(a,b);
+  targetHex="rgb("+t.join(",")+")";
+  $("colorTarget").style.background=targetHex;
+  const opts=[targetHex,"rgb("+a.join(",")+")","rgb("+b.join(",")+")","rgb(123,47,247)"].sort(()=>Math.random()-.5);
+  $("colorChoices").innerHTML=opts.map(c=>`<button style="background:${c};color:#fff;text-shadow:0 1px 2px #000" onclick="guessColor('${c}')">${c}</button>`).join("");
+  $("colorStatus").textContent="";
+}
+window.guessColor=c=>{
+  if(c===targetHex){awardCoins(10,$("colorStatus"));$("colorStatus").textContent="Exact match! +"+(10*Math.min(3,S.combo))+"🪙"}
+  else $("colorStatus").textContent="Not quite — try another blend.";
+  setTimeout(initColorGame,900);
+};
+
+// 3. Memory Flash
+let flashSeq=[],flashInput=[],flashLocked=false;
+function initFlashGame(){
+  $("flashGrid").innerHTML=Array.from({length:9},(_,i)=>`<button class="flash-cell" id="fc${i}" onclick="tapFlash(${i})">${i+1}</button>`).join("");
+  $("flashStatus").textContent="";
+}
+$("flashStart").onclick=()=>{
+  if(flashLocked)return;flashLocked=true;flashInput=[];
+  flashSeq=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5).slice(0,3);
+  $("flashStatus").textContent="Memorize...";
+  flashSeq.forEach((idx,i)=>setTimeout(()=>$("fc"+idx).classList.add("lit"),i*450));
+  setTimeout(()=>{flashSeq.forEach(idx=>$("fc"+idx).classList.remove("lit"));flashLocked=false;$("flashStatus").textContent="Your turn (3 tiles)."},flashSeq.length*450+350);
+};
+window.tapFlash=i=>{
+  if(flashLocked||!flashSeq.length)return;
+  flashInput.push(i);$("fc"+i).classList.add("picked");
+  if(flashInput.length===flashSeq.length){
+    const ok=flashSeq.every((v,idx)=>flashInput.includes(v));
+    if(ok){awardCoins(15,$("flashStatus"));$("flashStatus").textContent="Sharp memory! +"+(15*Math.min(3,S.combo))+"🪙"}
+    else $("flashStatus").textContent="Missed one — hit Show Pattern.";
+    flashSeq=[];setTimeout(initFlashGame,900);
+  }
+};
+
+/* ---- Canvas & Wheel ---- */
 const DPR=window.devicePixelRatio||1;
 function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
 function drawWheel(){
@@ -309,119 +368,43 @@ function drawWheel(){
 function drawExample(i,cv=$("example")){
   const c=setup(cv,320,260),name=T[i].n;
   let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  c.clearRect(0,0,320,260);
-  c.strokeStyle=c.fillStyle="#222";c.lineWidth=2;c.lineCap="round";
+  c.clearRect(0,0,320,260);c.strokeStyle=c.fillStyle="#222";c.lineWidth=2;c.lineCap="round";
   const body=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");
   body.ellipse(145,60,65,18,0,0,Math.PI*2);
   const solid=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60 Q145 30 80 60 Z");
   const handle=new Path2D("M207 85 C275 80 268 180 201 175");
   const outline=()=>{c.stroke(body);c.stroke(handle)};
-  const line=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};
-  const inside=fn=>{c.save();c.clip(solid);fn();c.restore()};
-  if(name=="Hatching"||name=="Cross-hatching"){
-    outline();inside(()=>{c.lineWidth=1.3;
-      for(let x=145;x<300;x+=8)line(x,50,x-55,230);
-      if(name=="Cross-hatching")for(let x=110;x<250;x+=9)line(x,50,x+90,230);
-    });
-  }else if(name=="Pointillism"){
-    for(let k=0;k<6000;k++){
-      const x=75+r()*190,y=42+r()*190;
-      const onBody=c.isPointInPath(solid,x*DPR,y*DPR);
-      c.lineWidth=14;const onHandle=c.isPointInStroke(handle,x*DPR,y*DPR);
-      if(!onBody&&!onHandle)continue;
-      if(r()>(x-60)/190)continue;
-      c.fillStyle=["#2457d6","#e63968","#f08c00"][Math.floor(r()*3)];
-      c.beginPath();c.arc(x,y,1.8,0,7);c.fill();
-    }
-  }else if(name=="Blind contour"){
-    c.beginPath();c.moveTo(95,70);
-    [[130,35],[215,55],[175,85],[88,52],[70,140],[105,215],[190,230],[232,190],[196,62],[255,95],[270,165],[180,160],[215,200]].forEach(p=>c.quadraticCurveTo(p[0]-25*r(),p[1]+25*r(),p[0],p[1]));
-    c.stroke();
-  }else if(name=="Chiaroscuro"){
-    c.fillStyle="#141018";c.fillRect(0,0,320,260);
-    const g=c.createLinearGradient(80,0,210,0);g.addColorStop(0,"#fff6dc");g.addColorStop(.45,"#b59a70");g.addColorStop(1,"#231a20");
-    c.fillStyle=g;c.fill(solid);c.strokeStyle="#6b5a48";c.lineWidth=12;c.stroke(handle);
-    c.fillStyle="#2b2028";c.beginPath();c.ellipse(145,60,60,13,0,0,7);c.fill();
-  }else if(name=="Gesture"){
-    c.lineWidth=2.5;
-    for(let k=0;k<4;k++){c.save();c.translate(r()*10-5,r()*10-5);
-      c.beginPath();c.moveTo(78,55);c.quadraticCurveTo(75,150,98,215);c.moveTo(212,50);c.quadraticCurveTo(215,150,192,220);
-      c.moveTo(75,62);c.quadraticCurveTo(145,30+r()*20,215,62);c.moveTo(85,205);c.quadraticCurveTo(145,245,205,200);c.stroke();c.stroke(handle);c.restore();}
-  }else if(name=="Continuous line"){
-    c.stroke(new Path2D("M20 225 C50 225 100 215 90 205 L80 60 C80 36 210 36 210 60 C210 84 80 84 80 60 C80 36 210 36 210 60 L207 85 C275 80 268 180 201 175 L200 205 C180 228 110 228 90 205 C150 240 240 235 300 225"));
-  }else if(name=="Scribble shading"){
-    outline();inside(()=>{c.lineWidth=1;
-      for(let k=0;k<650;k++){const x=110+Math.sqrt(r())*105,y=45+r()*190;c.beginPath();c.ellipse(x,y,3+r()*9,3+r()*6,r()*3,0,5.5);c.stroke();}
-    });
-  }else if(name=="Negative space"){
-    c.fillStyle="#222";c.fillRect(30,15,260,230);
-    c.fillStyle="#fffdf5";c.fill(solid);c.beginPath();c.ellipse(145,60,65,18,0,0,7);c.fill();
-    c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle);
-  }else if(name=="Silhouette"){
-    c.fill(solid);c.lineWidth=18;c.stroke(handle);
-  }else if(name=="Cross-contour"){
-    outline();inside(()=>{c.lineWidth=1.3;
-      for(let y=85;y<225;y+=18){c.beginPath();c.ellipse(145,y,68,18,0,0,Math.PI);c.stroke();}
-      for(let x=100;x<200;x+=22)line(x,70,145+(x-145)*.85,225);
-    });
-  }else{
-    c.strokeStyle="#9bbcff";c.lineWidth=1;
-    for(let x=40;x<=290;x+=25)line(x,25,x,250);
-    for(let y=25;y<=250;y+=25)line(40,y,290,y);
-    c.strokeStyle="#222";c.lineWidth=2.5;outline();
-  }
+  if(name=="Silhouette"){c.fill(solid);c.lineWidth=18;c.stroke(handle)}
+  else if(name=="Negative space"){c.fillStyle="#222";c.fillRect(30,15,260,230);c.fillStyle="#fffdf5";c.fill(solid);c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle)}
+  else{outline();c.save();c.clip(solid);c.lineWidth=1.2;for(let k=0;k<120;k++){const x=80+r()*130,y=60+r()*150;c.beginPath();c.moveTo(x,y);c.lineTo(x+18,y+12);c.stroke()}c.restore()}
 }
-
 const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
-function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];
-  $("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
+function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];$("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
 
-/* ---- attempt ---- */
+/* ---- Scratchpad ---- */
 const pad=$("pad");let pc;
 function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
 const point=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left-pad.clientLeft)*320/pad.clientWidth,(e.clientY-r.top-pad.clientTop)*260/pad.clientHeight]};
-pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);const[x,y]=point(e);pc.beginPath();pc.moveTo(x,y);pc.lineTo(x+.1,y+.1);pc.stroke();hasPad=true;if($("noUndo").checked)$("wipe").disabled=true};
+pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);const[x,y]=point(e);pc.beginPath();pc.moveTo(x,y);pc.lineTo(x+.1,y+.1);pc.stroke();hasPad=true;if($("noUndo").checked)$("wipe").disabled=true;$("stamp").disabled=false};
 pad.onpointermove=e=>{if(!drawing)return;const[x,y]=point(e);pc.lineTo(x,y);pc.stroke()};
-pad.onpointerup=pad.onpointercancel=()=>{if(drawing){drawing=false;compare()}};
+pad.onpointerup=pad.onpointercancel=()=>{drawing=false};
 const source=()=>hasPhoto||(hasPad?pad:null);
-function fit(c,img,w,h,z=1,dx=0,dy=0){const k=Math.min(w/img.width,h/img.height)*z;c.drawImage(img,(w-img.width*k)/2+dx,(h-img.height*k)/2+dy,img.width*k,img.height*k)}
-function compare(){
-  const src=source();$("compare").hidden=!src;checkReady();if(!src)return;
-  drawExample(current,$("ref"));
-  const m=setup($("mine"),320,260);fit(m,src,320,260);overlay();
-}
-function overlay(){
-  const src=source();if(!src)return;
-  const o=setup($("overlay"),320,260);
-  const isMug=$("object").textContent==="a mug";
-  $("overlayHint").textContent=isMug?"Line your drawing up with the mug to spot proportion drift.":"Mug silhouette guide (optional — you chose "+$("object").textContent+").";
-  o.strokeStyle="#222";o.lineWidth=2;o.stroke(new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60 M80 60 A65 18 0 1 0 210 60 A65 18 0 1 0 80 60 M207 85 C275 80 268 180 201 175"));
-  o.globalAlpha=$("alpha").value/100;fit(o,src,320,260,$("zoom").value/100,+$("dx").value,+$("dy").value);o.globalAlpha=1;
-  if($("grid").checked){o.strokeStyle="#2f6bff88";o.lineWidth=1;o.beginPath();for(let x=40;x<320;x+=40){o.moveTo(x,0);o.lineTo(x,260)}for(let y=40;y<260;y+=40){o.moveTo(0,y);o.lineTo(320,y)}o.stroke()}
-}
-const checks=t=>["I followed the "+t.n.toLowerCase()+" constraint.","I looked at the object more than at my memory of it.","I can name one thing that differs from the reference."];
-function buildRubric(){$("rubric").innerHTML=checks(T[current]).map((q,i)=>"<fieldset><legend>"+q+'</legend><label><input type="radio" name="q'+i+'"> Yes</label><label><input type="radio" name="q'+i+'"> Not yet</label></fieldset>').join("")}
-function checkReady(){$("stamp").disabled=!(source()&&$("rubric").querySelectorAll("input:checked").length===3)}
+function fit(c,img,w,h){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k)}
 
-/* ---- lesson ---- */
+/* ---- Lesson & Passport ---- */
 function open(i,boss){
-  clearTimeout(spinT);spinT=null;stopSpeech();
-  current=i;const t=T[i];
-  $("lesson").hidden=false;$("ticketBadge").hidden=true;
+  clearTimeout(spinT);spinT=null;current=i;const t=T[i];
+  $("lesson").hidden=false;$("ticketBadge").hidden=true;$("stamp").disabled=true;
   $("bossText").hidden=!boss;$("bossText").textContent=boss?"Boss challenge: "+boss:"";
   $("name").textContent=t.n;$("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
   $("materials").innerHTML=t.m.map(x=>"<li>"+x+"</li>").join("");
   $("steps").innerHTML=t.s.map(x=>"<li>"+x+"</li>").join("");
-  $("note").value=S.notes[t.n]||"";$("stampMsg").textContent="";
-  hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;$("noUndo").disabled=false;
-  $("alpha").value=30;$("zoom").value=100;$("dx").value=0;$("dy").value=0;$("grid").checked=false;
-  resetPad();buildRubric();setLength(demo?10:length);drawExample(i);compare();
-  $("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth"});
-  $("name").focus({preventScroll:true});
+  $("stampMsg").textContent="";hasPhoto=null;$("photo").value="";
+  $("wipe").disabled=false;$("noUndo").checked=false;$("noUndo").disabled=false;
+  resetPad();setLength(demo?10:length);drawExample(i);
+  $("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth"});$("name").focus({preventScroll:true});
 }
-
-/* ---- passport and card ---- */
 const images={};
 function thumb(n){const u=S.thumbs[n];if(!u)return null;if(!images[u]){const im=new Image();im.onload=drawCard;im.src=u;images[u]=im}return images[u].complete&&images[u].width?images[u]:null}
 const rank=()=>{const p=S.done.length/T.length;return p===1?"Master of Strokes":p>=.5?"Studio Explorer":"Curious Beginner"};
@@ -432,85 +415,48 @@ function drawCard(){
   const pct=Math.round(S.done.length/T.length*100);
   x.fillStyle="#4b1b9b";x.font="bold 64px sans-serif";x.fillText("Strokes Through Time",60,100);
   x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50",60,170);
-  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+streak()+"-day streak",60,222);
+  x.font="30px sans-serif";x.fillText(S.done.length+"/"+T.length+" stamps · "+S.coins+" coins · "+streak()+"-day streak",60,222);
   x.fillStyle="#fff";x.fillRect(60,250,960,26);x.fillStyle="#7b2ff7";x.fillRect(60,250,960*pct/100,26);
   T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);
     x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);
     if(got&&im)x.drawImage(im,px+25,py+5,260,195);else{x.fillStyle="#888";x.font="60px sans-serif";x.textAlign="center";x.fillText(got?"✓":"?",px+155,py+120);x.textAlign="left"}
     x.fillStyle=got?"#065f46":"#666";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText((got?"✓ ":"")+t.n,px+155,py+222);x.textAlign="left"});
-  if(demo){x.fillStyle="#c1121f";x.font="bold 40px sans-serif";x.fillText("DEMO: sample data",60,H-25)}
 }
 function passport(){
   $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);
-    b.textContent=(d?"\u2713 ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTicket=null;open(i)};$("passport").append(b)});
+  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTicket=null;open(i)};$("passport").append(b)});
   $("bar").max=T.length;$("bar").value=S.done.length;
   $("count").textContent=S.done.length+" of "+T.length+" stamps. Rank: "+rank();
   $("boss").disabled=S.done.length<3;$("boss").textContent=S.done.length<3?"Boss challenge (3 stamps)":"Boss challenge";
   stats();renderStudio();drawCard();
 }
 
-/* ---- timer and sound ---- */
-let audio=null;
-function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
-function beep(){if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=660;o.onended=()=>o.disconnect();o.start();o.stop(audio.currentTime+.6)}
+/* ---- Timer & Controls ---- */
 function show(){$("time").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
 function stop(){if(timer){clearInterval(timer);timer=null;keep("secs",S.secs);stats()}}
 function setLength(s){stop();s=Math.round(s);if(s>=60)length=s;left=s;$("time").dataset.len=s;show()}
-function confetti(){if(REDUCE)return;document.querySelectorAll(".confetti").forEach(e=>e.remove());
-  for(let i=0;i<20;i++){const s=document.createElement("span");s.className="confetti";s.setAttribute("aria-hidden","true");s.textContent=["🎨","✨","🪙","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
+function confetti(){if(REDUCE)return;document.querySelectorAll(".confetti").forEach(e=>e.remove());for(let i=0;i<20;i++){const s=document.createElement("span");s.className="confetti";s.textContent=["🎨","✨","🪙","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
 
-/* ---- speech ---- */
-const synth=window.speechSynthesis;let speaking=null;
-function speechUI(on){$("read").textContent=on?"Stop reading":"Read aloud";$("read").setAttribute("aria-pressed",on)}
-function stopSpeech(){speaking=null;if(synth)synth.cancel();speechUI(false)}
-function voices(){const keepV=$("voice").value;$("voice").length=1;synth.getVoices().filter(v=>v.lang.startsWith("en")).forEach(v=>$("voice").add(new Option(v.name,v.name)));$("voice").value=keepV}
-if(synth){voices();synth.onvoiceschanged=voices}else{$("read").disabled=true;$("read").textContent="Read aloud not supported"}
-$("read").onclick=()=>{
-  if(speaking){stopSpeech();return}
-  const u=new SpeechSynthesisUtterance(T[current].x);u.rate=+$("rate").value;
-  const v=synth.getVoices().find(v=>v.name===$("voice").value);if(v)u.voice=v;
-  u.onend=u.onerror=()=>{if(speaking===u){speaking=null;speechUI(false)}};
-  speaking=u;speechUI(true);synth.speak(u);
-};
-$("rate").onchange=$("voice").onchange=()=>{if(speaking)stopSpeech()};
-addEventListener("pagehide",()=>{stop();stopSpeech()});
-
-/* ---- controls ---- */
 $("spin").onclick=()=>{
   if(spinT)return;stop();activeTicket=null;
-  let pool=T.map((t,i)=>i).filter(i=>!S.done.includes(T[i].n));
-  if(!pool.length)pool=T.map((t,i)=>i);
-  if(pool.length>1)pool=pool.filter(i=>i!==current);
+  let pool=T.map((_,i)=>i).filter(i=>!S.done.includes(T[i].n));
+  if(!pool.length)pool=T.map((_,i)=>i);
   const i=pool[Math.floor(Math.random()*pool.length)],slice=360/T.length;
   turn+=1440+((360-(i*slice+slice/2)-turn%360)+360)%360;
   $("wheel").style.transform="rotate("+turn+"deg)";
   spinT=setTimeout(()=>open(i),REDUCE?100:3100);
 };
 $("daily").onclick=()=>openTicket(activeDay);
-const bosses=[["Blind contour","Blind contour with a 1-minute limit",60],["Cross-hatching","Cross-hatch only the negative space",300],["Continuous line","One unbroken line in 1 minute",60],["Silhouette","Gesture first, then fill it as a silhouette",60]];
+const bosses=[["Blind contour","1-minute blind contour",60],["Cross-hatching","5-minute cross-hatching",300],["Continuous line","1-minute continuous line",60],["Silhouette","1-minute silhouette",60]];
 let bossNo=0;
 $("boss").onclick=()=>{activeTicket=null;const[n,text,secs]=bosses[bossNo++%bosses.length];open(T.findIndex(t=>t.n===n),text);setLength(demo?10:secs)};
 document.querySelectorAll(".len").forEach(b=>b.onclick=()=>setLength(b.dataset.m*60));
-$("start").onclick=()=>{
-  if(timer)return;unlockAudio();if(!left)left=+$("time").dataset.len;show();
-  timer=setInterval(()=>{left--;S.secs++;show();if(!left){stop();$("time").textContent="Time's up!";beep()}},1000);
-};
-$("pause").onclick=stop;
-$("reset").onclick=()=>setLength(+$("time").dataset.len);
-$("newObject").onclick=()=>{const rest=objects.filter(o=>o!==$("object").textContent);$("object").textContent=rest[Math.floor(Math.random()*rest.length)];overlay()};
-$("wipe").onclick=()=>{resetPad();compare()};
+$("start").onclick=()=>{if(timer)return;unlockAudio();if(!left)left=+$("time").dataset.len;show();timer=setInterval(()=>{left--;S.secs++;show();if(!left){stop();$("time").textContent="Time's up!";beep(660,.6)}},1000)};
+$("pause").onclick=stop;$("reset").onclick=()=>setLength(+$("time").dataset.len);
+$("newObject").onclick=()=>{const rest=objects.filter(o=>o!==$("object").textContent);$("object").textContent=rest[Math.floor(Math.random()*rest.length)]};
+$("wipe").onclick=resetPad;
 $("noUndo").onchange=()=>{if($("noUndo").checked&&hasPad){$("wipe").disabled=true;$("noUndo").disabled=true}if(!$("noUndo").checked)$("wipe").disabled=false};
-$("photo").onchange=()=>{
-  const f=$("photo").files[0];if(!f)return;
-  const url=URL.createObjectURL(f),im=new Image(),at=current;
-  im.onload=()=>{URL.revokeObjectURL(url);if(at!==current)return;hasPhoto=im;compare()};
-  im.onerror=()=>{URL.revokeObjectURL(url);warn("That file could not be read as a picture. Try a JPG or PNG.")};
-  im.src=url;
-};
-["alpha","zoom","dx","dy","grid"].forEach(id=>$(id).oninput=overlay);
-$("rubric").onchange=checkReady;
-$("note").oninput=()=>{S.notes[T[current].n]=$("note").value;keep("notes",S.notes)};
+$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);hasPhoto=im;$("stamp").disabled=false};im.src=url};
 $("stamp").onclick=()=>{
   const n=T[current].n,src=source();if(!src)return;
   const t=document.createElement("canvas");t.width=160;t.height=120;const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,src,160,120);
@@ -518,22 +464,16 @@ $("stamp").onclick=()=>{
   if(!S.done.includes(n))S.done.push(n);
   if(!S.days.includes(day()))S.days.push(day());
   const o=$("object").textContent;S.objs[o]=(S.objs[o]||0)+1;
-  // Cooking Diary reward logic
   const earned=(activeTicket?activeTicket.reward:10)*Math.min(3,S.combo);
   S.coins+=earned;S.combo=Math.min(5,S.combo+1);
-  if(activeTicket&&!S.daysDone.includes(activeTicket.day)){
-    S.daysDone.push(activeTicket.day);
-    if(activeDay<50)activeDay++;
-  }
-  const ok=[keep("done",S.done),keep("thumbs",S.thumbs),keep("days",S.days),keep("objs",S.objs),keep("coins",S.coins),keep("combo",S.combo),keep("daysDone",S.daysDone)].every(Boolean);
-  $("stampMsg").textContent=(demo?"Demo: ":"")+"Order served! +"+earned+"🪙 (Combo x"+S.combo+")" + (ok||demo?"":" — NOT saved.");
+  if(activeTicket&&!S.daysDone.includes(activeTicket.day)){S.daysDone.push(activeTicket.day);if(activeDay<50)activeDay++}
+  keep("done",S.done);keep("thumbs",S.thumbs);keep("days",S.days);keep("objs",S.objs);keep("coins",S.coins);keep("combo",S.combo);keep("daysDone",S.daysDone);
+  $("stampMsg").textContent="Order served! +"+earned+"🪙 (Combo x"+S.combo+")";
   passport();confetti();
 };
-$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, days and notes?"))return;
-  S={done:[],notes:{},thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[]};
-  Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;$("note").value="";passport()};
+$("clear").onclick=()=>{if(!confirm("Clear all progress?"))return;S={done:[],notes:{},thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[]};Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;passport()};
 $("demo").onclick=()=>{
-  stop();clearTimeout(spinT);spinT=null;stopSpeech();demo=!demo;
+  stop();demo=!demo;
   if(demo){
     S={done:[],notes:{},thumbs:{},days:[day()],secs:1440,objs:{"a mug":8},coins:85,combo:3,daysDone:[1,2,3,4,5],owned:["lamp","plant"]};
     const t=document.createElement("canvas"),s=document.createElement("canvas");t.width=160;t.height=120;
@@ -544,24 +484,13 @@ $("demo").onclick=()=>{
   $("demoBanner").hidden=!demo;$("lesson").hidden=true;passport();
 };
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
-let size=load("size",16);
-function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
+let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
 $("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
 function cardFile(){drawCard();const bin=atob($("card").toDataURL("image/png").split(",")[1]);return new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],"art-passport.png",{type:"image/png"})}
 function download(){const url=URL.createObjectURL(cardFile()),a=document.createElement("a");a.href=url;a.download="art-passport.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("save").onclick=()=>{try{download();$("msg").textContent="Card download started."}catch(e){warn("Could not create the card: "+e.message)}};
-$("share").onclick=async()=>{
-  const text=(demo?"[Demo] ":"")+"Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps).";
-  const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";
-  try{
-    const file=cardFile();
-    if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:text+" "+link});
-    else{download();$("msg").textContent="This browser can't share images, so the card was downloaded. Attach it to your message."}
-  }catch(e){if(e.name!=="AbortError")warn("Sharing failed. Use Download card instead.")}
-};
-S=readState();
-if(load("dark",false))document.body.classList.add("dark");
-resize(0);drawWheel();passport();
+$("save").onclick=download;
+$("share").onclick=async()=>{const file=cardFile();if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:"Day "+activeDay+"/50 · "+S.coins+"🪙"});else download()};
+S=readState();if(load("dark",false))document.body.classList.add("dark");resize(0);drawWheel();initColorGame();initFlashGame();passport();
 </script>
 </body>
 </html>
