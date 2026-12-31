@@ -67,6 +67,18 @@ body.dark .hud{background:#3a2d4d;color:#fff}
 .tl-item:hover{background:#f3eaff}
 .fact-box{background:#fffdf5;color:#2b1b3d;border-left:4px solid #7b2ff7;border-radius:8px;padding:10px;margin:8px 0;font-size:.92em}
 body.dark .fact-box{background:#3a2d4d;color:#f3eaff}
+/* 20-Level Atelier Curriculum */
+.lock-box{background:#fff9db;color:#3a2c00;border:2px solid #ffb703;border-radius:14px;padding:14px;text-align:center}
+body.dark .lock-box{background:#3a2d4d;color:#ffe066}
+.levels-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.lvl-btn{margin:0;padding:8px 4px;border-radius:10px;font-size:.82em;background:#eee;color:#444}
+.lvl-btn.done{background:#06d6a0;color:#043;font-weight:bold}
+.lvl-btn.active{background:#7b2ff7;color:#fff;font-weight:bold}
+.lvl-btn:disabled{background:#dcd6e6;color:#7a728a}
+.spec-sheet{background:#fffdf5;color:#2b1b3d;border:2px solid #7b2ff7;border-radius:12px;padding:12px;margin-top:10px}
+body.dark .spec-sheet{background:#352847;color:#f3eaff}
+.spec-sheet ul{margin:6px 0 10px;padding-left:20px}
+.spec-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel{transition:none}.confetti{display:none}}
@@ -85,6 +97,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   <span>Day <span id="hudDay">1</span>/50</span>
   <span>🪙 <span id="hudCoins">0</span></span>
   <span>🔥 Combo x<span id="hudCombo">1</span></span>
+  <span>📐 Lvl <span id="hudLvl">0</span>/20</span>
 </div>
 
 <p class="banner" id="warn" role="alert" hidden></p>
@@ -101,6 +114,43 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <summary style="cursor:pointer;font-weight:bold">50-Day Challenge Map (click any day)</summary>
     <div class="days-grid" id="daysGrid"></div>
   </details>
+</div>
+
+<!-- 20-Level Serious Drafting & Painting Curriculum (Coin-Gated) -->
+<div class="card" id="curriculumCard">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+    <h2 style="margin:0">Drafting & Painting Manual (20 Levels)</h2>
+    <span class="tag" id="currStatus">Locked · 60🪙</span>
+  </div>
+  <p style="margin:6px 0 10px;font-size:.9em">Construction specs, ratios, and failure checks—no video fluff. Unlocks once you collect <strong>60 coins</strong>.</p>
+
+  <div class="lock-box" id="currLock">
+    <strong>Vault Locked</strong><br>
+    Earn <span id="coinsNeeded">60</span> more 🪙 from tasks or side-games to open the 20-level manual.
+    <div style="margin-top:8px"><progress id="unlockBar" value="0" max="60"></progress></div>
+  </div>
+
+  <div id="currBody" hidden>
+    <div class="levels-grid" id="levelsGrid"></div>
+    <div class="spec-sheet" id="specSheet">
+      <div class="spec-meta">
+        <span class="tag" id="specTrack"></span>
+        <span class="tag vip" id="specFormula"></span>
+      </div>
+      <h3 id="specTitle" style="margin:4px 0"></h3>
+      <p id="specAim" style="margin:4px 0 8px"></p>
+      <strong>Key Landmarks & Ratios</strong>
+      <ul id="specRatios"></ul>
+      <strong>Drill</strong>
+      <p id="specDrill" style="margin:4px 0 8px"></p>
+      <strong>Common Failure</strong>
+      <p id="specTrap" style="margin:4px 0 10px"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="gold" id="completeLevelBtn">Mark Level Complete (+15🪙)</button>
+        <span id="currMsg" role="status" style="font-weight:bold"></span>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- 4 Mini-Games Arcade -->
@@ -255,6 +305,30 @@ x:"Cross-contour lines travel across a form's surface. British sculptor Henry Mo
 x:"The grid method divides a view into squares to study proportion. Albrecht Dürer illustrated artists looking through squared screens."}
 ];
 
+const CURRICULUM=[
+  {lvl:1,track:"Form",formula:"Box + Axis",title:"Primitive Volumes in Space",aim:"Build cylinders, spheres, and boxes from a center axis before touching contours.",ratios:["Box foreshortening: rear edge shorter than front","Ellipse minor axis always perpendicular to center line"],drill:"Draw 12 rotated boxes and 8 cylinders on one sheet without erasing.",trap:"Drawing a flat oval first and guessing the handle."},
+  {lvl:2,track:"Form",formula:"Value Scale",title:"Five-Step Value Separation",aim:"Separate shadow mass from light mass early so edges stay quiet.",ratios:["1 white paper, 1 highlight, 2 midtones, 1 core shadow, 1 dark accent"],drill:"Paint or shade 5 adjacent swatches with zero overlap bleed.",trap:"Over-rendering midtones before locking the darkest dark."},
+  {lvl:3,track:"Form",formula:"Terminator",title:"Core Shadow & Cast Edge",aim:"Control edge hardness based on light physics, not habit.",ratios:["Core shadow: soft/feathered","Cast shadow: crisper near contact, softer farther away"],drill:"Shade one sphere with a lamp at 45 degrees; keep reflected light below midtone.",trap:"Making reflected light brighter than the lit side."},
+  {lvl:4,track:"Perspective",formula:"Horizon",title:"1-Point & 2-Point Sightlines",aim:"Measure convergence angles using a pencil plumb/tilt check.",ratios:["Vanishing points sit on eye level","Parallel ground planes converge to the same point"],drill:"Place a chair or desk corner; plot 3 receding edges before drawing walls.",trap:"Tilting vertical walls to fake depth."},
+  {lvl:5,track:"Perspective",formula:"Subdivide",title:"Halving & Mirroring Planes",aim:"Duplicate widths and centers in perspective without eyeballing.",ratios:["Diagonals of a perspective rectangle intersect at its true center"],drill:"Draw a window frame or tiled floor in 2-point perspective using diagonals.",trap:"Making far tiles equal in depth to near tiles."},
+  {lvl:6,track:"Hands",formula:"Mitten Block",title:"Palm Wedge & Knuckle Arc",aim:"Treat the hand as a tilted wedge plus finger ribbons before drawing skin folds.",ratios:["Palm length roughly equals middle finger length","Knuckle line curves along an arc, not a straight ruler"],drill:"10 sixty-second palm-wedge + arc studies from your own hand.",trap:"Drawing five separate sausages glued to a flat rectangle."},
+  {lvl:7,track:"Hands",formula:"3-Segment",title:"Phalanges & Webbing Rhythm",aim:"Track finger taper and staggered crease heights.",ratios:["Base-to-PIP is longest; PIP-to-DIP shorter; DIP-to-tip shortest","Index/ring/pinky webs step down progressively"],drill:"Draw 6 bent index-and-thumb pinches showing the crease stagger.",trap:"Aligning all finger creases horizontally."},
+  {lvl:8,track:"Hands",formula:"Thenar",title:"Thumb Cone & Wrist Lock",aim:"Anchor the thumb muscle mass into the radial side of the palm.",ratios:["Thumb sweeps out from the lower-outer third of the palm","Wrist has a subtle pinch at the carpal tunnel"],drill:"Draw 6 open-palm silhouettes focusing strictly on the thumb sweep.",trap:"Attaching the thumb high near the index knuckle."},
+  {lvl:9,track:"Heads",formula:"Cranium Ball",title:"Brow Line & Center Plane",aim:"Wrap a center-line curve over a sphere so facial features turn with the skull.",ratios:["Eyes sit near vertical midpoint of head","Brow-to-nose-base ≈ nose-base-to-chin"],drill:"12 rotated skull/sphere heads with brow and center wraps only.",trap:"Placing eyes at the top third like cartoon masks."},
+  {lvl:10,track:"Heads",formula:"Jaw Hinge",title:"Temporal Plane & Chin Wedge",aim:"Connect temple, cheekbone, and jaw angle as planes.",ratios:["Ear sits between brow line and nose base, tilted with jaw angle"],drill:"Draw 8 three-quarter head blocks showing ear-to-jaw alignment.",trap:"Rounding the jaw into a detached U-shape."},
+  {lvl:11,track:"Features",formula:"Orb Socket",title:"Eye Ball Inside Cavity",aim:"Construct upper/lower lids over a sphere, never as almond stickers.",ratios:["Tear duct sits slightly lower than outer corner","Upper lid overlaps lower lid slightly"],drill:"6 close-up eye sockets from above and below angles.",trap:"Drawing a full dark circle for the iris with zero lid overlap."},
+  {lvl:12,track:"Features",formula:"Trap + Wings",title:"Nose Wedge & Nostril Tilt",aim:"Read the nose as a bridge plane, tip ball, and two shadowed alae.",ratios:["Nostril wings sit roughly between inner eye corners"],drill:"8 noses from 3/4 view using only 3 tonal planes.",trap:"Outlining every nostril with hard dark lines."},
+  {lvl:13,track:"Features",formula:"Cylinder Arc",title:"Mouth Wrap & Lip Planes",aim:"Follow the cylindrical curve of the teeth before shaping lips.",ratios:["Mouth corners align near pupil centers","Upper lip usually darker than lower lip"],drill:"8 mouths in slight smile and neutral angles.",trap:"Drawing a flat straight line between the lips."},
+  {lvl:14,track:"Drapery",formula:"Anchor Points",title:"Tension & Gravity Folds",aim:"Trace folds from where fabric is pulled or pinned to where it hangs.",ratios:["Pipe folds hang vertically; spiral folds twist around limbs"],drill:"Sketch a shirt draped over a chair back using 5 lines max per fold.",trap:"Adding random zig-zag lines across flat cloth."},
+  {lvl:15,track:"Composition",formula:"Notan",title:"Two-Value Thumbnailing",aim:"Test readability at postage-stamp size using pure dark and light.",ratios:["Keep 60–70% of frame in one dominant value family"],drill:"6 tiny 2-value thumbnails of the same room or still life.",trap:"Detailing a weak silhouette before fixing big shapes."},
+  {lvl:16,track:"Painting",formula:"Opaque → Thin",title:"Fat-Over-Lean & Edge Control",aim:"Manage paint body and drying/blending behavior deliberately.",ratios:["Work big bristle/flat brushes first; reserve small rounds for focal accents"],drill:"Paint 3 apples: one hard-edged, one lost-and-found, one atmospheric.",trap:"Poking the whole painting with a tiny liner brush too early."},
+  {lvl:17,track:"Painting",formula:"Temperature",title:"Warm vs. Cool Shift",aim:"Pair value with temperature contrast instead of darkening with black.",ratios:["Common studio rule: warm light / cool shadow (or reverse in colored light)"],drill:"Mix a 3-step hue ladder using complements instead of black.",trap:"Turning shadows chalky grey with straight white."},
+  {lvl:18,track:"Painting",formula:"Chroma",title:"Saturation Anchors",aim:"Desaturate backgrounds so focal hues actually sing.",ratios:["High chroma = focal point; muted chroma = receding space"],drill:"Paint one bright mug against a neutralized, low-chroma background.",trap:"Using maximum-tube saturation on every object."},
+  {lvl:19,track:"Integration",formula:"Sight-Size",title:"Proportion Calibration",aim:"Verify angles and negative-space ratios before committing ink or paint.",ratios:["Check vertical plumb lines between top, middle, and bottom landmarks"],drill:"Full hand-and-mug study: 5 min block-in, 10 min planes, 5 min edges.",trap:"Chasing likeness in eyes before fixing skull tilt."},
+  {lvl:20,track:"Integration",formula:"Master Study",title:"Unassisted Synthesis",aim:"Combine structure, value mass, edge hierarchy, and temperature in one piece.",ratios:["10% block-in · 50% value/color mass · 40% edges & calibration"],drill:"Complete one timed study (hand, portrait, or still life) and archive it in your passport.",trap:"Restarting mid-study instead of correcting the ratio."}
+];
+
+const UNLOCK_COINS=60;
 const SHOP=[
   {id:"lamp",name:"Warm Cafe Lamp",cost:20,icon:"💡"},
   {id:"plant",name:"Atelier Plant",cost:35,icon:"🌿"},
@@ -293,7 +367,7 @@ const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
 const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let activeDay=1,activeTask=null,ambientOsc=null;
+let activeDay=1,activeTask=null,activeLvl=1,ambientOsc=null;
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch(e){return d}};
 const keep=(k,v)=>{try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
@@ -301,8 +375,66 @@ let S,current=0,turn=0,length=300,left=300,timer=null,spinT=null,hasPad=false,ha
 const readState=()=>({
   done:load("done",[]).filter(n=>T.some(t=>t.n===n)),
   thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),objs:load("objs",{}),
-  coins:load("coins",0),combo:load("combo",1),daysDone:load("daysDone",[]),owned:load("owned",[])
+  coins:load("coins",0),combo:load("combo",1),daysDone:load("daysDone",[]),owned:load("owned",[]),
+  lvlsDone:load("lvlsDone",[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=20)
 });
+
+/* ---- 20-Level Atelier Curriculum ---- */
+function highestUnlockedLvl(){
+  let max=1;
+  while(max<=20&&S.lvlsDone.includes(max))max++;
+  return Math.min(20,max);
+}
+function renderCurriculum(){
+  const unlocked=S.coins>=UNLOCK_COINS;
+  $("hudLvl").textContent=S.lvlsDone.length;
+  $("currStatus").textContent=unlocked?S.lvlsDone.length+"/20 cleared":"Locked · "+UNLOCK_COINS+"🪙";
+  $("currLock").hidden=unlocked;
+  $("currBody").hidden=!unlocked;
+  if(!unlocked){
+    $("unlockBar").value=Math.min(UNLOCK_COINS,S.coins);
+    $("coinsNeeded").textContent=Math.max(0,UNLOCK_COINS-S.coins);
+    return;
+  }
+  const maxPlayable=highestUnlockedLvl();
+  if(activeLvl>maxPlayable)activeLvl=maxPlayable;
+  $("levelsGrid").innerHTML=CURRICULUM.map(c=>{
+    const done=S.lvlsDone.includes(c.lvl);
+    const canOpen=done||c.lvl<=maxPlayable;
+    const cls=["lvl-btn"];
+    if(done)cls.push("done");
+    if(c.lvl===activeLvl)cls.push("active");
+    return `<button class="${cls.join(" ")}" ${canOpen?"":"disabled"} onclick="selectLvl(${c.lvl})">L${c.lvl}</button>`;
+  }).join("");
+  const item=CURRICULUM[activeLvl-1];
+  $("specTrack").textContent=item.track;
+  $("specFormula").textContent=item.formula;
+  $("specTitle").textContent="Level "+item.lvl+": "+item.title;
+  $("specAim").textContent=item.aim;
+  $("specRatios").innerHTML=item.ratios.map(r=>"<li>"+r+"</li>").join("");
+  $("specDrill").textContent=item.drill;
+  $("specTrap").textContent=item.trap;
+  const already=S.lvlsDone.includes(item.lvl);
+  $("completeLevelBtn").textContent=already?"Level Cleared (Replay)":"Mark Level Complete (+15🪙)";
+  $("currMsg").textContent="";
+}
+window.selectLvl=lvl=>{activeLvl=lvl;renderCurriculum()};
+$("completeLevelBtn").onclick=()=>{
+  if(S.coins<UNLOCK_COINS)return;
+  const already=S.lvlsDone.includes(activeLvl);
+  if(!already){
+    S.lvlsDone.push(activeLvl);
+    S.coins+=15;
+    keep("lvlsDone",S.lvlsDone);
+    keep("coins",S.coins);
+    if(activeLvl<20)activeLvl++;
+    $("currMsg").textContent="Level cleared! +15🪙";
+    confetti();
+  }else{
+    $("currMsg").textContent="Already recorded.";
+  }
+  renderStudio();
+};
 
 /* ---- Mini-Games ---- */
 window.showGame=(id,btn)=>{
@@ -433,6 +565,7 @@ function renderStudio(){
   $("musicBtn").hidden=!S.owned.includes("music");
   const entries=Object.entries(S.thumbs).slice(-8);
   $("gallery").innerHTML=entries.length?entries.map(([k,u])=>`<div class="frame" title="${k}"><img src="${u}" alt="${k}"></div>`).join(""):'<div class="frame">Empty</div>';
+  renderCurriculum();
 }
 window.selectDay=d=>{activeDay=d;renderStudio()};
 window.openTask=d=>{
@@ -579,7 +712,7 @@ function drawCard(){
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#ffe3b3");g.addColorStop(.5,"#ffc2d6");g.addColorStop(1,"#c9d7ff");x.fillStyle=g;x.fillRect(0,0,W,H);
   const pct=Math.round(S.done.length/T.length*100);
   x.fillStyle="#4b1b9b";x.font="bold 64px sans-serif";x.fillText("Strokes Through Time",60,100);
-  x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50",60,170);
+  x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50 · Lvl "+S.lvlsDone.length+"/20",60,170);
   x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+streak()+"-day streak",60,222);
   x.fillStyle="#fff";x.fillRect(60,250,960,26);x.fillStyle="#7b2ff7";x.fillRect(60,250,960*pct/100,26);
   T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);
@@ -656,9 +789,9 @@ $("stamp").onclick=()=>{
   $("stampMsg").textContent="Task complete! +"+earned+"🪙 (Combo x"+S.combo+")"+(ok?"":" — NOT saved.");
   passport();confetti();
 };
-$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, and days?"))return;
-  S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[]};
-  Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;passport()};
+$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, levels, and days?"))return;
+  S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[],lvlsDone:[]};
+  Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;activeLvl=1;passport()};
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
 let size=load("size",16);
 function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
@@ -667,7 +800,7 @@ function cardFile(){drawCard();const bin=atob($("card").toDataURL("image/png").s
 function download(){const url=URL.createObjectURL(cardFile()),a=document.createElement("a");a.href=url;a.download="art-passport.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $("save").onclick=()=>{try{download();$("msg").textContent="Card download started."}catch(e){warn("Could not create the card: "+e.message)}};
 $("share").onclick=async()=>{
-  const text="Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps).";
+  const text="Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps, "+S.lvlsDone.length+"/20 manual).";
   const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";
   try{
     const file=cardFile();
