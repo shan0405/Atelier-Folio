@@ -79,6 +79,7 @@ body.dark .lock-box{background:#3a2d4d;color:#ffe066}
 body.dark .spec-sheet{background:#352847;color:#f3eaff}
 .spec-sheet ul{margin:6px 0 10px;padding-left:20px}
 .spec-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#specDiagram{display:block;width:100%;max-width:340px;height:auto;margin:8px auto;background:#fffdf5;border:2px solid #ffb703;border-radius:10px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel{transition:none}.confetti{display:none}}
@@ -122,7 +123,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <h2 style="margin:0">Drafting & Painting Manual (20 Levels)</h2>
     <span class="tag" id="currStatus">Locked · 60🪙</span>
   </div>
-  <p style="margin:6px 0 10px;font-size:.9em">Construction specs, ratios, and failure checks—no video fluff. Unlocks once you collect <strong>60 coins</strong>.</p>
+  <p style="margin:6px 0 10px;font-size:.9em">Construction specs, diagrams, ratios, and failure checks—no video fluff. Unlocks once you collect <strong>60 coins</strong>.</p>
 
   <div class="lock-box" id="currLock">
     <strong>Vault Locked</strong><br>
@@ -138,6 +139,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
         <span class="tag vip" id="specFormula"></span>
       </div>
       <h3 id="specTitle" style="margin:4px 0"></h3>
+      <canvas id="specDiagram" width="340" height="190" aria-label="Level construction diagram"></canvas>
       <p id="specAim" style="margin:4px 0 8px"></p>
       <strong>Key Landmarks & Ratios</strong>
       <ul id="specRatios"></ul>
@@ -379,6 +381,80 @@ const readState=()=>({
   lvlsDone:load("lvlsDone",[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=20)
 });
 
+/* ---- sharp canvases ---- */
+const DPR=window.devicePixelRatio||1;
+function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
+
+/* ---- Manual Sample Diagrams ---- */
+function drawLevelDiagram(item){
+  const c=setup($("specDiagram"),340,190);
+  c.clearRect(0,0,340,190);
+  c.strokeStyle="#2b1b3d";c.fillStyle="#2b1b3d";c.lineWidth=2;c.lineCap="round";c.lineJoin="round";
+
+  if(item.track==="Form"){
+    c.save();c.setLineDash([4,4]);c.strokeStyle="#7b2ff7";
+    c.beginPath();c.moveTo(95,22);c.lineTo(95,168);c.moveTo(240,22);c.lineTo(240,168);c.stroke();c.restore();
+    c.strokeRect(55,48,80,96);
+    c.beginPath();c.ellipse(95,48,40,12,0,0,Math.PI*2);c.stroke();
+    const g=c.createRadialGradient(225,78,12,240,96,54);
+    g.addColorStop(0,"#fffdf5");g.addColorStop(.65,"#c9d7ff");g.addColorStop(1,"#5b4b7a");
+    c.fillStyle=g;c.beginPath();c.arc(240,96,46,0,Math.PI*2);c.fill();c.stroke();
+    if(item.lvl===2){
+      for(let i=0;i<5;i++){c.fillStyle=["#fffdf5","#e5dcf5","#b7a4d6","#7b5ea7","#3a235c"][i];c.fillRect(42+i*52,162,48,16);c.strokeRect(42+i*52,162,48,16)}
+    }
+  }else if(item.track==="Perspective"){
+    c.strokeStyle="#ff5c8a";c.beginPath();c.moveTo(15,95);c.lineTo(325,95);c.stroke();
+    c.strokeStyle="#7b2ff7";
+    [[110,95],[230,95]].forEach(([vx,vy])=>{
+      c.beginPath();c.arc(vx,vy,4,0,Math.PI*2);c.fill();
+      [[40,165],[170,175],[300,165],[50,35],[290,35]].forEach(([x,y])=>{c.beginPath();c.moveTo(vx,vy);c.lineTo(x,y);c.stroke()});
+    });
+    c.strokeStyle="#2b1b3d";c.strokeRect(128,68,84,56);
+  }else if(item.track==="Hands"){
+    c.strokeStyle="#7b2ff7";c.beginPath();c.arc(165,98,52,Math.PI*1.15,Math.PI*1.85);c.stroke();
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;
+    c.beginPath();c.moveTo(118,108);c.lineTo(212,96);c.lineTo(202,152);c.lineTo(128,158);c.closePath();c.stroke();
+    [128,150,172,194].forEach((x,i)=>{
+      const h=46-i*6;c.beginPath();c.moveTo(x,104-i*3);c.lineTo(x+4,104-i*3-h);c.stroke();
+    });
+    c.beginPath();c.moveTo(118,128);c.quadraticCurveTo(82,134,74,102);c.stroke();
+  }else if(item.track==="Heads"){
+    c.beginPath();c.arc(170,84,48,0,Math.PI*2);c.stroke();
+    c.beginPath();c.moveTo(122,84);c.lineTo(132,146);c.lineTo(170,168);c.lineTo(208,146);c.lineTo(218,84);c.stroke();
+    c.strokeStyle="#ff5c8a";c.beginPath();c.moveTo(116,96);c.lineTo(224,96);c.moveTo(170,26);c.quadraticCurveTo(182,96,170,172);c.stroke();
+  }else if(item.track==="Features"){
+    if(item.lvl===11){
+      c.beginPath();c.moveTo(75,98);c.quadraticCurveTo(170,40,265,98);c.quadraticCurveTo(170,156,75,98);c.stroke();
+      c.beginPath();c.arc(170,98,28,0,Math.PI*2);c.stroke();c.beginPath();c.arc(170,98,11,0,Math.PI*2);c.fill();
+    }else if(item.lvl===12){
+      c.beginPath();c.moveTo(170,32);c.lineTo(142,124);c.lineTo(198,124);c.closePath();c.stroke();
+      c.beginPath();c.ellipse(144,132,18,10,-.2,0,Math.PI*2);c.ellipse(196,132,18,10,.2,0,Math.PI*2);c.stroke();
+    }else{
+      c.beginPath();c.moveTo(85,102);c.quadraticCurveTo(170,64,255,102);c.quadraticCurveTo(170,148,85,102);c.moveTo(85,102);c.quadraticCurveTo(170,114,255,102);c.stroke();
+    }
+  }else if(item.track==="Drapery"){
+    c.beginPath();c.moveTo(95,24);c.lineTo(245,24);c.stroke();
+    [110,145,180,215].forEach((x,i)=>{
+      c.beginPath();c.moveTo(x,24);c.bezierCurveTo(x-16,74,x+18,118,x-6,168);c.stroke();
+      if(i<3){c.fillStyle=i%2?"#e5dcf5":"#fffdf5";c.fillRect(x+2,30,26,120)}
+    });
+  }else if(item.track==="Composition"){
+    for(let i=0;i<3;i++){
+      const x=34+i*102;
+      c.fillStyle="#2b1b3d";c.fillRect(x,34,86,120);
+      c.fillStyle="#fffdf5";c.beginPath();c.arc(x+43,88,24+i*4,0,Math.PI*2);c.fill();
+      c.strokeStyle="#7b2ff7";c.strokeRect(x,34,86,120);
+    }
+  }else if(item.track==="Painting"){
+    const stops=["#2b1b3d","#5b4b7a","#9e7bb5","#e0a96d","#ffe3b3"];
+    stops.forEach((col,i)=>{c.fillStyle=col;c.fillRect(36+i*54,48,50,94);c.strokeRect(36+i*54,48,50,94)});
+  }else{
+    c.strokeStyle="#7b2ff7";c.strokeRect(65,30,210,130);
+    c.beginPath();c.moveTo(170,30);c.lineTo(170,160);c.moveTo(65,95);c.lineTo(275,95);c.stroke();
+    c.strokeStyle="#2b1b3d";c.beginPath();c.arc(170,95,42,0,Math.PI*2);c.stroke();
+  }
+}
+
 /* ---- 20-Level Atelier Curriculum ---- */
 function highestUnlockedLvl(){
   let max=1;
@@ -410,6 +486,7 @@ function renderCurriculum(){
   $("specTrack").textContent=item.track;
   $("specFormula").textContent=item.formula;
   $("specTitle").textContent="Level "+item.lvl+": "+item.title;
+  drawLevelDiagram(item);
   $("specAim").textContent=item.aim;
   $("specRatios").innerHTML=item.ratios.map(r=>"<li>"+r+"</li>").join("");
   $("specDrill").textContent=item.drill;
@@ -589,9 +666,6 @@ $("musicBtn").onclick=()=>{
   o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
 };
 
-/* ---- sharp canvases ---- */
-const DPR=window.devicePixelRatio||1;
-function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
 function drawWheel(){
   const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;
   T.forEach((t,i)=>{
