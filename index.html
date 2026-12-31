@@ -32,8 +32,8 @@ body.dark h1{color:#c9a4ff}
 .confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.5s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 200px;margin:0;text-align:center}
-.row canvas,#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
-#pad{touch-action:none;cursor:crosshair}#card{max-width:320px}
+.row canvas,#pad,#card,.study-pad{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
+#pad,.study-pad{touch-action:none;cursor:crosshair}#card{max-width:320px}
 label{display:block;margin:6px 0}input[type=range]{width:100%}
 .banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:bold}
 /* HUD & Daily Board */
@@ -67,22 +67,17 @@ body.dark .hud{background:#3a2d4d;color:#fff}
 .tl-item:hover{background:#f3eaff}
 .fact-box{background:#fffdf5;color:#2b1b3d;border-left:4px solid #7b2ff7;border-radius:8px;padding:10px;margin:8px 0;font-size:.92em}
 body.dark .fact-box{background:#3a2d4d;color:#f3eaff}
-/* 20-Level Atelier Curriculum */
-.lock-box{background:#fff9db;color:#3a2c00;border:2px solid #ffb703;border-radius:14px;padding:14px;text-align:center}
+/* Serious 20-Level Curriculum */
+.lock-box{background:#fff9db;color:#3a2c00;border:2px dashed #ffb703;border-radius:14px;padding:14px;text-align:center}
 body.dark .lock-box{background:#3a2d4d;color:#ffe066}
-.levels-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-.lvl-btn{margin:0;padding:8px 4px;border-radius:10px;font-size:.82em;background:#eee;color:#444}
+.lvl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.lvl-btn{margin:0;padding:8px 4px;border-radius:10px;font-size:.82em;background:#eee;color:#2b1b3d}
 .lvl-btn.done{background:#06d6a0;color:#043;font-weight:bold}
-.lvl-btn.active{background:#7b2ff7;color:#fff;font-weight:bold}
-.lvl-btn:disabled{background:#dcd6e6;color:#7a728a}
-.spec-sheet{background:#fffdf5;color:#2b1b3d;border:2px solid #7b2ff7;border-radius:12px;padding:12px;margin-top:10px}
-body.dark .spec-sheet{background:#352847;color:#f3eaff}
-.spec-sheet ul{margin:6px 0 10px;padding-left:20px}
-.spec-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.plate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
-.plate-grid figure{margin:0;text-align:center}
-.plate-grid canvas{width:100%;height:auto;background:#fffdf5;border:1.5px solid #2b1b3d;border-radius:8px;display:block}
-.plate-grid figcaption{font-size:.76em;margin-top:3px;font-weight:600}
+.lvl-btn.cur{background:#7b2ff7;color:#fff;font-weight:bold}
+.step-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.85em;font-weight:bold;background:#f3eaff;color:#4b1b9b;margin-bottom:8px}
+.ref-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.ref-pair figure{margin:0;text-align:center}
+.ref-pair canvas{width:100%;height:auto;background:#fffdf5;border:2px solid #ffb703;border-radius:8px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel{transition:none}.confetti{display:none}}
@@ -101,7 +96,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   <span>Day <span id="hudDay">1</span>/50</span>
   <span>🪙 <span id="hudCoins">0</span></span>
   <span>🔥 Combo x<span id="hudCombo">1</span></span>
-  <span>📐 Lvl <span id="hudLvl">0</span>/20</span>
+  <span>📚 <span id="hudLevels">0</span>/20</span>
 </div>
 
 <p class="banner" id="warn" role="alert" hidden></p>
@@ -120,51 +115,6 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   </details>
 </div>
 
-<!-- 20-Level Serious Drafting & Painting Curriculum (Coin-Gated) -->
-<div class="card" id="curriculumCard">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-    <h2 style="margin:0">Drafting & Painting Manual (20 Levels)</h2>
-    <span class="tag" id="currStatus">Locked · 60🪙</span>
-  </div>
-  <p style="margin:6px 0 10px;font-size:.9em">Construction plates, ratios, and failure checks—no video fluff. Unlocks once you collect <strong>60 coins</strong>.</p>
-
-  <div class="lock-box" id="currLock">
-    <strong>Vault Locked</strong><br>
-    Earn <span id="coinsNeeded">60</span> more 🪙 from tasks or side-games to open the 20-level manual.
-    <div style="margin-top:8px"><progress id="unlockBar" value="0" max="60"></progress></div>
-  </div>
-
-  <div id="currBody" hidden>
-    <div class="levels-grid" id="levelsGrid"></div>
-    <div class="spec-sheet" id="specSheet">
-      <div class="spec-meta">
-        <span class="tag" id="specTrack"></span>
-        <span class="tag vip" id="specFormula"></span>
-      </div>
-      <h3 id="specTitle" style="margin:4px 0"></h3>
-      <p id="specAim" style="margin:4px 0 8px"></p>
-
-      <strong>Construction Plates (Step-by-Step)</strong>
-      <div class="plate-grid">
-        <figure><canvas id="plate1" width="180" height="130"></canvas><figcaption>1. Block-in</figcaption></figure>
-        <figure><canvas id="plate2" width="180" height="130"></canvas><figcaption>2. Planes</figcaption></figure>
-        <figure><canvas id="plate3" width="180" height="130"></canvas><figcaption>3. Value / Finish</figcaption></figure>
-      </div>
-
-      <strong>Key Landmarks & Ratios</strong>
-      <ul id="specRatios"></ul>
-      <strong>Drill</strong>
-      <p id="specDrill" style="margin:4px 0 8px"></p>
-      <strong>Common Failure</strong>
-      <p id="specTrap" style="margin:4px 0 10px"></p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="gold" id="completeLevelBtn">Mark Level Complete (+15🪙)</button>
-        <span id="currMsg" role="status" style="font-weight:bold"></span>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- 4 Mini-Games Arcade -->
 <div class="card">
   <h2 style="margin-top:0">Atelier Side-Games (Earn Extra Coins!)</h2>
@@ -175,7 +125,6 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <button onclick="showGame('medium',this)">🏺 Medium & Tool Match</button>
   </div>
 
-  <!-- Game 1: Palette Mixer -->
   <div id="game-palette">
     <p style="margin:4px 0">Mix RGB sliders to match the historic pigment: <strong id="targetName"></strong></p>
     <div class="swatches">
@@ -192,7 +141,6 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     </div>
   </div>
 
-  <!-- Game 2: Art History Timeline -->
   <div id="game-timeline" hidden>
     <p style="margin:4px 0">Tap the movements in order from <strong>OLDEST to NEWEST</strong>:</p>
     <div id="tlSelected" style="min-height:28px;font-size:.9em;margin-bottom:6px;color:#065f46;font-weight:bold"></div>
@@ -203,7 +151,6 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     </div>
   </div>
 
-  <!-- Game 3: Guess the Artist -->
   <div id="game-artist" hidden>
     <p id="quizClue" style="font-size:1.05em;font-weight:bold;margin:6px 0"></p>
     <div class="choice-grid" id="quizChoices"></div>
@@ -213,7 +160,6 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     </div>
   </div>
 
-  <!-- Game 4: Medium & Tool Match (Art History Learning) -->
   <div id="game-medium" hidden>
     <p id="medPrompt" style="font-size:1.02em;font-weight:bold;margin:6px 0"></p>
     <div class="choice-grid" id="medChoices"></div>
@@ -221,6 +167,35 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     <div class="center" style="margin-top:8px">
       <p id="medMsg" role="status" style="font-weight:bold;margin:4px 0"></p>
       <button onclick="newMedium()">Next Prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- Serious 20-Level Atelier Curriculum (Coins-Gated) -->
+<div class="card" id="curriculumCard">
+  <h2 style="margin-top:0">Serious Atelier — 20 Construction Levels</h2>
+  <div class="lock-box" id="currLock">
+    <strong>🔒 Unlocks at 40 Coins</strong>
+    <p style="margin:6px 0">Current balance: <span id="lockCoins">0</span> / 40🪙. Complete tasks or side-games to enter the drafting room.</p>
+  </div>
+  <div id="currBody" hidden>
+    <div class="lvl-grid" id="lvlGrid"></div>
+    <div class="step-pill" id="stepPill">Step 1 of 2 · Outline Construction</div>
+    <h3 id="lvlTitle" style="margin:4px 0"></h3>
+    <p id="lvlBrief" style="margin:4px 0 8px;font-size:.94em"></p>
+
+    <div class="ref-pair">
+      <figure><canvas id="lvlOutline" width="260" height="220"></canvas><figcaption>Outline</figcaption></figure>
+      <figure><canvas id="lvlFinal" width="260" height="220"></canvas><figcaption>Final</figcaption></figure>
+    </div>
+
+    <p style="margin:6px 0 4px;font-weight:bold">Practice Pad (<span id="padStageLabel">Step 1: Construct the outline</span>)</p>
+    <canvas id="studyPad" class="study-pad" width="520" height="280"></canvas>
+    <div class="center">
+      <button id="clearStudy">Clear pad</button>
+      <button class="alt" id="nextStepBtn">Proceed to Step 2 (Final)</button>
+      <button class="gold" id="completeLvlBtn" hidden>Finish Level (+20🪙)</button>
+      <p id="lvlMsg" role="status" style="font-weight:bold;margin:4px 0"></p>
     </div>
   </div>
 </div>
@@ -290,6 +265,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 </main>
 
 <script>
+const UNLOCK_COINS=40;
 const T=[
 {n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",
 x:"Hatching builds shadow from lines that run side by side. Printmakers relied on it because an engraved plate cannot hold a soft grey wash. Albrecht Dürer, working in Germany around 1500, became famous for engravings where carefully spaced lines describe fur, fabric, skin and stone."},
@@ -317,30 +293,29 @@ x:"Cross-contour lines travel across a form's surface. British sculptor Henry Mo
 x:"The grid method divides a view into squares to study proportion. Albrecht Dürer illustrated artists looking through squared screens."}
 ];
 
-const CURRICULUM=[
-  {lvl:1,track:"Form",formula:"Box + Axis",title:"Primitive Volumes in Space",aim:"Build cylinders, spheres, and boxes from a center axis before touching contours.",ratios:["Box foreshortening: rear edge shorter than front","Ellipse minor axis always perpendicular to center line"],drill:"Draw 12 rotated boxes and 8 cylinders on one sheet without erasing.",trap:"Drawing a flat oval first and guessing the handle."},
-  {lvl:2,track:"Form",formula:"Value Scale",title:"Five-Step Value Separation",aim:"Separate shadow mass from light mass early so edges stay quiet.",ratios:["1 white paper, 1 highlight, 2 midtones, 1 core shadow, 1 dark accent"],drill:"Paint or shade 5 adjacent swatches with zero overlap bleed.",trap:"Over-rendering midtones before locking the darkest dark."},
-  {lvl:3,track:"Form",formula:"Terminator",title:"Core Shadow & Cast Edge",aim:"Control edge hardness based on light physics, not habit.",ratios:["Core shadow: soft/feathered","Cast shadow: crisper near contact, softer farther away"],drill:"Shade one sphere with a lamp at 45 degrees; keep reflected light below midtone.",trap:"Making reflected light brighter than the lit side."},
-  {lvl:4,track:"Perspective",formula:"Horizon",title:"1-Point & 2-Point Sightlines",aim:"Measure convergence angles using a pencil plumb/tilt check.",ratios:["Vanishing points sit on eye level","Parallel ground planes converge to the same point"],drill:"Place a chair or desk corner; plot 3 receding edges before drawing walls.",trap:"Tilting vertical walls to fake depth."},
-  {lvl:5,track:"Perspective",formula:"Subdivide",title:"Halving & Mirroring Planes",aim:"Duplicate widths and centers in perspective without eyeballing.",ratios:["Diagonals of a perspective rectangle intersect at its true center"],drill:"Draw a window frame or tiled floor in 2-point perspective using diagonals.",trap:"Making far tiles equal in depth to near tiles."},
-  {lvl:6,track:"Hands",formula:"Mitten Block",title:"Palm Wedge & Knuckle Arc",aim:"Treat the hand as a tilted wedge plus finger ribbons before drawing skin folds.",ratios:["Palm length roughly equals middle finger length","Knuckle line curves along an arc, not a straight ruler"],drill:"10 sixty-second palm-wedge + arc studies from your own hand.",trap:"Drawing five separate sausages glued to a flat rectangle."},
-  {lvl:7,track:"Hands",formula:"3-Segment",title:"Phalanges & Webbing Rhythm",aim:"Track finger taper and staggered crease heights.",ratios:["Base-to-PIP is longest; PIP-to-DIP shorter; DIP-to-tip shortest","Index/ring/pinky webs step down progressively"],drill:"Draw 6 bent index-and-thumb pinches showing the crease stagger.",trap:"Aligning all finger creases horizontally."},
-  {lvl:8,track:"Hands",formula:"Thenar",title:"Thumb Cone & Wrist Lock",aim:"Anchor the thumb muscle mass into the radial side of the palm.",ratios:["Thumb sweeps out from the lower-outer third of the palm","Wrist has a subtle pinch at the carpal tunnel"],drill:"Draw 6 open-palm silhouettes focusing strictly on the thumb sweep.",trap:"Attaching the thumb high near the index knuckle."},
-  {lvl:9,track:"Heads",formula:"Cranium Ball",title:"Brow Line & Center Plane",aim:"Wrap a center-line curve over a sphere so facial features turn with the skull.",ratios:["Eyes sit near vertical midpoint of head","Brow-to-nose-base ≈ nose-base-to-chin"],drill:"12 rotated skull/sphere heads with brow and center wraps only.",trap:"Placing eyes at the top third like cartoon masks."},
-  {lvl:10,track:"Heads",formula:"Jaw Hinge",title:"Temporal Plane & Chin Wedge",aim:"Connect temple, cheekbone, and jaw angle as planes.",ratios:["Ear sits between brow line and nose base, tilted with jaw angle"],drill:"Draw 8 three-quarter head blocks showing ear-to-jaw alignment.",trap:"Rounding the jaw into a detached U-shape."},
-  {lvl:11,track:"Features",formula:"Orb Socket",title:"Eye Ball Inside Cavity",aim:"Construct upper/lower lids over a sphere, never as almond stickers.",ratios:["Tear duct sits slightly lower than outer corner","Upper lid overlaps lower lid slightly"],drill:"6 close-up eye sockets from above and below angles.",trap:"Drawing a full dark circle for the iris with zero lid overlap."},
-  {lvl:12,track:"Features",formula:"Trap + Wings",title:"Nose Wedge & Nostril Tilt",aim:"Read the nose as a bridge plane, tip ball, and two shadowed alae.",ratios:["Nostril wings sit roughly between inner eye corners"],drill:"8 noses from 3/4 view using only 3 tonal planes.",trap:"Outlining every nostril with hard dark lines."},
-  {lvl:13,track:"Features",formula:"Cylinder Arc",title:"Mouth Wrap & Lip Planes",aim:"Follow the cylindrical curve of the teeth before shaping lips.",ratios:["Mouth corners align near pupil centers","Upper lip usually darker than lower lip"],drill:"8 mouths in slight smile and neutral angles.",trap:"Drawing a flat straight line between the lips."},
-  {lvl:14,track:"Drapery",formula:"Anchor Points",title:"Tension & Gravity Folds",aim:"Trace folds from where fabric is pulled or pinned to where it hangs.",ratios:["Pipe folds hang vertically; spiral folds twist around limbs"],drill:"Sketch a shirt draped over a chair back using 5 lines max per fold.",trap:"Adding random zig-zag lines across flat cloth."},
-  {lvl:15,track:"Composition",formula:"Notan",title:"Two-Value Thumbnailing",aim:"Test readability at postage-stamp size using pure dark and light.",ratios:["Keep 60–70% of frame in one dominant value family"],drill:"6 tiny 2-value thumbnails of the same room or still life.",trap:"Detailing a weak silhouette before fixing big shapes."},
-  {lvl:16,track:"Painting",formula:"Opaque → Thin",title:"Fat-Over-Lean & Edge Control",aim:"Manage paint body and drying/blending behavior deliberately.",ratios:["Work big bristle/flat brushes first; reserve small rounds for focal accents"],drill:"Paint 3 apples: one hard-edged, one lost-and-found, one atmospheric.",trap:"Poking the whole painting with a tiny liner brush too early."},
-  {lvl:17,track:"Painting",formula:"Temperature",title:"Warm vs. Cool Shift",aim:"Pair value with temperature contrast instead of darkening with black.",ratios:["Common studio rule: warm light / cool shadow (or reverse in colored light)"],drill:"Mix a 3-step hue ladder using complements instead of black.",trap:"Turning shadows chalky grey with straight white."},
-  {lvl:18,track:"Painting",formula:"Chroma",title:"Saturation Anchors",aim:"Desaturate backgrounds so focal hues actually sing.",ratios:["High chroma = focal point; muted chroma = receding space"],drill:"Paint one bright mug against a neutralized, low-chroma background.",trap:"Using maximum-tube saturation on every object."},
-  {lvl:19,track:"Integration",formula:"Sight-Size",title:"Proportion Calibration",aim:"Verify angles and negative-space ratios before committing ink or paint.",ratios:["Check vertical plumb lines between top, middle, and bottom landmarks"],drill:"Full hand-and-mug study: 5 min block-in, 10 min planes, 5 min edges.",trap:"Chasing likeness in eyes before fixing skull tilt."},
-  {lvl:20,track:"Integration",formula:"Master Study",title:"Unassisted Synthesis",aim:"Combine structure, value mass, edge hierarchy, and temperature in one piece.",ratios:["10% block-in · 50% value/color mass · 40% edges & calibration"],drill:"Complete one timed study (hand, portrait, or still life) and archive it in your passport.",trap:"Restarting mid-study instead of correcting the ratio."}
+const LEVELS_20=[
+  {t:"Hand Palm Box",kind:"hand",b:"Block the palm as a slightly tapered wedge before adding fingers."},
+  {t:"Relaxed Hand",kind:"hand",b:"Arc the knuckles first; keep fingers staggered, never equal length."},
+  {t:"Pointing Index",kind:"hand",b:"Align the forearm axis straight into the extended finger."},
+  {t:"Closed Fist",kind:"hand",b:"Pack four compressed finger blocks against a tucked thumb."},
+  {t:"Head & Jaw Wedge",kind:"face",b:"Split cranial sphere from jaw planes with center and brow lines."},
+  {t:"Eye Socket Planes",kind:"face",b:"Carve orbital cavities before placing eyelids and irises."},
+  {t:"Nose Bridge Prism",kind:"face",b:"Establish wedge tilt, bottom plane, and wing curves."},
+  {t:"Lip Line & Volume",kind:"face",b:"Track the parting line wave, then shade upper vs. lower mass."},
+  {t:"Ear Shell Axis",kind:"face",b:"Tilt the outer rim parallel to the jaw angle."},
+  {t:"3/4 Portrait Grid",kind:"face",b:"Shift the vertical midline toward the turned cheek."},
+  {t:"Perspective Cube",kind:"form",b:"Converge top and bottom edges toward two horizon points."},
+  {t:"Cylinder ellipses",kind:"form",b:"Widen ellipses as they move farther from eye level."},
+  {t:"Sphere Core Shadow",kind:"form",b:"Separate highlight, core shadow, and reflected bounce."},
+  {t:"Cast Shadow Vector",kind:"form",b:"Anchor contact darkness directly beneath the base."},
+  {t:"Foreshortened Arm",kind:"form",b:"Overlap overlapping cylinders to show depth toward you."},
+  {t:"Torso Rib & Pelvis",kind:"form",b:"Counter-tilt ribcage and pelvis masses for weight."},
+  {t:"Fold Compression",kind:"form",b:"Anchor tension lines where fabric pulls or bunches."},
+  {t:"Tree Crown Masses",kind:"paint",b:"Group leaves into 3 value clumps instead of individual twigs."},
+  {t:"Archway Depth",kind:"paint",b:"Step receding arches smaller with atmospheric haze."},
+  {t:"Layered Paint Study",kind:"paint",b:"Lay dark underpainting, mid-tone wash, then crisp edge lifts."}
 ];
 
-const UNLOCK_COINS=60;
 const SHOP=[
   {id:"lamp",name:"Warm Cafe Lamp",cost:20,icon:"💡"},
   {id:"plant",name:"Atelier Plant",cost:35,icon:"🌿"},
@@ -379,7 +354,7 @@ const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
 const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let activeDay=1,activeTask=null,activeLvl=1,ambientOsc=null;
+let activeDay=1,activeTask=null,ambientOsc=null,curLvl=0,lvlStep=1,studyDirty=false;
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch(e){return d}};
 const keep=(k,v)=>{try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
@@ -388,147 +363,8 @@ const readState=()=>({
   done:load("done",[]).filter(n=>T.some(t=>t.n===n)),
   thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),objs:load("objs",{}),
   coins:load("coins",0),combo:load("combo",1),daysDone:load("daysDone",[]),owned:load("owned",[]),
-  lvlsDone:load("lvlsDone",[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=20)
+  levelsDone:load("levelsDone",[])
 });
-
-const DPR=window.devicePixelRatio||1;
-function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
-
-/* ---- Manual Step-by-Step Construction Plates ---- */
-function drawPlates(item){
-  const W=180,H=130;
-  for(let stage=1;stage<=3;stage++){
-    const c=setup($("plate"+stage),W,H);
-    c.fillStyle="#fffdf5";c.fillRect(0,0,W,H);
-    c.strokeStyle="#2b1b3d";c.fillStyle="#2b1b3d";c.lineWidth=1.6;
-    const t=item.track;
-    if(t==="Hands"){
-      // Wedge + arc + fingers
-      c.save();c.translate(90,68);c.rotate(-0.18);
-      if(stage===1){
-        c.setLineDash([4,4]);c.strokeRect(-26,-8,52,44);c.setLineDash([]);
-        c.beginPath();c.arc(0,-8,26,Math.PI,0);c.stroke();
-      }else if(stage===2){
-        c.strokeRect(-26,-8,52,44);
-        [-20,-7,7,20].forEach((x,i)=>{c.beginPath();c.moveTo(x,-8);c.lineTo(x,-42+i*4);c.stroke();});
-        c.beginPath();c.moveTo(-26,22);c.lineTo(-48,4);c.lineTo(-34,-6);c.stroke();
-      }else{
-        c.fillStyle="#d8cbe8";c.beginPath();c.roundRect(-26,-8,52,44,10);c.fill();c.stroke();
-        [-20,-7,7,20].forEach((x,i)=>{c.fillStyle=i<2?"#fffdf5":"#b9a6d4";c.beginPath();c.roundRect(x-5,-44+i*4,10,38-i*4,5);c.fill();c.stroke();});
-        c.fillStyle="#c9b4e3";c.beginPath();c.ellipse(-42,10,14,9,-.5,0,7);c.fill();c.stroke();
-      }
-      c.restore();
-    }else if(t==="Heads"||t==="Features"){
-      if(stage===1){
-        c.setLineDash([4,4]);c.beginPath();c.arc(90,65,36,0,7);c.stroke();c.setLineDash([]);
-        c.beginPath();c.moveTo(90,22);c.lineTo(90,108);c.moveTo(54,65);c.lineTo(126,65);c.stroke();
-      }else if(stage===2){
-        c.beginPath();c.arc(90,56,32,0,7);c.stroke();
-        c.beginPath();c.moveTo(58,56);c.lineTo(66,98);c.lineTo(90,110);c.lineTo(114,98);c.lineTo(122,56);c.stroke();
-        c.strokeRect(66,52,16,8);c.strokeRect(98,52,16,8);
-      }else{
-        c.fillStyle="#e4d8f2";c.beginPath();c.ellipse(90,66,34,42,0,0,7);c.fill();c.stroke();
-        c.fillStyle="#5b4378";c.beginPath();c.ellipse(75,58,7,4,0,0,7);c.ellipse(105,58,7,4,0,0,7);c.fill();
-        c.beginPath();c.moveTo(90,60);c.lineTo(86,76);c.lineTo(94,76);c.stroke();
-        c.beginPath();c.moveTo(78,92);c.quadraticCurveTo(90,99,102,92);c.stroke();
-      }
-    }else if(t==="Perspective"){
-      c.strokeStyle="#8b7aa8";c.beginPath();c.moveTo(0,45);c.lineTo(W,45);c.stroke();
-      c.strokeStyle="#2b1b3d";
-      if(stage===1){
-        c.setLineDash([4,4]);c.strokeRect(42,60,96,46);c.setLineDash([]);
-      }else if(stage===2){
-        c.strokeRect(42,60,96,46);
-        c.beginPath();c.moveTo(90,45);c.lineTo(42,60);c.moveTo(90,45);c.lineTo(138,60);c.moveTo(90,45);c.lineTo(138,106);c.stroke();
-      }else{
-        c.fillStyle="#d5c6eb";c.beginPath();c.moveTo(42,60);c.lineTo(90,45);c.lineTo(138,60);c.lineTo(90,78);c.closePath();c.fill();c.stroke();
-        c.fillStyle="#9b84be";c.beginPath();c.moveTo(42,60);c.lineTo(90,78);c.lineTo(90,114);c.lineTo(42,96);c.closePath();c.fill();c.stroke();
-      }
-    }else if(t==="Painting"||t==="Composition"){
-      if(stage===1){
-        c.setLineDash([3,3]);c.strokeRect(24,20,132,90);c.beginPath();c.arc(74,72,22,0,7);c.stroke();c.setLineDash([]);
-      }else if(stage===2){
-        c.fillStyle="#cbb8e6";c.fillRect(24,20,132,90);
-        c.fillStyle="#ff8fab";c.beginPath();c.arc(74,72,22,0,7);c.fill();c.strokeRect(24,20,132,90);
-      }else{
-        const g=c.createLinearGradient(24,20,156,110);g.addColorStop(0,"#ffe5d9");g.addColorStop(1,"#7b2ff7");
-        c.fillStyle=g;c.fillRect(24,20,132,90);
-        c.fillStyle="#ffb703";c.beginPath();c.arc(74,70,22,0,7);c.fill();
-        c.fillStyle="#3a0ca3";c.beginPath();c.arc(82,76,12,0,7);c.fill();c.strokeRect(24,20,132,90);
-      }
-    }else{
-      // Form, Drapery, Integration
-      if(stage===1){
-        c.setLineDash([4,4]);c.beginPath();c.moveTo(90,16);c.lineTo(90,114);c.stroke();c.strokeRect(52,34,76,62);c.setLineDash([]);
-      }else if(stage===2){
-        c.beginPath();c.ellipse(90,36,38,10,0,0,7);c.moveTo(52,36);c.lineTo(58,98);c.quadraticCurveTo(90,112,122,98);c.lineTo(128,36);c.stroke();
-        c.beginPath();c.moveTo(90,46);c.lineTo(90,106);c.stroke();
-      }else{
-        c.fillStyle="#e5daf5";c.beginPath();c.moveTo(52,36);c.lineTo(58,98);c.quadraticCurveTo(90,112,122,98);c.lineTo(128,36);c.closePath();c.fill();
-        c.fillStyle="#8e73b8";c.beginPath();c.moveTo(90,46);c.lineTo(128,36);c.lineTo(122,98);c.quadraticCurveTo(106,105,90,106);c.closePath();c.fill();
-        c.beginPath();c.ellipse(90,36,38,10,0,0,7);c.stroke();
-      }
-    }
-  }
-}
-
-/* ---- 20-Level Atelier Curriculum ---- */
-function highestUnlockedLvl(){
-  let max=1;
-  while(max<=20&&S.lvlsDone.includes(max))max++;
-  return Math.min(20,max);
-}
-function renderCurriculum(){
-  const unlocked=S.coins>=UNLOCK_COINS;
-  $("hudLvl").textContent=S.lvlsDone.length;
-  $("currStatus").textContent=unlocked?S.lvlsDone.length+"/20 cleared":"Locked · "+UNLOCK_COINS+"🪙";
-  $("currLock").hidden=unlocked;
-  $("currBody").hidden=!unlocked;
-  if(!unlocked){
-    $("unlockBar").value=Math.min(UNLOCK_COINS,S.coins);
-    $("coinsNeeded").textContent=Math.max(0,UNLOCK_COINS-S.coins);
-    return;
-  }
-  const maxPlayable=highestUnlockedLvl();
-  if(activeLvl>maxPlayable)activeLvl=maxPlayable;
-  $("levelsGrid").innerHTML=CURRICULUM.map(c=>{
-    const done=S.lvlsDone.includes(c.lvl);
-    const canOpen=done||c.lvl<=maxPlayable;
-    const cls=["lvl-btn"];
-    if(done)cls.push("done");
-    if(c.lvl===activeLvl)cls.push("active");
-    return `<button class="${cls.join(" ")}" ${canOpen?"":"disabled"} onclick="selectLvl(${c.lvl})">L${c.lvl}</button>`;
-  }).join("");
-  const item=CURRICULUM[activeLvl-1];
-  $("specTrack").textContent=item.track;
-  $("specFormula").textContent=item.formula;
-  $("specTitle").textContent="Level "+item.lvl+": "+item.title;
-  $("specAim").textContent=item.aim;
-  drawPlates(item);
-  $("specRatios").innerHTML=item.ratios.map(r=>"<li>"+r+"</li>").join("");
-  $("specDrill").textContent=item.drill;
-  $("specTrap").textContent=item.trap;
-  const already=S.lvlsDone.includes(item.lvl);
-  $("completeLevelBtn").textContent=already?"Level Cleared (Replay)":"Mark Level Complete (+15🪙)";
-  $("currMsg").textContent="";
-}
-window.selectLvl=lvl=>{activeLvl=lvl;renderCurriculum()};
-$("completeLevelBtn").onclick=()=>{
-  if(S.coins<UNLOCK_COINS)return;
-  const already=S.lvlsDone.includes(activeLvl);
-  if(!already){
-    S.lvlsDone.push(activeLvl);
-    S.coins+=15;
-    keep("lvlsDone",S.lvlsDone);
-    keep("coins",S.coins);
-    if(activeLvl<20)activeLvl++;
-    $("currMsg").textContent="Level cleared! +15🪙";
-    confetti();
-  }else{
-    $("currMsg").textContent="Already recorded.";
-  }
-  renderStudio();
-};
 
 /* ---- Mini-Games ---- */
 window.showGame=(id,btn)=>{
@@ -542,8 +378,7 @@ window.newPigment=()=>{
   curPig=PIGMENTS[Math.floor(Math.random()*PIGMENTS.length)];
   $("targetName").textContent=curPig.name;
   $("targetSwatch").style.background=`rgb(${curPig.r},${curPig.g},${curPig.b})`;
-  $("mixMsg").textContent="";
-  updateMix();
+  $("mixMsg").textContent="";updateMix();
 };
 window.updateMix=()=>{
   const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;
@@ -613,16 +448,126 @@ window.answerMedium=(ans,btn)=>{
   }
 };
 
+/* ---- Serious 20-Level Atelier ---- */
+function drawStudyArt(cv,lvlIndex,mode){
+  const c=cv.getContext("2d"),w=cv.width,h=cv.height;
+  const item=LEVELS_20[lvlIndex];
+  c.clearRect(0,0,w,h);c.fillStyle="#fffdf5";c.fillRect(0,0,w,h);
+  c.save();c.translate(w/2,h/2);
+  const s=Math.min(w,h)/240;c.scale(s,s);
+  const outlineStyle=()=>{c.strokeStyle="#7b2ff7";c.setLineDash([6,5]);c.lineWidth=2};
+  const finalStyle=()=>{c.strokeStyle="#222";c.setLineDash([]);c.lineWidth=2.6};
+
+  if(item.kind==="hand"){
+    if(mode==="outline"||mode==="both"){
+      outlineStyle();
+      c.strokeRect(-44,-20,88,92);
+      c.beginPath();c.moveTo(-44,-20);c.lineTo(44,-20);c.moveTo(-44,72);c.lineTo(-78,102);c.stroke();
+    }
+    if(mode==="final"||mode==="both"){
+      finalStyle();c.fillStyle="#f3d5c0";
+      c.beginPath();c.roundRect(-42,-18,84,88,18);c.fill();c.stroke();
+      [-28,-9,10,29].forEach((x,i)=>{
+        const len=i===1?64:i===2?58:i===0?46:38;
+        c.beginPath();c.roundRect(x,-18-len,16,len,8);c.fill();c.stroke();
+      });
+      c.beginPath();c.roundRect(-74,16,36,24,10);c.fill();c.stroke();
+    }
+  }else if(item.kind==="face"){
+    if(mode==="outline"||mode==="both"){
+      outlineStyle();
+      c.beginPath();c.arc(0,-18,68,0,Math.PI*2);c.moveTo(-58,10);c.lineTo(0,86);c.lineTo(58,10);c.moveTo(-72,-18);c.lineTo(72,-18);c.moveTo(0,-92);c.lineTo(0,94);c.stroke();
+    }
+    if(mode==="final"||mode==="both"){
+      finalStyle();c.fillStyle="#f3d5c0";
+      c.beginPath();c.moveTo(0,-84);c.bezierCurveTo(68,-84,72,22,0,84);c.bezierCurveTo(-72,22,-68,-84,0,-84);c.fill();c.stroke();
+      c.fillStyle="#2b1b3d";
+      c.beginPath();c.ellipse(-28,-16,12,6,0,0,7);c.ellipse(28,-16,12,6,0,0,7);c.fill();
+      c.beginPath();c.moveTo(0,-16);c.lineTo(-10,24);c.lineTo(10,24);c.stroke();
+      c.strokeStyle="#b55269";c.beginPath();c.moveTo(-22,52);c.quadraticCurveTo(0,62,22,52);c.stroke();
+    }
+  }else if(item.kind==="form"){
+    if(mode==="outline"||mode==="both"){
+      outlineStyle();
+      c.beginPath();c.moveTo(-64,-34);c.lineTo(0,-72);c.lineTo(64,-34);c.lineTo(64,36);c.lineTo(0,74);c.lineTo(-64,36);c.closePath();c.moveTo(0,-72);c.lineTo(0,74);c.stroke();
+    }
+    if(mode==="final"||mode==="both"){
+      finalStyle();
+      c.fillStyle="#e8d8ff";c.beginPath();c.moveTo(0,-70);c.lineTo(62,-33);c.lineTo(62,35);c.lineTo(0,72);c.closePath();c.fill();c.stroke();
+      c.fillStyle="#cbb2f5";c.beginPath();c.moveTo(-62,-33);c.lineTo(0,-70);c.lineTo(0,72);c.lineTo(-62,35);c.closePath();c.fill();c.stroke();
+    }
+  }else{
+    if(mode==="outline"||mode==="both"){
+      outlineStyle();
+      c.beginPath();c.arc(-28,-16,42,0,7);c.arc(26,-10,48,0,7);c.moveTo(-78,76);c.lineTo(78,76);c.stroke();
+    }
+    if(mode==="final"||mode==="both"){
+      finalStyle();
+      const g=c.createLinearGradient(0,-70,0,80);g.addColorStop(0,"#06d6a0");g.addColorStop(1,"#1d6f5f");
+      c.fillStyle=g;c.beginPath();c.arc(-28,-16,42,0,7);c.arc(26,-10,48,0,7);c.fill();c.stroke();
+      c.fillStyle="#2b1b3d";c.fillRect(-10,-10,20,86);
+    }
+  }
+  c.restore();
+}
+
+const studyPad=$("studyPad");const spc=studyPad.getContext("2d");let spDraw=false;
+function resetStudyPad(){
+  spc.clearRect(0,0,studyPad.width,studyPad.height);
+  spc.fillStyle="#fffdf5";spc.fillRect(0,0,studyPad.width,studyPad.height);
+  if(lvlStep===1)drawStudyArt(studyPad,curLvl,"outline");
+  spc.lineWidth=2.6;spc.lineCap=spc.lineJoin="round";spc.strokeStyle="#222";
+  studyDirty=false;$("lvlMsg").textContent="";
+}
+const spPoint=e=>{const r=studyPad.getBoundingClientRect();return[(e.clientX-r.left)*studyPad.width/r.width,(e.clientY-r.top)*studyPad.height/r.height]};
+studyPad.onpointerdown=e=>{spDraw=true;studyPad.setPointerCapture(e.pointerId);const[x,y]=spPoint(e);spc.beginPath();spc.moveTo(x,y);spc.lineTo(x+.1,y+.1);spc.stroke();studyDirty=true};
+studyPad.onpointermove=e=>{if(!spDraw)return;const[x,y]=spPoint(e);spc.lineTo(x,y);spc.stroke()};
+studyPad.onpointerup=studyPad.onpointercancel=()=>{spDraw=false};
+
+function renderCurriculum(){
+  const unlocked=S.coins>=UNLOCK_COINS || S.levelsDone.length>0;
+  $("currLock").hidden=unlocked;$("currBody").hidden=!unlocked;
+  $("lockCoins").textContent=S.coins;$("hudLevels").textContent=S.levelsDone.length;
+  if(!unlocked)return;
+  $("lvlGrid").innerHTML=LEVELS_20.map((lv,i)=>{
+    const done=S.levelsDone.includes(i);
+    const cls=["lvl-btn"];if(done)cls.push("done");if(i===curLvl)cls.push("cur");
+    return `<button class="${cls.join(" ")}" onclick="selectLevel(${i})" title="${lv.t}">${done?"✓ ":""}L${i+1}</button>`;
+  }).join("");
+  const lv=LEVELS_20[curLvl];
+  $("lvlTitle").textContent=`Level ${curLvl+1}: ${lv.t}`;
+  $("lvlBrief").textContent=lv.b;
+  drawStudyArt($("lvlOutline"),curLvl,"outline");
+  drawStudyArt($("lvlFinal"),curLvl,"final");
+  $("stepPill").textContent=lvlStep===1?"Step 1 of 2 · Outline Construction":"Step 2 of 2 · Final Pass";
+  $("padStageLabel").textContent=lvlStep===1?"Step 1: Trace/build the outline":"Step 2: Draw the final form freehand";
+  $("nextStepBtn").hidden=lvlStep!==1;
+  $("completeLvlBtn").hidden=lvlStep!==2;
+}
+window.selectLevel=i=>{curLvl=i;lvlStep=1;resetStudyPad();renderCurriculum()};
+$("clearStudy").onclick=resetStudyPad;
+$("nextStepBtn").onclick=()=>{
+  if(!studyDirty){$("lvlMsg").textContent="Draw the outline first before moving to Step 2.";return}
+  lvlStep=2;resetStudyPad();renderCurriculum();
+};
+$("completeLvlBtn").onclick=()=>{
+  if(!studyDirty){$("lvlMsg").textContent="Draw the final pass on the pad to finish.";return}
+  if(!S.levelsDone.includes(curLvl))S.levelsDone.push(curLvl);
+  S.coins+=20;
+  keep("levelsDone",S.levelsDone);keep("coins",S.coins);
+  $("lvlMsg").textContent=`Level ${curLvl+1} complete! +20🪙`;
+  if(curLvl<LEVELS_20.length-1)curLvl++;
+  lvlStep=1;resetStudyPad();renderStudio();confetti();
+};
+
 /* ---- 50-day task generator ---- */
 function taskFor(d){
-  const t=T[(d*3)%T.length];
-  const obj=objects[(d*5)%objects.length];
-  const featured=d%5===0;
+  const t=T[(d*3)%T.length],obj=objects[(d*5)%objects.length],featured=d%5===0;
   return {day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,featured,secs:featured?60:(d<=10?60:180),noUndo:featured||(d>40),reward:featured?30:15};
 }
 function renderStudio(){
   const d=activeDay,tk=taskFor(d);
-  $("hudDay").textContent=d;$("hudCoins").textContent=S.coins;$("hudCombo").textContent=S.combo;
+  $("hudDay").textContent=d;$("hudCoins").textContent=S.coins;$("hudCombo").textContent=S.combo;$("hudLevels").textContent=S.levelsDone.length;
   $("taskDay").textContent=d;
   const done=S.daysDone.includes(d);
   $("tasks").innerHTML=`
@@ -633,9 +578,7 @@ function renderStudio(){
       <button onclick="openTask(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Start task"}</button>
     </div>
     <div class="task">
-      <strong>Bonus Warm-Up</strong><br>
-      Any wheel spin or random object<br>
-      <small>+10🪙 per stamp</small>
+      <strong>Bonus Warm-Up</strong><br>Any wheel spin or random object<br><small>+10🪙 per stamp</small>
     </div>`;
   let g="";
   for(let i=1;i<=50;i++){
@@ -670,6 +613,7 @@ window.buy=(id,cost)=>{
   S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio();
 };
 
+/* ---- Ambient Music Box ---- */
 $("musicBtn").onclick=()=>{
   unlockAudio();if(!audio)return;
   if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}
@@ -678,6 +622,9 @@ $("musicBtn").onclick=()=>{
   o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
 };
 
+/* ---- sharp canvases ---- */
+const DPR=window.devicePixelRatio||1;
+function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
 function drawWheel(){
   const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;
   T.forEach((t,i)=>{
@@ -757,6 +704,7 @@ function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.g
 function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];
   $("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
 
+/* ---- attempt & side-by-side compare ---- */
 const pad=$("pad");let pc;
 function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
 const point=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left-pad.clientLeft)*320/pad.clientWidth,(e.clientY-r.top-pad.clientTop)*260/pad.clientHeight]};
@@ -771,6 +719,7 @@ function compare(){
   const m=setup($("mine"),320,260);fit(m,src,320,260);
 }
 
+/* ---- lesson ---- */
 function open(i,boss){
   clearTimeout(spinT);spinT=null;
   current=i;const t=T[i];
@@ -786,6 +735,7 @@ function open(i,boss){
   $("name").focus({preventScroll:true});
 }
 
+/* ---- passport and card ---- */
 const images={};
 function thumb(n){const u=S.thumbs[n];if(!u)return null;if(!images[u]){const im=new Image();im.onload=drawCard;im.src=u;images[u]=im}return images[u].complete&&images[u].width?images[u]:null}
 const rank=()=>{const p=S.done.length/T.length;return p===1?"Master of Strokes":p>=.5?"Studio Explorer":"Curious Beginner"};
@@ -795,8 +745,8 @@ function drawCard(){
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#ffe3b3");g.addColorStop(.5,"#ffc2d6");g.addColorStop(1,"#c9d7ff");x.fillStyle=g;x.fillRect(0,0,W,H);
   const pct=Math.round(S.done.length/T.length*100);
   x.fillStyle="#4b1b9b";x.font="bold 64px sans-serif";x.fillText("Strokes Through Time",60,100);
-  x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50 · Lvl "+S.lvlsDone.length+"/20",60,170);
-  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+streak()+"-day streak",60,222);
+  x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50",60,170);
+  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+S.levelsDone.length+"/20 levels",60,222);
   x.fillStyle="#fff";x.fillRect(60,250,960,26);x.fillStyle="#7b2ff7";x.fillRect(60,250,960*pct/100,26);
   T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);
     x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);
@@ -813,6 +763,7 @@ function passport(){
   stats();renderStudio();drawCard();
 }
 
+/* ---- timer and sound ---- */
 let audio=null;
 function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
 function beep(){if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=660;o.onended=()=>o.disconnect();o.start();o.stop(audio.currentTime+.6)}
@@ -822,6 +773,7 @@ function setLength(s){stop();s=Math.round(s);if(s>=60)length=s;left=s;$("time").
 function confetti(){if(REDUCE)return;document.querySelectorAll(".confetti").forEach(e=>e.remove());
   for(let i=0;i<20;i++){const s=document.createElement("span");s.className="confetti";s.setAttribute("aria-hidden","true");s.textContent=["🎨","✨","🪙","⭐"][i%4];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
 
+/* ---- controls ---- */
 $("spin").onclick=()=>{
   if(spinT)return;stop();activeTask=null;
   let pool=T.map((t,i)=>i).filter(i=>!S.done.includes(T[i].n));
@@ -870,9 +822,9 @@ $("stamp").onclick=()=>{
   $("stampMsg").textContent="Task complete! +"+earned+"🪙 (Combo x"+S.combo+")"+(ok?"":" — NOT saved.");
   passport();confetti();
 };
-$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, levels, and days?"))return;
-  S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[],lvlsDone:[]};
-  Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;activeLvl=1;passport()};
+$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, days, and levels?"))return;
+  S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[],levelsDone:[]};
+  Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;curLvl=0;lvlStep=1;resetStudyPad();passport()};
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
 let size=load("size",16);
 function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
@@ -881,7 +833,7 @@ function cardFile(){drawCard();const bin=atob($("card").toDataURL("image/png").s
 function download(){const url=URL.createObjectURL(cardFile()),a=document.createElement("a");a.href=url;a.download="art-passport.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $("save").onclick=()=>{try{download();$("msg").textContent="Card download started."}catch(e){warn("Could not create the card: "+e.message)}};
 $("share").onclick=async()=>{
-  const text="Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps, "+S.lvlsDone.length+"/20 manual).";
+  const text="Day "+activeDay+"/50 in Strokes Through Time ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps).";
   const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";
   try{
     const file=cardFile();
@@ -892,7 +844,7 @@ $("share").onclick=async()=>{
 
 S=readState();
 if(load("dark",false))document.body.classList.add("dark");
-resize(0);drawWheel();newPigment();resetTimeline();newQuiz();newMedium();passport();
+resize(0);drawWheel();newPigment();resetTimeline();newQuiz();newMedium();resetStudyPad();passport();
 </script>
 </body>
 </html>
