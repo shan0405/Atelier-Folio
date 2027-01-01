@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio Folio</title>
+<title>Atelier Folio — 15-Day Art & Academy</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;line-height:1.55;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px);transition:background .4s}
@@ -32,19 +32,19 @@ body.dark h1{color:#c9a4ff}
 .confetti{position:fixed;top:-20px;font-size:22px;animation:fall 2.5s linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>figure{flex:1 1 180px;margin:0;text-align:center}
-.row canvas,#pad,#acadPad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
-#pad,#acadPad{touch-action:none;cursor:crosshair}#card{max-width:320px}
+.row canvas,#pad,#card{width:100%;height:auto;background:#fffdf5;border:2px solid #7b2ff7;border-radius:8px}
+#pad{touch-action:none;cursor:crosshair}#card{max-width:320px}
 label{display:block;margin:6px 0}input[type=range]{width:100%}
 .banner{background:#ffe066;color:#3a2c00;border-radius:10px;padding:8px;text-align:center;font-weight:bold}
-/* HUD & Daily Board */
+/* HUD & 15-Day Board */
 .hud{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;background:#fffdf5;color:#2b1b3d;padding:10px;border-radius:14px;font-weight:bold;border:2px solid #ffb703;margin:10px 0}
 body.dark .hud{background:#3a2d4d;color:#fff}
 .tasks{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.task{min-width:180px;background:#fffdf5;border:2px dashed #ff5c8a;border-radius:12px;padding:10px;text-align:left;color:#2b1b3d}
+.task{min-width:185px;background:#fffdf5;border:2px dashed #ff5c8a;border-radius:12px;padding:10px;text-align:left;color:#2b1b3d}
 .task.vip{border-color:#ffb703;background:#fff9db}
 .task.done{border-style:solid;border-color:#06d6a0;opacity:.75}
-.days-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
-.day-btn{padding:6px 0;margin:0;border-radius:6px;font-size:.8em;background:#eee;color:#444}
+.days-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.day-btn{padding:8px 0;margin:0;border-radius:8px;font-size:.85em;background:#eee;color:#444}
 .day-btn.done{background:#06d6a0;color:#043}
 .day-btn.active{background:#7b2ff7;color:#fff;font-weight:bold}
 .day-btn.vip{border:2px solid #ffb703}
@@ -68,16 +68,19 @@ body.dark .hud{background:#3a2d4d;color:#fff}
 .fact-box{background:#fffdf5;color:#2b1b3d;border-left:4px solid #7b2ff7;border-radius:8px;padding:10px;margin:8px 0;font-size:.92em}
 body.dark .fact-box{background:#3a2d4d;color:#f3eaff}
 /* Atelier Academy */
-.lock-box{background:#fff9db;color:#3a2c00;border:2px solid #ffb703;border-radius:14px;padding:16px;text-align:center}
-body.dark .lock-box{background:#3a2d4d;color:#ffe066}
-.lvl-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:10px 0}
-.lvl-btn{padding:7px 0;margin:0;border-radius:8px;font-size:.85em;background:#eee;color:#2b1b3d}
+.lvl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.lvl-btn{padding:8px 4px;margin:0;border-radius:10px;font-size:.82em;background:#eee;color:#2b1b3d}
 .lvl-btn.done{background:#06d6a0;color:#043;font-weight:bold}
 .lvl-btn.active{background:#7b2ff7;color:#fff;font-weight:bold}
-.step-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.85em;font-weight:bold;background:#eee;color:#2b1b3d;margin-right:6px}
-.step-pill.active{background:#ff5c8a;color:#fff}
-.guide-box{background:#fffdf5;color:#2b1b3d;border:1.5px solid #d8c8f5;border-radius:12px;padding:12px;margin:10px 0}
-body.dark .guide-box{background:#352847;color:#f3eaff;border-color:#694fa3}
+.academy-stage{background:#fffdf5;color:#2b1b3d;border:2px solid #7b2ff7;border-radius:14px;padding:12px;margin-top:10px}
+body.dark .academy-stage{background:#221830;color:#f3eaff}
+.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+@media (max-width:560px){.stage-grid{grid-template-columns:1fr}}
+.stage-grid canvas,#acadPad{width:100%;height:auto;background:#fffdf5;border:2px solid #ffb703;border-radius:10px}
+#acadPad{border-color:#7b2ff7;touch-action:none;cursor:crosshair}
+.step-box{background:#f7f2ff;color:#2b1b3d;border-radius:10px;padding:10px;margin:8px 0;font-size:.92em}
+body.dark .step-box{background:#352847;color:#f3eaff}
+.lock-box{text-align:center;padding:18px;border:2px dashed #ffb703;border-radius:14px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #06d6a0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wheel{transition:none}.confetti{display:none}}
@@ -85,39 +88,79 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 </head>
 <body>
 <main>
-<h1>Studio Folio</h1>
-<p class="center">Slow-looking warm-ups · 50-Day Board, Art History Arcade & 20-Level Academy.</p>
+<h1>Atelier Folio</h1>
+<p class="center">15-Day Sketching & Painting Challenge · Art History Arcade · 20-Level Academy.</p>
 
 <div class="center">
   <button id="dark">Dark mode</button><button id="bigger">A+</button><button id="smaller">A-</button>
 </div>
 
 <div class="hud" id="hud">
-  <span>Day <span id="hudDay">1</span>/50</span>
+  <span>Day <span id="hudDay">1</span>/15</span>
   <span>🪙 <span id="hudCoins">0</span></span>
   <span>🔥 Combo x<span id="hudCombo">1</span></span>
-  <span>🎓 Academy <span id="hudAcad">0</span>/20</span>
+  <span>📚 Academy: <span id="hudAcad">0</span>/20</span>
 </div>
 
 <p class="banner" id="warn" role="alert" hidden></p>
 <p class="center" id="stats"></p>
 
-<!-- 50-Day Board -->
+<!-- 15-Day Board -->
 <div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <h2 style="margin:0">Daily Board — Day <span id="taskDay">1</span></h2>
     <button id="musicBtn" class="gold" hidden>♪ Play Ambient</button>
   </div>
   <div class="tasks" id="tasks" style="margin-top:10px"></div>
-  <details style="margin-top:8px">
-    <summary style="cursor:pointer;font-weight:bold">50-Day Challenge Map (click any day)</summary>
+  <details style="margin-top:8px" open>
+    <summary style="cursor:pointer;font-weight:bold">15-Day Challenge Map (click any day)</summary>
     <div class="days-grid" id="daysGrid"></div>
   </details>
 </div>
 
+<!-- Atelier Academy (Coin-Gated, 20 Levels, Unique Non-Repeating Shapes) -->
+<div class="card" id="academyCard">
+  <h2 style="margin-top:0">Atelier Academy — 20-Level Drawing & Painting</h2>
+  <div id="academyLock" class="lock-box">
+    <p style="margin:0 0 8px;font-weight:bold">🔒 Locked — Collect <span id="unlockGoal">60</span> coins to enter.</p>
+    <p style="margin:0;font-size:.9em">Current balance: <strong id="lockCoins">0</strong>🪙. Complete daily tasks or win the 4 side-games below.</p>
+  </div>
+
+  <div id="academyBody" hidden>
+    <p style="margin:0 0 8px;font-size:.92em">20 unique subjects—zero repeated shapes. Every level uses a 2-step loop: <strong>Outline</strong> then <strong>Practice</strong>.</p>
+    <div class="lvl-grid" id="lvlGrid"></div>
+    <div class="academy-stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <h3 style="margin:0" id="acadTitle">Level 1</h3>
+        <span class="tag" id="acadMedium"></span>
+      </div>
+      <div class="stage-grid">
+        <figure style="margin:0;text-align:center"><canvas id="acadFinal" width="240" height="190"></canvas><figcaption><small>Final Pic</small></figcaption></figure>
+        <figure style="margin:0;text-align:center"><canvas id="acadOutline" width="240" height="190"></canvas><figcaption><small>Outline Guide</small></figcaption></figure>
+        <figure style="margin:0;text-align:center"><canvas id="acadPad" width="240" height="190"></canvas><figcaption><small>Practice Pad</small></figcaption></figure>
+      </div>
+      <div class="step-box">
+        <div><strong>Step 1 — Outline:</strong> <span id="acadStep1"></span></div>
+        <div style="margin-top:6px"><strong>Step 2 — Practice:</strong> <span id="acadStep2"></span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:.9em">
+          <input type="checkbox" id="acadGhost" checked> Show faint outline under practice pad
+        </label>
+        <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:.9em">
+          Ink <input type="color" id="acadColor" value="#2b1b3d">
+        </label>
+        <button id="acadClear" style="padding:6px 12px;font-size:.88em">Clear practice</button>
+        <button id="acadComplete" class="gold" style="padding:6px 14px;font-size:.88em">Complete Level (+20🪙)</button>
+      </div>
+      <p id="acadMsg" role="status" style="margin:8px 0 0;font-weight:bold"></p>
+    </div>
+  </div>
+</div>
+
 <!-- 4 Mini-Games Arcade -->
 <div class="card">
-  <h2 style="margin-top:0">Side-Games (Earn Extra Coins!)</h2>
+  <h2 style="margin-top:0">Atelier Side-Games (Earn Extra Coins!)</h2>
   <div class="tabs">
     <button class="active" onclick="showGame('palette',this)">🎨 Palette Mixer</button>
     <button onclick="showGame('timeline',this)">🏛️ Art History Timeline</button>
@@ -171,53 +214,6 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   </div>
 </div>
 
-<!-- Atelier Academy — 20-Level Drawing & Painting -->
-<div class="card" id="academyCard">
-  <h2 style="margin-top:0">Atelier Academy — 20-Level Drawing &amp; Painting</h2>
-  <div id="academyLock" class="lock-box">
-    <p style="margin:0 0 6px;font-size:1.1em;font-weight:bold">🔒 Unlocks at 60 Coins</p>
-    <p style="margin:0 0 10px">You currently have <strong id="lockCoins">0</strong> / 60 coins. Complete Daily Board tasks or Side-Games to enter the curriculum.</p>
-    <progress id="lockBar" value="0" max="60" style="accent-color:#7b2ff7"></progress>
-  </div>
-
-  <div id="academyBody" hidden>
-    <p style="margin:0 0 6px;font-size:.92em">Structured construction &amp; painting drills. Each level uses a 2-step workflow: <strong>Outline</strong> first, then <strong>Final</strong>.</p>
-    <div class="lvl-grid" id="lvlGrid"></div>
-
-    <div class="guide-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-        <h3 id="acadTitle" style="margin:0"></h3>
-        <span class="tag" id="acadStatus"></span>
-      </div>
-      <p id="acadSummary" style="margin:6px 0"></p>
-      <p style="margin:6px 0"><b>Step 1 — Outline notes:</b> <span id="acadStep1"></span></p>
-      <p style="margin:6px 0"><b>Step 2 — Final notes:</b> <span id="acadStep2"></span></p>
-      <p style="margin:6px 0"><b>Watch out for:</b> <span id="acadPitfall"></span></p>
-    </div>
-
-    <div class="row">
-      <figure><canvas id="acadOutline" width="320" height="240"></canvas><figcaption>Outline (Step 1)</figcaption></figure>
-      <figure><canvas id="acadFinal" width="320" height="240"></canvas><figcaption>Final Pic (Step 2)</figcaption></figure>
-    </div>
-
-    <div style="margin-top:12px">
-      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-        <button id="step1Btn" class="step-pill active" onclick="setAcadStep(1)">Step 1: Outline Practice</button>
-        <button id="step2Btn" class="step-pill" onclick="setAcadStep(2)">Step 2: Final Paint / Shade</button>
-        <label style="display:inline-flex;align-items:center;gap:4px;margin:0 0 0 auto;font-size:.88em">
-          <input type="checkbox" id="ghostGuide" checked onchange="redrawAcadPad()"> Faint guide under pad
-        </label>
-      </div>
-      <canvas id="acadPad" aria-label="Academy practice canvas"></canvas>
-      <div class="center" style="margin-top:6px">
-        <button onclick="clearAcadStep()">Clear current step</button>
-        <button id="completeAcadBtn" class="gold" onclick="completeAcadLevel()">Mark Level Complete</button>
-        <p id="acadMsg" role="status" style="font-weight:bold;margin:6px 0 0"></p>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Drawing Technique Wheel -->
 <div class="card center">
   <div id="wheelBox"><div id="pointer" aria-hidden="true">&#9660;</div><canvas id="wheel" width="560" height="560" role="img" aria-label="Technique wheel"></canvas></div>
@@ -256,14 +252,14 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
     </div>
   </div>
   <div class="center" style="margin-top:12px">
-    <button id="stamp" class="alt" disabled>Complete task &amp; stamp passport</button>
+    <button id="stamp" class="alt" disabled>Complete task & stamp passport</button>
     <p id="stampMsg" role="status"></p>
   </div>
 </div>
 
 <!-- Studio Upgrades & Gallery -->
 <div class="card">
-  <h2>Studio Upgrades &amp; Gallery</h2>
+  <h2>Atelier Studio & Upgrades</h2>
   <p style="font-size:.9em">Spend coins earned from tasks and side-games to upgrade your studio.</p>
   <div class="shop-grid" id="shop"></div>
   <h3>Your Wall Gallery <span id="plantDecor" hidden>🌿</span></h3>
@@ -283,55 +279,139 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 </main>
 
 <script>
-const ACADEMY_UNLOCK_COINS=60;
+const ACADEMY_UNLOCK=60;
 const T=[
-{n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",
-x:"Hatching builds shadow from lines that run side by side. Printmakers relied on it because an engraved plate cannot hold a soft grey wash. Albrecht Dürer, working in Germany around 1500, became famous for engravings where carefully spaced lines describe fur, fabric, skin and stone."},
-{n:"Cross-hatching",l:"Easy",m:["Fine pen or sharp pencil","Paper"],s:["Outline the object","Add one layer of parallel lines in the shadow","Cross them with a second layer where it is darkest"],tip:"Let ink dry before you cross it.",
-x:"Cross-hatching is hatching with a second set of lines laid across the first. Michelangelo used networks of crossing pen strokes in drawings to model muscles, a bit like a sculptor cutting stone."},
-{n:"Pointillism",l:"Patient",m:["Coloured pens or markers","Paper"],s:["Lightly outline the object","Dot it with two or three colours","Crowd the dots where you want shadow"],tip:"Tap straight down and take your time.",
-x:"Pointillism builds a picture from small separate touches of colour. In the 1880s the French painter Georges Seurat applied paint in tiny dabs so your eye does part of the mixing."},
-{n:"Blind contour",l:"Easy",m:["Pen","Paper"],s:["Put the object in front of you","Fix your eyes on its edge","Move pen and eyes together without looking down"],tip:"It should look strange. That means you were looking.",
-x:"Blind contour drawing asks you to watch the object, never your paper, while your hand slowly follows the edges. Kimon Nicolaïdes described it in The Natural Way to Draw (1941)."},
-{n:"Chiaroscuro",l:"Medium",m:["Soft pencil, charcoal or black marker","Paper","A lamp"],s:["Shine one lamp from the side","Mark the lit and shadow areas","Darken the shadow and background boldly"],tip:"Half close your eyes to see the big shapes.",
-x:"Chiaroscuro comes from Italian words for light and dark. Caravaggio placed brightly lit figures against deep shadow, as though a single beam entered a dark room."},
-{n:"Gesture",l:"Easy",m:["Marker or soft pencil","Several sheets of paper"],s:["Look for the main movement or tilt","Sketch the whole object in 30 seconds","Repeat from different angles"],tip:"Move your whole arm, not just your fingers.",
-x:"Gesture drawing captures energy and main shape in quick strokes. Sculptor Auguste Rodin made many rapid drawings of moving models without fussing over details."},
-{n:"Continuous line",l:"Easy",m:["Pen","Paper"],s:["Pick a starting point","Draw everything without lifting the pen","Travel back over lines to reach new parts"],tip:"Mistakes stay. Keep moving.",
-x:"A continuous line drawing connects edges, details, and shadows in one travelling path. Pablo Picasso produced playful animal drawings this way."},
-{n:"Scribble shading",l:"Easy",m:["Ballpoint pen","Paper"],s:["Outline the object loosely","Make small loops in the shadow","Layer more loops in the darkest places"],tip:"Keep your pressure light and relaxed.",
-x:"Scribble shading uses loose, tangled strokes to build form. Swiss artist Alberto Giacometti often drew with restless, searching lines."},
-{n:"Negative space",l:"Medium",m:["Black marker","Paper"],s:["Draw a box around your view","Look at the shapes around the object and inside its handle","Fill those spaces and leave the object blank"],tip:"Forget it is a mug. See only shapes.",
-x:"Negative space is the area around and between objects. Betty Edwards popularised this in Drawing on the Right Side of the Brain (1979)."},
-{n:"Silhouette",l:"Easy",m:["Black marker","Paper"],s:["Turn the object to its most recognisable side","Trace its outer shape lightly","Fill it in completely"],tip:"The handle should stick out clearly.",
-x:"A silhouette shows a subject through its outline alone. Named after Étienne de Silhouette, cut-paper profiles were popular before photography."},
-{n:"Cross-contour",l:"Medium",m:["Pen or pencil","Paper"],s:["Outline the object","Imagine stripes wrapped around it","Draw curves that follow the surface"],tip:"Curves near the rim should echo its oval.",
-x:"Cross-contour lines travel across a form's surface. British sculptor Henry Moore used curving lines like these to describe volume."},
-{n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a photo","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square.",
-x:"The grid method divides a view into squares to study proportion. Albrecht Dürer illustrated artists looking through squared screens."}
+{n:"Hatching",l:"Easy",m:["Pencil or pen","Paper"],s:["Outline the object","Choose where the light comes from","Fill the shadow side with parallel lines"],tip:"Closer lines look darker.",x:"Hatching builds shadow from parallel lines. Albrecht Dürer used spaced engravings to describe fur, stone, and drapery."},
+{n:"Cross-hatching",l:"Easy",m:["Fine pen or sharp pencil","Paper"],s:["Outline the object","Add one layer of parallel lines in the shadow","Cross them with a second layer where it is darkest"],tip:"Let ink dry before you cross it.",x:"Cross-hatching layers a second set of lines across the first to deepen value without smudging."},
+{n:"Pointillism",l:"Patient",m:["Coloured pens or markers","Paper"],s:["Lightly outline the object","Dot it with two or three colours","Crowd the dots where you want shadow"],tip:"Tap straight down and take your time.",x:"Pointillism builds tone from discrete dots; Georges Seurat let the viewer's eye blend adjacent hues."},
+{n:"Blind contour",l:"Easy",m:["Pen","Paper"],s:["Put the object in front of you","Fix your eyes on its edge","Move pen and eyes together without looking down"],tip:"It should look strange. That means you were looking.",x:"Blind contour trains perceptual tracking by forbidding glances at the page."},
+{n:"Chiaroscuro",l:"Medium",m:["Soft pencil, charcoal or black marker","Paper","A lamp"],s:["Shine one lamp from the side","Mark the lit and shadow areas","Darken the shadow and background boldly"],tip:"Half close your eyes to see the big shapes.",x:"Chiaroscuro uses dramatic light-to-dark contrast to carve sculptural volume."},
+{n:"Gesture",l:"Easy",m:["Marker or soft pencil","Several sheets of paper"],s:["Look for the main movement or tilt","Sketch the whole object in 30 seconds","Repeat from different angles"],tip:"Move your whole arm, not just your fingers.",x:"Gesture captures weight, thrust, and rhythm before surfaces are refined."},
+{n:"Continuous line",l:"Easy",m:["Pen","Paper"],s:["Pick a starting point","Draw everything without lifting the pen","Travel back over lines to reach new parts"],tip:"Mistakes stay. Keep moving.",x:"Continuous line forces unbroken structural planning and calm commitment."},
+{n:"Scribble shading",l:"Easy",m:["Ballpoint pen","Paper"],s:["Outline the object loosely","Make small loops in the shadow","Layer more loops in the darkest places"],tip:"Keep your pressure light and relaxed.",x:"Scribble shading builds soft, organic clouds of value through overlapping loops."},
+{n:"Negative space",l:"Medium",m:["Black marker","Paper"],s:["Draw a box around your view","Look at the shapes around the object and inside its handle","Fill those spaces and leave the object blank"],tip:"Forget it is a mug. See only shapes.",x:"Drawing surrounding voids breaks memorized symbols and corrects proportions."},
+{n:"Silhouette",l:"Easy",m:["Black marker","Paper"],s:["Turn the object to its most recognisable side","Trace its outer shape lightly","Fill it in completely"],tip:"The handle should stick out clearly.",x:"Silhouettes test whether a subject reads immediately from its outer contour alone."},
+{n:"Cross-contour",l:"Medium",m:["Pen or pencil","Paper"],s:["Outline the object","Imagine stripes wrapped around it","Draw curves that follow the surface"],tip:"Curves near the rim should echo its oval.",x:"Cross-contour ribs describe curvature and depth across a 3D surface."},
+{n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a photo","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square.",x:"Grids isolate local angles and ratios so you can scale studies accurately."}
 ];
 
-const ACADEMY_LEVELS=[
-  {title:"1. Sphere Construction",shape:"sphere",summary:"Establish a clean circle and core shadow axis before committing to tone.",s1:"Lightly sweep a circle using shoulder rotation; mark the equator line.",s2:"Lay a crescent core shadow, add a cast oval, and leave a crisp highlight.",pitfall:"Drawing a dark ring around the edge instead of letting the light side dissolve."},
-  {title:"2. Cylinder & Rim Ellipse",shape:"cylinder",summary:"Align top and bottom ellipses so a cylinder feels seated on a table.",s1:"Draw a vertical center axis, side walls, and a shallow top ellipse.",s2:"Darken the far wall and cast shadow; keep the near rim crisp.",pitfall:"Making the bottom ellipse flatter than the top one."},
-  {title:"3. Cube in One-Point",shape:"cube",summary:"Converge all depth edges toward a single horizon vanishing point.",s1:"Place the front square, then connect corners to the center vanishing point.",s2:"Shade the side plane 1–2 values darker than the front face.",pitfall:"Parallel side edges that splay outward."},
-  {title:"4. Cone & Axis Symmetry",shape:"cone",summary:"Balance bilateral width from a shared centerline.",s1:"Draw the base ellipse and apex, then connect tangent edges.",s2:"Split the cone into lit and shaded halves with a grounded shadow.",pitfall:"Lopsided base corners."},
-  {title:"5. Stacked Forms",shape:"stack",summary:"Lock two volumes together with overlapping silhouettes.",s1:"Block the lower base first, then sit the upper form inside its overlap.",s2:"Deepen the contact crevice where the top form meets the bottom.",pitfall:"Floating shapes with no occlusion shadow."},
-  {title:"6. Egg & Tapered Mass",shape:"egg",summary:"Control asymmetric curvature without losing volume.",s1:"Sketch an ovoid envelope and check left/right symmetry.",s2:"Wrap smooth value bands from crown to base.",pitfall:"Turning an egg into a generic circle."},
-  {title:"7. Arch & Keystone",shape:"arch",summary:"Read structural openings as negative arcs.",s1:"Construct the outer frame, springline, and inner arch curve.",s2:"Shade the recessed interior vault to push it back.",pitfall:"Flattening the crown of the arch."},
-  {title:"8. Pitcher Proportions",shape:"pitcher",summary:"Measure spout projection against body width before detailing.",s1:"Map centerline, belly ellipse, neck, and handle arc.",s2:"Build value along the belly and darken under the spout lip.",pitfall:"Attaching the handle too high or too stiff."},
-  {title:"9. Window Frame Depth",shape:"frame",summary:"Show wall thickness using double-line bevels.",s1:"Draw outer rectangle, inner opening, and corner miter ticks.",s2:"Add a thin directional bevel shadow on two inner edges.",pitfall:"Single-line frames that look like paper cutouts."},
-  {title:"10. Twin Pillars",shape:"pillars",summary:"Maintain consistent spacing and foreshortened bases.",s1:"Establish baseline, height guide, and two vertical shafts.",s2:"Cast parallel shadows across the floor plane.",pitfall:"Drifting column widths."},
-  {title:"11. Leaf & Midrib",shape:"leaf",summary:"Anchor organic blades to a central gesture spine.",s1:"Draw the curved stem and midrib, then envelope the blade.",s2:"Tint one side warmer/lighter and feather vein edges.",pitfall:"Symmetrical, lifeless leaf outlines."},
-  {title:"12. Bowl & Rim Lip",shape:"bowl",summary:"Show both interior cavity and exterior belly.",s1:"Plot outer bowl curve, lip thickness, and inner base arc.",s2:"Gradate the interior bowl darker opposite the light source.",pitfall:"Forgetting interior depth."},
-  {title:"13. Horizon & Road",shape:"road",summary:"Compress spacing as a path recedes into distance.",s1:"Set eye-level line and two converging road edges.",s2:"Layer mid-tone ground wash and fade distant edges.",pitfall:"Uniformly spaced lines all the way back."},
-  {title:"14. Layered Hills",shape:"hills",summary:"Separate planes using value steps rather than outlines.",s1:"Trace 3 overlapping ridge silhouettes from front to back.",s2:"Keep foreground darkest/ sharpest and background pale/soft.",pitfall:"Heavy ink contours on distant mountains."},
-  {title:"15. Vase & Neck Collar",shape:"vase",summary:"Connect flared lips smoothly into curved shoulders.",s1:"Mark 4 horizontal width ticks before connecting contours.",s2:"Add a vertical specular highlight strip on the lit side.",pitfall:"Kinks where the neck meets the shoulder."},
-  {title:"16. Framed Still Life",shape:"stilllife",summary:"Group a primary mass and secondary prop inside one composition.",s1:"Place the horizon, large mass, and smaller anchor shape.",s2:"Unify both forms under one shared cast shadow direction.",pitfall:"Centering objects with cramped margins."},
-  {title:"17. Spiral Shell",shape:"spiral",summary:"Follow logarithmic expansion without losing the center.",s1:"Plot a tight spiral from center outward using quarter-turns.",s2:"Darken inner chambers to create tunnel depth.",pitfall:"Uneven coils that collapse inward."},
-  {title:"18. Bridge Span",shape:"bridge",summary:"Repeat structural rhythms across a curved span.",s1:"Draw deck line, piers, and repeating arch ribs.",s2:"Reflect subtle tones below the waterline.",pitfall:"Ignoring pier alignment."},
-  {title:"19. Lantern Glow",shape:"lantern",summary:"Build luminous contrast around a warm core.",s1:"Construct hexagonal/rounded cage ribs and hanging cap.",s2:"Keep the center bright and glaze rich amber/violet around it.",pitfall:"Over-shading the light source itself."},
-  {title:"20. Master Composition",shape:"composition",summary:"Combine silhouette, value hierarchy, and focal contrast.",s1:"Block big foreground, midground, and background masses.",s2:"Finish with crisp focal edges and a clean grounded shadow.",pitfall:"Equal detail everywhere with no focal point."}
+/* 20 Unique Academy Levels — Zero Repeated Shapes */
+const LEVELS=[
+  {title:"1. Hourglass",medium:"Graphite",s1:"Plot top/bottom caps, then connect two opposing tapers to a waist.",s2:"Shade inside the lower cone first; leave a vertical highlight strip.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M75 30 L165 30 L125 95 L165 160 L75 160 L115 95 Z");
+    if(!outlineOnly){c.fillStyle="#e8d8c3";c.fill(p);c.fillStyle="#d4a373";c.beginPath();c.moveTo(120,95);c.lineTo(156,154);c.lineTo(84,154);c.closePath();c.fill()}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
+  }},
+  {title:"2. Crescent Moon",medium:"Gouache",s1:"Draw an outer circle, then offset a second arc to carve the crescent.",s2:"Paint warm gold edges and feather a soft inner shadow.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M145 32 A66 66 0 1 0 145 158 A50 50 0 1 1 145 32 Z");
+    if(!outlineOnly){c.fillStyle="#ffd166";c.fill(p)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
+  }},
+  {title:"3. Origami Crane Wing",medium:"Ink Line",s1:"Mark a central spine and fold sharp triangular facets outward.",s2:"Darken the lower facet to separate overlapping paper planes.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M38 148 L112 42 L134 106 L208 68 L154 152 Z");
+    if(!outlineOnly){c.fillStyle="#f1faee";c.fill(p);c.fillStyle="#a8dadc";c.beginPath();c.moveTo(112,42);c.lineTo(134,106);c.lineTo(154,152);c.closePath();c.fill()}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
+  }},
+  {title:"4. Spiral Shell",medium:"Sepia Pen",s1:"Start a tight center coil and expand its radius evenly each turn.",s2:"Reinforce the underside of each whorl with short radial ticks.",draw:(c,outlineOnly)=>{
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.beginPath();
+    for(let a=0;a<Math.PI*6.5;a+=0.15){const r=3+a*4.6,x=120+Math.cos(a)*r,y=95+Math.sin(a)*r;a===0?c.moveTo(x,y):c.lineTo(x,y)}
+    c.stroke();
+    if(!outlineOnly){c.strokeStyle="#b08968";c.lineWidth=1.2;for(let a=1;a<Math.PI*6;a+=0.4){const r=a*4.6;c.beginPath();c.moveTo(120+Math.cos(a)*(r-4),95+Math.sin(a)*(r-4));c.lineTo(120+Math.cos(a)*(r+4),95+Math.sin(a)*(r+4));c.stroke()}}
+  }},
+  {title:"5. Archway Bridge",medium:"Charcoal",s1:"Place two piers, then bridge them with a clean semicircular vault.",s2:"Cast a dark reflection band across the water below the span.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M30 120 L65 120 L65 78 A55 55 0 0 1 175 78 L175 120 L210 120 L210 132 L162 132 A42 42 0 0 0 78 132 L30 132 Z");
+    if(!outlineOnly){c.fillStyle="#9c89b8";c.fill(p);c.fillStyle="#6d597a";c.fillRect(30,138,180,10)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
+  }},
+  {title:"6. Feather Quill",medium:"Watercolor",s1:"Sweep a curved shaft, then flank it with a narrow barb envelope.",s2:"Wash cobalt along the upper barbs and lift a pale central rib.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M45 162 Q115 95 202 28 Q186 105 112 135 Z");
+    if(!outlineOnly){c.fillStyle="#72efdd";c.fill(p)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
+    c.beginPath();c.moveTo(32,175);c.quadraticCurveTo(115,95,202,28);c.stroke();
+  }},
+  {title:"7. Diamond Prism",medium:"Colored Pencil",s1:"Draw a tall kite silhouette, then split it into 4 triangular facets.",s2:"Color opposing facets with cool cyan and warm magenta.",draw:(c,outlineOnly)=>{
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;
+    const drawTri=(a,b,d,col)=>{c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.closePath();if(!outlineOnly){c.fillStyle=col;c.fill()}c.stroke()};
+    drawTri([120,22],[52,95],[120,95],"#90e0ef");
+    drawTri([120,22],[188,95],[120,95],"#48cae4");
+    drawTri([120,168],[52,95],[120,95],"#ffafcc");
+    drawTri([120,168],[188,95],[120,95],"#ff758f");
+  }},
+  {title:"8. Windmill Blades",medium:"Tempera",s1:"Find the hub center and radiate 4 angled rectangular sails.",s2:"Tint the leading edge of each sail brighter than the trailing edge.",draw:(c,outlineOnly)=>{
+    c.save();c.translate(120,95);
+    for(let i=0;i<4;i++){c.rotate(Math.PI/2);const p=new Path2D("M0 0 L16 -58 L46 -52 L32 0 Z");if(!outlineOnly){c.fillStyle=i%2?"#f4a261":"#e76f51";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p)}
+    c.restore();
+  }},
+  {title:"9. Four-Leaf Clover",medium:"Botanical Ink",s1:"Sketch four heart lobes meeting at a single stem junction.",s2:"Add tiny veins radiating from the center toward each notch.",draw:(c,outlineOnly)=>{
+    c.save();c.translate(120,92);
+    for(let i=0;i<4;i++){c.rotate(Math.PI/2);const p=new Path2D("M0 0 C-26 -24 -26 -56 0 -42 C26 -56 26 -24 0 0");if(!outlineOnly){c.fillStyle="#52b788";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p)}
+    c.restore();
+    c.beginPath();c.moveTo(120,92);c.quadraticCurveTo(124,142,106,174);c.stroke();
+  }},
+  {title:"10. Crown Diadem",medium:"Gold Foil Sketch",s1:"Set a curved baseline, then rise to three alternating peaks.",s2:"Place small jewel dots inside the band and shade the inner curve.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M42 138 L54 64 L92 104 L120 44 L148 104 L186 64 L198 138 Z");
+    if(!outlineOnly){c.fillStyle="#f9c74f";c.fill(p)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
+  }},
+  {title:"11. Wave Crest",medium:"Sumi Ink",s1:"Roll a rising S-curve up to a curled lip on the right.",s2:"Pull dry-brush foam streaks along the curling crest.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M25 148 Q78 132 108 72 Q132 30 184 44 Q162 66 174 90 Q196 112 216 148 Z");
+    if(!outlineOnly){c.fillStyle="#3a86ff";c.fill(p)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
+  }},
+  {title:"12. Sandcastle Turret",medium:"Pastel",s1:"Stack a wide base trapezoid with a battlement tower.",s2:"Shade the left wall and carve merlon notches along the roof.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M55 162 L68 95 L84 95 L84 52 L102 52 L102 68 L114 68 L114 52 L126 52 L126 68 L138 68 L138 52 L156 52 L156 95 L172 95 L185 162 Z");
+    if(!outlineOnly){c.fillStyle="#e9c46a";c.fill(p)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p);
+  }},
+  {title:"13. Paper Airplane",medium:"Marker",s1:"Draw a sharp nose cone and sweep two delta wings back.",s2:"Darken the center fuselage crease to show wing dihedral.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M212 95 L34 38 L86 95 L34 152 Z");
+    if(!outlineOnly){c.fillStyle="#edf2f4";c.fill(p);c.fillStyle="#8d99ae";c.beginPath();c.moveTo(212,95);c.lineTo(86,95);c.lineTo(34,152);c.closePath();c.fill()}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.4;c.stroke(p);
+  }},
+  {title:"14. Compass Rose",medium:"Drafting Pen",s1:"Cross vertical and horizontal axes, then add 4 diagonal points.",s2:"Alternate dark and light halves on every star spike.",draw:(c,outlineOnly)=>{
+    c.save();c.translate(120,95);
+    for(let i=0;i<8;i++){c.rotate(Math.PI/4);const len=i%2===0?66:42,w=i%2===0?14:10;
+      const p=new Path2D(`M0 ${-len} L${w} 0 L0 12 L${-w} 0 Z`);
+      if(!outlineOnly){c.fillStyle=i%2===0?"#7b2ff7":"#ff5c8a";c.fill(p)}
+      c.strokeStyle="#2b1b3d";c.lineWidth=1.8;c.stroke(p);
+    }c.restore();
+  }},
+  {title:"15. Lotus Bloom",medium:"Watercolor",s1:"Place a central bud, then fan 3 rounded petals on each side.",s2:"Blend rose tips fading into pale cream at the base.",draw:(c,outlineOnly)=>{
+    const petals=["M120 152 Q85 95 120 34 Q155 95 120 152","M120 152 Q52 126 42 74 Q94 90 120 152","M120 152 Q188 126 198 74 Q146 90 120 152"];
+    petals.forEach((d,idx)=>{const p=new Path2D(d);if(!outlineOnly){c.fillStyle=idx===0?"#ff8fab":idx===1?"#ffc2d1":"#fb6f92";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p)});
+  }},
+  {title:"16. Accordion Bellows",medium:"Graphite",s1:"Draw parallel end plates, then zig-zag pleats between them.",s2:"Pack darker tone inside every inward fold crease.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M48 45 L72 45 L92 145 L112 45 L132 145 L152 45 L172 145 L192 45 L192 155 L164 155 L144 55 L124 155 L104 55 L84 155 L48 155 Z");
+    if(!outlineOnly){c.fillStyle="#cdb4db";c.fill(p)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p);
+  }},
+  {title:"17. Anchor Fluke",medium:"Ink Wash",s1:"Draw a vertical shank, cross-bar stock, and curved bottom flukes.",s2:"Thicken the outer curves where sea-spray hits the iron.",draw:(c,outlineOnly)=>{
+    c.strokeStyle="#2b1b3d";c.lineWidth=5;c.lineCap="round";
+    c.beginPath();c.moveTo(120,44);c.lineTo(120,162);c.moveTo(86,68);c.lineTo(154,68);
+    c.moveTo(56,124);c.quadraticCurveTo(120,186,184,124);c.stroke();
+    if(!outlineOnly){c.strokeStyle="#4a5759";c.lineWidth=2;c.beginPath();c.arc(120,34,10,0,Math.PI*2);c.stroke()}
+    else{c.lineWidth=2.5;c.beginPath();c.arc(120,34,10,0,Math.PI*2);c.stroke()}
+  }},
+  {title:"18. Sunburst Medallion",medium:"Acrylic",s1:"Ring a central disc with 12 short triangular rays.",s2:"Layer warm orange inside the ring and bright yellow on the tips.",draw:(c,outlineOnly)=>{
+    c.save();c.translate(120,95);
+    for(let i=0;i<12;i++){c.rotate(Math.PI/6);const p=new Path2D("M-7 -44 L0 -68 L7 -44 Z");if(!outlineOnly){c.fillStyle="#ffb703";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=1.8;c.stroke(p)}
+    c.beginPath();c.arc(0,0,40,0,Math.PI*2);if(!outlineOnly){c.fillStyle="#fb8500";c.fill()}c.stroke();c.restore();
+  }},
+  {title:"19. Ribbon Knot",medium:"Satin Ink",s1:"Loop two overlapping figure-eights with trailing tails.",s2:"Add crisp white-gap highlights where the ribbon crosses over.",draw:(c,outlineOnly)=>{
+    const p=new Path2D("M55 72 C55 42 110 42 120 92 C130 42 185 42 185 72 C185 104 132 106 120 92 C108 106 55 104 55 72 M104 104 L68 168 L98 158 L120 120 L142 158 L172 168 L136 104");
+    if(!outlineOnly){c.fillStyle="#ff5c8a";c.fill(p)}
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p);
+  }},
+  {title:"20. Staircase Helix",medium:"Perspective Ink",s1:"Draw a central post and step rising treads around it in perspective.",s2:"Shade the underside of each tread to lift the spiral off the page.",draw:(c,outlineOnly)=>{
+    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;
+    c.beginPath();c.moveTo(120,26);c.lineTo(120,172);c.stroke();
+    for(let i=0;i<7;i++){
+      const y=156-i*18,ang=i*0.65,x2=120+Math.cos(ang)*62,y2=y+Math.sin(ang)*14;
+      const p=new Path2D(`M120 ${y} L${x2} ${y2} L${x2} ${y2+9} L120 ${y+9} Z`);
+      if(!outlineOnly){c.fillStyle=i%2===0?"#c9d7ff":"#a4b8f0";c.fill(p)}
+      c.stroke(p);
+    }
+  }}
 ];
 
 const SHOP=[
@@ -362,27 +442,80 @@ const QUIZ=[
   {q:"French sculptor famous for rapid, energetic gesture drawings of moving models.",a:"Auguste Rodin",o:["Auguste Rodin","Georges Seurat","Caravaggio","Albrecht Dürer"]}
 ];
 const MEDIUMS=[
-  {q:"Which wall-painting method bonds pigment directly into wet lime plaster so it dries as part of the wall?",a:"True Fresco",o:["True Fresco","Pastel Chalk","Watercolor Wash","Silkscreen"],fact:"Because 'buon fresco' cures chemically with the plaster, it lasts centuries—used in Renaissance chapels."},
-  {q:"Which binder dries slowly enough for artists to blend soft gradients and translucent glazes over weeks?",a:"Linseed Oil",o:["Linseed Oil","Egg Tempera","India Ink","Gum Arabic"],fact:"Oil glazing became central in Northern Europe and Venice because thin transparent layers build luminous depth."},
-  {q:"Which early panel-painting binder dries fast and forces crisp, hatching-like strokes before setting?",a:"Egg Tempera",o:["Egg Tempera","Acrylic Polymer","Spray Enamel","Charcoal"],fact:"Before oil dominated, medieval and early Renaissance altarpieces relied on egg yolk emulsions on wood panels."},
-  {q:"Which printmaking surface is incised with a steel burin to hold ink for multiple editions?",a:"Copperplate Engraving",o:["Copperplate Engraving","Monotype Glass","Batik Wax","Gouache"],fact:"Engraved plates made cross-hatching and tonal studies shareable across Europe long before photography."}
+  {q:"Which wall-painting method bonds pigment directly into wet lime plaster so it dries as part of the wall?",a:"True Fresco",o:["True Fresco","Pastel Chalk","Watercolor Wash","Silkscreen"],fact:"Because 'buon fresco' cures chemically with the plaster, it lasts centuries."},
+  {q:"Which binder dries slowly enough for artists to blend soft gradients and translucent glazes over weeks?",a:"Linseed Oil",o:["Linseed Oil","Egg Tempera","India Ink","Gum Arabic"],fact:"Oil glazing lets thin transparent layers build luminous depth."},
+  {q:"Which early panel-painting binder dries fast and forces crisp, hatching-like strokes before setting?",a:"Egg Tempera",o:["Egg Tempera","Acrylic Polymer","Spray Enamel","Charcoal"],fact:"Medieval and early Renaissance panels relied on egg-yolk emulsions."},
+  {q:"Which printmaking surface is incised with a steel burin to hold ink for multiple editions?",a:"Copperplate Engraving",o:["Copperplate Engraving","Monotype Glass","Batik Wax","Gouache"],fact:"Engraved plates made tonal studies shareable long before photography."}
 ];
 
 const colors=["#ff5c8a","#ffb703","#06d6a0","#4cc9f0","#7b2ff7","#fb5607"];
 const objects=["a mug","a spoon","your shoe","a key","a fruit","your non-drawing hand","a bottle","a leaf"];
 const $=id=>document.getElementById(id);
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let activeDay=1,activeTask=null,ambientOsc=null,acadIdx=0,acadStep=1,acadDrawing=false;
+let activeDay=1,activeTask=null,ambientOsc=null,acadIdx=0,acadDrawing=false;
 function warn(t){$("warn").textContent=t;$("warn").hidden=false}
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("stt_"+k))??d}catch(e){return d}};
-const keep=(k,v)=>{try{localStorage.setItem("stt_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("af_"+k))??d}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem("af_"+k,JSON.stringify(v));return true}catch(e){warn("Could not save on this device.");return false}};
 let S,current=0,turn=0,length=300,left=300,timer=null,spinT=null,hasPad=false,hasPhoto=null,drawing=false;
 const readState=()=>({
   done:load("done",[]).filter(n=>T.some(t=>t.n===n)),
   thumbs:load("thumbs",{}),days:load("days",[]),secs:load("secs",0),objs:load("objs",{}),
-  coins:load("coins",0),combo:load("combo",1),daysDone:load("daysDone",[]),owned:load("owned",[]),
-  acadDone:load("acadDone",[]),acadStrokes:load("acadStrokes",{})
+  coins:load("coins",0),combo:load("combo",1),daysDone:load("daysDone",[]),owned:load("owned",[]),acadDone:load("acadDone",[])
 });
+
+/* ---- Atelier Academy (20 Levels) ---- */
+const acadPad=$("acadPad");let apc;
+function resetAcadPad(){
+  apc=setup(acadPad,240,190);
+  apc.fillStyle="#fffdf5";apc.fillRect(0,0,240,190);
+  if($("acadGhost").checked){
+    apc.save();apc.globalAlpha=0.22;LEVELS[acadIdx].draw(apc,true);apc.restore();
+  }
+  apc.lineWidth=2.4;apc.lineCap=apc.lineJoin="round";apc.strokeStyle=$("acadColor").value;
+}
+function renderAcademy(){
+  const unlocked=S.coins>=ACADEMY_UNLOCK||S.acadDone.length>0;
+  $("academyLock").hidden=unlocked;
+  $("academyBody").hidden=!unlocked;
+  $("lockCoins").textContent=S.coins;
+  $("hudAcad").textContent=S.acadDone.length;
+  if(!unlocked)return;
+
+  $("lvlGrid").innerHTML=LEVELS.map((lv,i)=>{
+    const cls=["lvl-btn"];
+    if(S.acadDone.includes(i))cls.push("done");
+    if(i===acadIdx)cls.push("active");
+    return `<button class="${cls.join(" ")}" onclick="selectLevel(${i})">L${i+1}</button>`;
+  }).join("");
+
+  const lv=LEVELS[acadIdx];
+  $("acadTitle").textContent="Level "+lv.title;
+  $("acadMedium").textContent=lv.medium;
+  $("acadStep1").textContent=lv.s1;
+  $("acadStep2").textContent=lv.s2;
+  $("acadMsg").textContent=S.acadDone.includes(acadIdx)?"✓ Level completed.":"";
+
+  const fc=setup($("acadFinal"),240,190);fc.fillStyle="#fffdf5";fc.fillRect(0,0,240,190);lv.draw(fc,false);
+  const oc=setup($("acadOutline"),240,190);oc.fillStyle="#fffdf5";oc.fillRect(0,0,240,190);lv.draw(oc,true);
+  resetAcadPad();
+}
+window.selectLevel=i=>{acadIdx=i;renderAcademy()};
+const acadPoint=e=>{const r=acadPad.getBoundingClientRect();return[(e.clientX-r.left)*240/r.width,(e.clientY-r.top)*190/r.height]};
+acadPad.onpointerdown=e=>{acadDrawing=true;acadPad.setPointerCapture(e.pointerId);apc.strokeStyle=$("acadColor").value;const[x,y]=acadPoint(e);apc.beginPath();apc.moveTo(x,y);apc.lineTo(x+.1,y+.1);apc.stroke()};
+acadPad.onpointermove=e=>{if(!acadDrawing)return;const[x,y]=acadPoint(e);apc.lineTo(x,y);apc.stroke()};
+acadPad.onpointerup=acadPad.onpointercancel=()=>{acadDrawing=false};
+$("acadGhost").onchange=resetAcadPad;
+$("acadClear").onclick=resetAcadPad;
+$("acadComplete").onclick=()=>{
+  if(!S.acadDone.includes(acadIdx)){
+    S.acadDone.push(acadIdx);S.coins+=20;
+    keep("acadDone",S.acadDone);keep("coins",S.coins);
+    $("acadMsg").textContent="Level "+(acadIdx+1)+" complete! +20🪙";
+    confetti();renderStudio();
+  }else{
+    $("acadMsg").textContent="Already completed — keep practicing!";
+  }
+};
 
 /* ---- Mini-Games ---- */
 window.showGame=(id,btn)=>{
@@ -393,153 +526,31 @@ window.showGame=(id,btn)=>{
 let curPig=PIGMENTS[0];
 window.newPigment=()=>{curPig=PIGMENTS[Math.floor(Math.random()*PIGMENTS.length)];$("targetName").textContent=curPig.name;$("targetSwatch").style.background=`rgb(${curPig.r},${curPig.g},${curPig.b})`;$("mixMsg").textContent="";updateMix()};
 window.updateMix=()=>{const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;$("rVal").textContent=r;$("gVal").textContent=g;$("bVal").textContent=b;$("mixSwatch").style.background=`rgb(${r},${g},${b})`};
-window.submitMix=()=>{const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;const pct=Math.max(0,Math.round(100-(Math.hypot(r-curPig.r,g-curPig.g,b-curPig.b)/441)*100));const reward=pct>=90?20:pct>=75?10:pct>=60?5:0;if(reward>0){S.coins+=reward;keep("coins",S.coins);renderStudio()} $("mixMsg").textContent=`Match: ${pct}%! `+(reward>0?`+${reward}🪙 earned!`:"Try getting closer (60%+ for coins).")};
+window.submitMix=()=>{
+  const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;
+  const pct=Math.max(0,Math.round(100-(Math.hypot(r-curPig.r,g-curPig.g,b-curPig.b)/441)*100));
+  const reward=pct>=90?20:pct>=75?10:pct>=60?5:0;
+  if(reward>0){S.coins+=reward;keep("coins",S.coins);renderStudio()}
+  $("mixMsg").textContent=`Match: ${pct}%! `+(reward>0?`+${reward}🪙 earned!`:"Try 60%+ for coins.");
+};
 let tlPicked=[];
 window.resetTimeline=()=>{tlPicked=[];$("tlSelected").textContent="";$("tlMsg").textContent="";$("tlPool").innerHTML=[...MOVEMENTS].sort(()=>Math.random()-.5).map(m=>`<button class="tl-item" onclick="pickEra(${m.order},'${m.name}',this)">${m.name}</button>`).join("")};
-window.pickEra=(order,name,btn)=>{if(order!==tlPicked.length+1){$("tlMsg").textContent=`Oops! "${name}" is not next. Resetting...`;setTimeout(resetTimeline,900);return}btn.disabled=true;btn.style.opacity=.4;tlPicked.push(name);$("tlSelected").textContent=tlPicked.join(" → ");if(tlPicked.length===MOVEMENTS.length){S.coins+=25;keep("coins",S.coins);renderStudio();$("tlMsg").textContent="Perfect timeline! +25🪙 earned!"}};
+window.pickEra=(order,name,btn)=>{
+  if(order!==tlPicked.length+1){$("tlMsg").textContent=`"${name}" is not next. Resetting...`;setTimeout(resetTimeline,900);return}
+  btn.disabled=true;btn.style.opacity=.4;tlPicked.push(name);$("tlSelected").textContent=tlPicked.join(" → ");
+  if(tlPicked.length===MOVEMENTS.length){S.coins+=25;keep("coins",S.coins);renderStudio();$("tlMsg").textContent="Perfect timeline! +25🪙 earned!"}
+};
 let curQuiz=null;
 window.newQuiz=()=>{curQuiz=QUIZ[Math.floor(Math.random()*QUIZ.length)];$("quizClue").textContent=curQuiz.q;$("quizMsg").textContent="";$("quizChoices").innerHTML=[...curQuiz.o].sort(()=>Math.random()-.5).map(o=>`<button onclick="answerQuiz('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("")};
-window.answerQuiz=(ans,btn)=>{$("quizChoices").querySelectorAll("button").forEach(b=>b.disabled=true);if(ans===curQuiz.a){S.coins+=15;keep("coins",S.coins);renderStudio();$("quizMsg").textContent="Correct! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}else{$("quizMsg").textContent="Not quite — it was "+curQuiz.a+".";btn.style.background="#ff5c8a"}};
+window.answerQuiz=(ans,btn)=>{$("quizChoices").querySelectorAll("button").forEach(b=>b.disabled=true);if(ans===curQuiz.a){S.coins+=15;keep("coins",S.coins);renderStudio();$("quizMsg").textContent="Correct! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}else{$("quizMsg").textContent="Answer: "+curQuiz.a;btn.style.background="#ff5c8a"}};
 let curMed=null;
 window.newMedium=()=>{curMed=MEDIUMS[Math.floor(Math.random()*MEDIUMS.length)];$("medPrompt").textContent=curMed.q;$("medMsg").textContent="";$("medFact").hidden=true;$("medChoices").innerHTML=[...curMed.o].sort(()=>Math.random()-.5).map(o=>`<button onclick="answerMedium('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("")};
-window.answerMedium=(ans,btn)=>{$("medChoices").querySelectorAll("button").forEach(b=>b.disabled=true);$("medFact").hidden=false;$("medFact").textContent="Art History Note: "+curMed.fact;if(ans===curMed.a){S.coins+=15;keep("coins",S.coins);renderStudio();$("medMsg").textContent="Spot on! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}else{$("medMsg").textContent="Answer: "+curMed.a+".";btn.style.background="#ff5c8a"}};
+window.answerMedium=(ans,btn)=>{$("medChoices").querySelectorAll("button").forEach(b=>b.disabled=true);$("medFact").hidden=false;$("medFact").textContent="Note: "+curMed.fact;if(ans===curMed.a){S.coins+=15;keep("coins",S.coins);renderStudio();$("medMsg").textContent="Spot on! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}else{$("medMsg").textContent="Answer: "+curMed.a;btn.style.background="#ff5c8a"}};
 
-/* ---- Atelier Academy (20 Levels) ---- */
-const DPR=window.devicePixelRatio||1;
-function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
-
-function drawAcadArt(cv,lvlIndex,mode){
-  const c=setup(cv,320,240),sh=ACADEMY_LEVELS[lvlIndex].shape;
-  c.clearRect(0,0,320,240);
-  c.fillStyle="#fffdf5";c.fillRect(0,0,320,240);
-  const isOutline=mode==="outline";
-  c.strokeStyle=isOutline?"#7b2ff7":"#2b1b3d";
-  c.lineWidth=isOutline?1.8:2.2;
-  if(isOutline)c.setLineDash([6,5]);else c.setLineDash([]);
-
-  const drawForm=()=>{
-    if(sh==="sphere"){
-      c.beginPath();c.arc(160,118,64,0,Math.PI*2);
-      if(!isOutline){const g=c.createRadialGradient(136,92,10,160,118,68);g.addColorStop(0,"#fff7e6");g.addColorStop(.55,"#e08e6d");g.addColorStop(1,"#3a2342");c.fillStyle=g;c.fill()}
-      c.stroke();
-      if(!isOutline){c.beginPath();c.ellipse(168,186,62,14,0,0,Math.PI*2);c.fillStyle="rgba(35,20,45,.28)";c.fill()}
-    }else if(sh==="cylinder"){
-      if(!isOutline){const g=c.createLinearGradient(104,0,216,0);g.addColorStop(0,"#fff3dc");g.addColorStop(.6,"#c89d7c");g.addColorStop(1,"#46324d");c.fillStyle=g;c.fillRect(104,64,112,118)}
-      c.strokeRect(104,64,112,118);
-      c.beginPath();c.ellipse(160,64,56,16,0,0,Math.PI*2);if(!isOutline){c.fillStyle="#f7e3c6";c.fill()}c.stroke();
-      c.beginPath();c.ellipse(160,182,56,16,0,0,Math.PI);c.stroke();
-    }else if(sh==="cube"){
-      c.beginPath();c.moveTo(100,96);c.lineTo(175,64);c.lineTo(232,96);c.lineTo(157,128);c.closePath();
-      if(!isOutline){c.fillStyle="#f7e5c8";c.fill()}c.stroke();
-      c.beginPath();c.moveTo(100,96);c.lineTo(100,174);c.lineTo(157,206);c.lineTo(157,128);
-      if(!isOutline){c.fillStyle="#d59f7e";c.fill()}c.stroke();
-      c.beginPath();c.moveTo(157,128);c.lineTo(232,96);c.lineTo(232,174);c.lineTo(157,206);
-      if(!isOutline){c.fillStyle="#6c4d70";c.fill()}c.stroke();
-    }else if(sh==="cone"){
-      c.beginPath();c.moveTo(160,44);c.lineTo(102,182);c.lineTo(218,182);c.closePath();
-      if(!isOutline){const g=c.createLinearGradient(102,0,218,0);g.addColorStop(0,"#fff2d6");g.addColorStop(.55,"#d88c6f");g.addColorStop(1,"#3d2645");c.fillStyle=g;c.fill()}c.stroke();
-      c.beginPath();c.ellipse(160,182,58,15,0,0,Math.PI);c.stroke();
-    }else if(sh==="hills"){
-      const layers=[[125,"#c8d7ff"],[155,"#89a7e0"],[185,"#3d5a80"]];
-      layers.forEach(([y,col])=>{c.beginPath();c.moveTo(0,240);c.quadraticCurveTo(95,y-36,190,y);c.quadraticCurveTo(265,y+24,320,y-18);c.lineTo(320,240);c.closePath();if(!isOutline){c.fillStyle=col;c.fill()}c.stroke()});
-    }else if(sh==="spiral"){
-      c.beginPath();
-      for(let a=0;a<Math.PI*6.5;a+=.15){const r=a*4.3,x=160+Math.cos(a)*r,y=120+Math.sin(a)*r;if(a===0)c.moveTo(x,y);else c.lineTo(x,y)}
-      c.stroke();
-    }else{
-      // Versatile architectural/still-life construction for remaining levels
-      c.beginPath();c.ellipse(160,130,52,68,0,0,Math.PI*2);
-      if(!isOutline){const g=c.createLinearGradient(108,0,212,0);g.addColorStop(0,"#ffe8cc");g.addColorStop(.6,"#c47ac0");g.addColorStop(1,"#3b204a");c.fillStyle=g;c.fill()}c.stroke();
-      c.beginPath();c.moveTo(212,92);c.quadraticCurveTo(256,118,212,164);c.stroke();
-      if(!isOutline){c.beginPath();c.ellipse(168,200,56,12,0,0,Math.PI*2);c.fillStyle="rgba(35,20,45,.25)";c.fill()}
-    }
-  };
-  drawForm();
-  c.setLineDash([]);
-}
-
-function acadKey(){return acadIdx+"_"+acadStep}
-function redrawAcadPad(){
-  const pad=$("acadPad"),c=setup(pad,320,230);
-  c.fillStyle="#fffdf5";c.fillRect(0,0,320,230);
-  if($("ghostGuide").checked){
-    const tmp=document.createElement("canvas");drawAcadArt(tmp,acadIdx,acadStep===1?"outline":"final");
-    c.save();c.globalAlpha=.22;c.drawImage(tmp,0,0,320,230);c.restore();
-  }
-  const strokes=S.acadStrokes[acadKey()]||[];
-  c.lineCap=c.lineJoin="round";
-  strokes.forEach(st=>{
-    c.strokeStyle=st.color;c.lineWidth=st.w;
-    c.beginPath();
-    st.pts.forEach((p,idx)=>{if(idx===0)c.moveTo(p[0],p[1]);else c.lineTo(p[0],p[1])});
-    c.stroke();
-  });
-}
-function setAcadStep(step){
-  acadStep=step;
-  $("step1Btn").classList.toggle("active",step===1);
-  $("step2Btn").classList.toggle("active",step===2);
-  redrawAcadPad();
-}
-function clearAcadStep(){
-  delete S.acadStrokes[acadKey()];
-  keep("acadStrokes",S.acadStrokes);
-  redrawAcadPad();
-}
-function completeAcadLevel(){
-  if(!S.acadDone.includes(acadIdx))S.acadDone.push(acadIdx);
-  keep("acadDone",S.acadDone);
-  $("acadMsg").textContent=`Level ${acadIdx+1} recorded in your Academy log.`;
-  renderAcademy();
-}
-function renderAcademy(){
-  const unlocked=S.coins>=ACADEMY_UNLOCK_COINS;
-  $("lockCoins").textContent=S.coins;
-  $("lockBar").value=Math.min(ACADEMY_UNLOCK_COINS,S.coins);
-  $("academyLock").hidden=unlocked;
-  $("academyBody").hidden=!unlocked;
-  $("hudAcad").textContent=S.acadDone.length;
-  if(!unlocked)return;
-
-  $("lvlGrid").innerHTML=ACADEMY_LEVELS.map((lv,i)=>{
-    const cls=["lvl-btn"];
-    if(S.acadDone.includes(i))cls.push("done");
-    if(i===acadIdx)cls.push("active");
-    return `<button class="${cls.join(" ")}" onclick="selectAcad(${i})">${i+1}</button>`;
-  }).join("");
-
-  const lv=ACADEMY_LEVELS[acadIdx];
-  $("acadTitle").textContent=lv.title;
-  $("acadStatus").textContent=S.acadDone.includes(acadIdx)?"Completed":"In Progress";
-  $("acadSummary").textContent=lv.summary;
-  $("acadStep1").textContent=lv.s1;
-  $("acadStep2").textContent=lv.s2;
-  $("acadPitfall").textContent=lv.pitfall;
-  drawAcadArt($("acadOutline"),acadIdx,"outline");
-  drawAcadArt($("acadFinal"),acadIdx,"final");
-  redrawAcadPad();
-}
-window.selectAcad=i=>{acadIdx=i;acadStep=1;$("acadMsg").textContent="";setAcadStep(1);renderAcademy()};
-
-const acadPad=$("acadPad");
-const acadPt=e=>{const r=acadPad.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*230/r.height]};
-acadPad.onpointerdown=e=>{
-  acadDrawing=true;acadPad.setPointerCapture(e.pointerId);
-  const k=acadKey();if(!S.acadStrokes[k])S.acadStrokes[k]=[];
-  S.acadStrokes[k].push({color:acadStep===1?"#2b1b3d":"#7b2ff7",w:acadStep===1?2.2:5,pts:[acadPt(e)]});
-  redrawAcadPad();
-};
-acadPad.onpointermove=e=>{
-  if(!acadDrawing)return;
-  const st=(S.acadStrokes[acadKey()]||[]).slice(-1)[0];
-  if(st){st.pts.push(acadPt(e));redrawAcadPad()}
-};
-acadPad.onpointerup=acadPad.onpointercancel=()=>{if(acadDrawing){acadDrawing=false;keep("acadStrokes",S.acadStrokes)}};
-
-/* ---- 50-day task generator ---- */
+/* ---- 15-Day Board ---- */
 function taskFor(d){
   const t=T[(d*3)%T.length],obj=objects[(d*5)%objects.length],featured=d%5===0;
-  return {day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,featured,secs:featured?60:(d<=10?60:180),noUndo:featured||(d>40),reward:featured?30:15};
+  return {day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,featured,secs:featured?60:(d<=5?60:180),noUndo:featured||d>12,reward:featured?30:15};
 }
 function renderStudio(){
   const d=activeDay,tk=taskFor(d);
@@ -552,10 +563,17 @@ function renderStudio(){
       <small>${tk.secs/60}m${tk.noUndo?" · No-undo":""} · +${tk.reward}🪙</small><br>
       <button onclick="openTask(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Start task"}</button>
     </div>
-    <div class="task"><strong>Bonus Warm-Up</strong><br>Any wheel spin or random object<br><small>+10🪙 per stamp</small></div>`;
-  let g="";for(let i=1;i<=50;i++){const cls=["day-btn"];if(S.daysDone.includes(i))cls.push("done");if(i===d)cls.push("active");if(i%5===0)cls.push("vip");g+=`<button class="${cls.join(" ")}" onclick="selectDay(${i})">${i}</button>`}
+    <div class="task"><strong>Bonus Warm-Up</strong><br>Any wheel spin<br><small>+10🪙 per stamp</small></div>`;
+  let g="";
+  for(let i=1;i<=15;i++){
+    const cls=["day-btn"];if(S.daysDone.includes(i))cls.push("done");if(i===d)cls.push("active");if(i%5===0)cls.push("vip");
+    g+=`<button class="${cls.join(" ")}" onclick="selectDay(${i})">${i}</button>`;
+  }
   $("daysGrid").innerHTML=g;
-  $("shop").innerHTML=SHOP.map(it=>{const own=S.owned.includes(it.id);return `<div class="shop-item ${own?"owned":""}"><div style="font-size:1.4em">${it.icon}</div><strong>${it.name}</strong><br>${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}</div>`}).join("");
+  $("shop").innerHTML=SHOP.map(it=>{
+    const own=S.owned.includes(it.id);
+    return `<div class="shop-item ${own?"owned":""}"><div style="font-size:1.4em">${it.icon}</div><strong>${it.name}</strong><br>${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}</div>`;
+  }).join("");
   document.body.classList.toggle("lamp",S.owned.includes("lamp"));
   $("plantDecor").hidden=!S.owned.includes("plant");
   $("musicBtn").hidden=!S.owned.includes("music");
@@ -564,7 +582,12 @@ function renderStudio(){
   renderAcademy();
 }
 window.selectDay=d=>{activeDay=d;renderStudio()};
-window.openTask=d=>{activeDay=d;const tk=taskFor(d);activeTask=tk;open(tk.idx,tk.featured?"Featured Task: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);$("object").textContent=tk.obj;$("taskBadge").hidden=!tk.featured;setLength(tk.secs);if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}};
+window.openTask=d=>{
+  activeDay=d;const tk=taskFor(d);activeTask=tk;
+  open(tk.idx,tk.featured?"Featured Task: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);
+  $("object").textContent=tk.obj;$("taskBadge").hidden=!tk.featured;setLength(tk.secs);
+  if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}
+};
 window.buy=(id,cost)=>{if(S.coins<cost||S.owned.includes(id))return;S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio()};
 
 $("musicBtn").onclick=()=>{
@@ -573,9 +596,14 @@ $("musicBtn").onclick=()=>{
   const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=220;g.gain.value=0.04;o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
 };
 
+const DPR=window.devicePixelRatio||1;
+function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
 function drawWheel(){
   const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;
-  T.forEach((t,i)=>{const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore()});
+  T.forEach((t,i)=>{
+    const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();
+    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore();
+  });
 }
 function drawExample(i,cv=$("example")){
   const c=setup(cv,320,260),name=T[i].n;let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -583,29 +611,27 @@ function drawExample(i,cv=$("example")){
   const body=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60");body.ellipse(145,60,65,18,0,0,Math.PI*2);
   const solid=new Path2D("M80 60 L90 205 Q145 232 200 205 L210 60 Q145 30 80 60 Z");
   const handle=new Path2D("M207 85 C275 80 268 180 201 175");
-  const outline=()=>{c.stroke(body);c.stroke(handle)};
-  const line=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};
+  const outline=()=>{c.stroke(body);c.stroke(handle)};const line=(a,b,d,e)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};
   const inside=fn=>{c.save();c.clip(solid);fn();c.restore()};
   if(name=="Hatching"||name=="Cross-hatching"){outline();inside(()=>{c.lineWidth=1.3;for(let x=145;x<300;x+=8)line(x,50,x-55,230);if(name=="Cross-hatching")for(let x=110;x<250;x+=9)line(x,50,x+90,230)})}
-  else if(name=="Pointillism"){for(let k=0;k<6000;k++){const x=75+r()*190,y=42+r()*190;const onBody=c.isPointInPath(solid,x*DPR,y*DPR);c.lineWidth=14;const onHandle=c.isPointInStroke(handle,x*DPR,y*DPR);if(!onBody&&!onHandle)continue;if(r()>(x-60)/190)continue;c.fillStyle=["#2457d6","#e63968","#f08c00"][Math.floor(r()*3)];c.beginPath();c.arc(x,y,1.8,0,7);c.fill()}}
+  else if(name=="Pointillism"){for(let k=0;k<6000;k++){const x=75+r()*190,y=42+r()*190;if(!c.isPointInPath(solid,x*DPR,y*DPR)||r()>(x-60)/190)continue;c.fillStyle=["#2457d6","#e63968","#f08c00"][Math.floor(r()*3)];c.beginPath();c.arc(x,y,1.8,0,7);c.fill()}outline()}
   else if(name=="Blind contour"){c.beginPath();c.moveTo(95,70);[[130,35],[215,55],[175,85],[88,52],[70,140],[105,215],[190,230],[232,190],[196,62],[255,95],[270,165],[180,160],[215,200]].forEach(p=>c.quadraticCurveTo(p[0]-25*r(),p[1]+25*r(),p[0],p[1]));c.stroke()}
-  else if(name=="Chiaroscuro"){c.fillStyle="#141018";c.fillRect(0,0,320,260);const g=c.createLinearGradient(80,0,210,0);g.addColorStop(0,"#fff6dc");g.addColorStop(.45,"#b59a70");g.addColorStop(1,"#231a20");c.fillStyle=g;c.fill(solid);c.strokeStyle="#6b5a48";c.lineWidth=12;c.stroke(handle);c.fillStyle="#2b2028";c.beginPath();c.ellipse(145,60,60,13,0,0,7);c.fill()}
-  else if(name=="Gesture"){c.lineWidth=2.5;for(let k=0;k<4;k++){c.save();c.translate(r()*10-5,r()*10-5);c.beginPath();c.moveTo(78,55);c.quadraticCurveTo(75,150,98,215);c.moveTo(212,50);c.quadraticCurveTo(215,150,192,220);c.moveTo(75,62);c.quadraticCurveTo(145,30+r()*20,215,62);c.moveTo(85,205);c.quadraticCurveTo(145,245,205,200);c.stroke();c.stroke(handle);c.restore()}}
-  else if(name=="Continuous line"){c.stroke(new Path2D("M20 225 C50 225 100 215 90 205 L80 60 C80 36 210 36 210 60 C210 84 80 84 80 60 C80 36 210 36 210 60 L207 85 C275 80 268 180 201 175 L200 205 C180 228 110 228 90 205 C150 240 240 235 300 225"))}
+  else if(name=="Chiaroscuro"){c.fillStyle="#141018";c.fillRect(0,0,320,260);const g=c.createLinearGradient(80,0,210,0);g.addColorStop(0,"#fff6dc");g.addColorStop(.45,"#b59a70");g.addColorStop(1,"#231a20");c.fillStyle=g;c.fill(solid);c.strokeStyle="#6b5a48";c.lineWidth=12;c.stroke(handle)}
+  else if(name=="Gesture"){c.lineWidth=2.5;for(let k=0;k<4;k++){c.save();c.translate(r()*10-5,r()*10-5);outline();c.restore()}}
+  else if(name=="Continuous line"){c.stroke(new Path2D("M20 225 C50 225 100 215 90 205 L80 60 C80 36 210 36 210 60 L207 85 C275 80 268 180 201 175 L200 205 C180 228 110 228 90 205 L300 225"))}
   else if(name=="Scribble shading"){outline();inside(()=>{c.lineWidth=1;for(let k=0;k<650;k++){const x=110+Math.sqrt(r())*105,y=45+r()*190;c.beginPath();c.ellipse(x,y,3+r()*9,3+r()*6,r()*3,0,5.5);c.stroke()}})}
-  else if(name=="Negative space"){c.fillStyle="#222";c.fillRect(30,15,260,230);c.fillStyle="#fffdf5";c.fill(solid);c.beginPath();c.ellipse(145,60,65,18,0,0,7);c.fill();c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle)}
+  else if(name=="Negative space"){c.fillStyle="#222";c.fillRect(30,15,260,230);c.fillStyle="#fffdf5";c.fill(solid);c.strokeStyle="#fffdf5";c.lineWidth=18;c.stroke(handle)}
   else if(name=="Silhouette"){c.fill(solid);c.lineWidth=18;c.stroke(handle)}
-  else if(name=="Cross-contour"){outline();inside(()=>{c.lineWidth=1.3;for(let y=85;y<225;y+=18){c.beginPath();c.ellipse(145,y,68,18,0,0,Math.PI);c.stroke()}for(let x=100;x<200;x+=22)line(x,70,145+(x-145)*.85,225)})}
+  else if(name=="Cross-contour"){outline();inside(()=>{c.lineWidth=1.3;for(let y=85;y<225;y+=18){c.beginPath();c.ellipse(145,y,68,18,0,0,Math.PI);c.stroke()}})}
   else{c.strokeStyle="#9bbcff";c.lineWidth=1;for(let x=40;x<=290;x+=25)line(x,25,x,250);for(let y=25;y<=250;y+=25)line(40,y,290,y);c.strokeStyle="#222";c.lineWidth=2.5;outline()}
 }
-
 const day=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function streak(){let n=0,d=new Date();if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);while(S.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}return n}
 function stats(){const top=Object.entries(S.objs).sort((a,b)=>b[1]-a[1])[0];$("stats").textContent="Minutes timed: "+Math.floor(S.secs/60)+" · Day streak: "+streak()+" · Most drawn: "+(top?top[0]:"nothing yet")}
 
 const pad=$("pad");let pc;
 function resetPad(){pc=setup(pad,320,260);pc.fillStyle="#fffdf5";pc.fillRect(0,0,320,260);pc.lineWidth=2.5;pc.lineCap=pc.lineJoin="round";pc.strokeStyle="#222";hasPad=false}
-const point=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left-pad.clientLeft)*320/pad.clientWidth,(e.clientY-r.top-pad.clientTop)*260/pad.clientHeight]};
+const point=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*260/r.height]};
 pad.onpointerdown=e=>{drawing=true;pad.setPointerCapture(e.pointerId);const[x,y]=point(e);pc.beginPath();pc.moveTo(x,y);pc.lineTo(x+.1,y+.1);pc.stroke();hasPad=true;if($("noUndo").checked)$("wipe").disabled=true};
 pad.onpointermove=e=>{if(!drawing)return;const[x,y]=point(e);pc.lineTo(x,y);pc.stroke()};
 pad.onpointerup=pad.onpointercancel=()=>{if(drawing){drawing=false;compare()}};
@@ -626,13 +652,12 @@ const images={};
 function thumb(n){const u=S.thumbs[n];if(!u)return null;if(!images[u]){const im=new Image();im.onload=drawCard;im.src=u;images[u]=im}return images[u].complete&&images[u].width?images[u]:null}
 const rank=()=>{const p=S.done.length/T.length;return p===1?"Master of Strokes":p>=.5?"Studio Explorer":"Curious Beginner"};
 function drawCard(){
-  const cols=3,rows=Math.ceil(T.length/cols),W=1080,H=380+rows*250;
-  const cv=$("card");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const cols=3,rows=Math.ceil(T.length/cols),W=1080,H=380+rows*250,cv=$("card");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#ffe3b3");g.addColorStop(.5,"#ffc2d6");g.addColorStop(1,"#c9d7ff");x.fillStyle=g;x.fillRect(0,0,W,H);
   const pct=Math.round(S.done.length/T.length*100);
-  x.fillStyle="#4b1b9b";x.font="bold 64px sans-serif";x.fillText("Studio Folio",60,100);
-  x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/50",60,170);
-  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"  ·  "+S.done.length+"/"+T.length+" stamps  ·  "+S.coins+" coins  ·  "+S.acadDone.length+"/20 academy",60,222);
+  x.fillStyle="#4b1b9b";x.font="bold 64px sans-serif";x.fillText("Atelier Folio",60,100);
+  x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/15",60,170);
+  x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" · "+S.done.length+"/"+T.length+" stamps · "+S.coins+" coins · "+S.acadDone.length+"/20 academy",60,222);
   x.fillStyle="#fff";x.fillRect(60,250,960,26);x.fillStyle="#7b2ff7";x.fillRect(60,250,960*pct/100,26);
   T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);
     x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);
@@ -641,7 +666,7 @@ function drawCard(){
 }
 function passport(){
   $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"\u2713 ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTask=null;open(i)};$("passport").append(b)});
+  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTask=null;open(i)};$("passport").append(b)});
   $("bar").max=T.length;$("bar").value=S.done.length;$("count").textContent=S.done.length+" of "+T.length+" stamps. Rank: "+rank();
   $("boss").disabled=S.done.length<3;$("boss").textContent=S.done.length<3?"Boss challenge (3 stamps)":"Boss challenge";
   stats();renderStudio();drawCard();
@@ -666,7 +691,7 @@ $("pause").onclick=stop;$("reset").onclick=()=>setLength(+$("time").dataset.len)
 $("newObject").onclick=()=>{const rest=objects.filter(o=>o!==$("object").textContent);$("object").textContent=rest[Math.floor(Math.random()*rest.length)]};
 $("wipe").onclick=()=>{resetPad();compare()};
 $("noUndo").onchange=()=>{if($("noUndo").checked&&hasPad){$("wipe").disabled=true;$("noUndo").disabled=true}if(!$("noUndo").checked)$("wipe").disabled=false};
-$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image(),at=current;im.onload=()=>{URL.revokeObjectURL(url);if(at!==current)return;hasPhoto=im;compare()};im.onerror=()=>{URL.revokeObjectURL(url);warn("That file could not be read as a picture. Try a JPG or PNG.")};im.src=url};
+$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image(),at=current;im.onload=()=>{URL.revokeObjectURL(url);if(at!==current)return;hasPhoto=im;compare()};im.onerror=()=>{URL.revokeObjectURL(url);warn("Try a JPG or PNG.")};im.src=url};
 $("stamp").onclick=()=>{
   const n=T[current].n,src=source();if(!src)return;
   const t=document.createElement("canvas");t.width=160;t.height=120;const c=t.getContext("2d");c.fillStyle="#fffdf5";c.fillRect(0,0,160,120);fit(c,src,160,120);
@@ -674,19 +699,19 @@ $("stamp").onclick=()=>{
   const o=$("object").textContent;S.objs[o]=(S.objs[o]||0)+1;
   const earned=(activeTask?activeTask.reward:10)*Math.min(3,S.combo);
   S.coins+=earned;S.combo=Math.min(5,S.combo+1);
-  if(activeTask&&!S.daysDone.includes(activeTask.day)){S.daysDone.push(activeTask.day);if(activeDay<50)activeDay++}
+  if(activeTask&&!S.daysDone.includes(activeTask.day)){S.daysDone.push(activeTask.day);if(activeDay<15)activeDay++}
   const ok=[keep("done",S.done),keep("thumbs",S.thumbs),keep("days",S.days),keep("objs",S.objs),keep("coins",S.coins),keep("combo",S.combo),keep("daysDone",S.daysDone)].every(Boolean);
   $("stampMsg").textContent="Task complete! +"+earned+"🪙 (Combo x"+S.combo+")"+(ok?"":" — NOT saved.");
   passport();confetti();
 };
-$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, academy progress, and days?"))return;S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[],acadDone:[],acadStrokes:{}};Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;acadIdx=0;acadStep=1;passport()};
+$("clear").onclick=()=>{if(!confirm("Clear all stamps, coins, days, and academy progress?"))return;S={done:[],thumbs:{},days:[],secs:0,objs:{},coins:0,combo:1,daysDone:[],owned:[],acadDone:[]};Object.keys(S).forEach(k=>keep(k,S[k]));activeDay=1;acadIdx=0;passport()};
 $("dark").onclick=()=>keep("dark",document.body.classList.toggle("dark"));
 let size=load("size",16);function resize(d){size=Math.min(22,Math.max(14,size+d));document.body.style.setProperty("--size",size+"px");keep("size",size)}
 $("bigger").onclick=()=>resize(2);$("smaller").onclick=()=>resize(-2);
-function cardFile(){drawCard();const bin=atob($("card").toDataURL("image/png").split(",")[1]);return new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],"studio-folio-passport.png",{type:"image/png"})}
-function download(){const url=URL.createObjectURL(cardFile()),a=document.createElement("a");a.href=url;a.download="studio-folio-passport.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function cardFile(){drawCard();const bin=atob($("card").toDataURL("image/png").split(",")[1]);return new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],"atelier-folio.png",{type:"image/png"})}
+function download(){const url=URL.createObjectURL(cardFile()),a=document.createElement("a");a.href=url;a.download="atelier-folio.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $("save").onclick=()=>{try{download();$("msg").textContent="Card download started."}catch(e){warn("Could not create the card: "+e.message)}};
-$("share").onclick=async()=>{const text="Day "+activeDay+"/50 in Studio Folio ("+S.coins+" coins, "+S.done.length+"/"+T.length+" stamps).";const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";try{const file=cardFile();if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:text+" "+link});else{download();$("msg").textContent="This browser can't share images, so the card was downloaded."}}catch(e){if(e.name!=="AbortError")warn("Sharing failed. Use Download card instead.")}};
+$("share").onclick=async()=>{const text="Day "+activeDay+"/15 in Atelier Folio ("+S.coins+" coins, "+S.acadDone.length+"/20 academy).";const link=location.protocol.startsWith("http")?location.href.split("?")[0]:"";try{const file=cardFile();if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:text+" "+link});else{download();$("msg").textContent="Card downloaded."}}catch(e){if(e.name!=="AbortError")warn("Sharing failed.")}};
 
 S=readState();
 if(load("dark",false))document.body.classList.add("dark");
@@ -694,4 +719,3 @@ resize(0);drawWheel();newPigment();resetTimeline();newQuiz();newMedium();passpor
 </script>
 </body>
 </html>
- 
