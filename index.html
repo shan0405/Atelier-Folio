@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;line-height:1.55;color:#2b1b3d;background:linear-gradient(135deg,#ffe3b3,#ffc2d6,#c9d7ff);min-height:100vh;font-size:var(--size,16px);transition:background .4s}
 body.lamp{background:linear-gradient(135deg,#ffd699,#ffb3c6,#e0c3fc)}
-main{max-width:640px;margin:auto;padding:16px}
+main{max-width:660px;margin:auto;padding:16px}
 h1{text-align:center;margin:8px 0;color:#7b2ff7}
 .card{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 18px #0002}
 button{font:inherit;border:0;border-radius:999px;padding:10px 16px;margin:4px;background:#7b2ff7;color:#fff;cursor:pointer}
@@ -19,8 +19,9 @@ button.gold{background:#ffb703;color:#2b1b3d;font-weight:bold}
 #wheel{display:block;width:280px;height:280px;border-radius:50%;pointer-events:none;transition:transform 3s cubic-bezier(.15,.7,.2,1)}
 #pointer{position:absolute;left:127px;top:-4px;line-height:1;color:#1d1030;text-shadow:0 0 3px #fff;font-size:26px}
 #example{width:100%;max-width:320px;background:#fffdf5;border:6px solid #ffb703;border-radius:10px}
-.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-size:.85em;font-weight:bold}
+.tag{display:inline-block;background:#06d6a0;color:#063;border-radius:8px;padding:2px 10px;font-size:.82em;font-weight:bold}
 .tag.vip{background:#ffb703;color:#3a2c00}
+.tag.light{background:#e0e7ff;color:#1e1b4b}
 #time{font-size:44px;margin:6px}
 progress{width:100%;height:16px;accent-color:#ff5c8a}
 #passport button{background:#eee;color:#444}
@@ -118,7 +119,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   </details>
 </div>
 
-<!-- Atelier Academy (Coin-Gated, 20 Levels, Unique Non-Repeating Shapes) -->
+<!-- Atelier Academy (Coin-Gated, 20 Advanced Levels, Shaded Final Pic) -->
 <div class="card" id="academyCard">
   <h2 style="margin-top:0">Atelier Academy — 20-Level Drawing & Painting</h2>
   <div id="academyLock" class="lock-box">
@@ -127,25 +128,32 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
   </div>
 
   <div id="academyBody" hidden>
-    <p style="margin:0 0 8px;font-size:.92em">20 unique subjects—zero repeated shapes. Every level uses a 2-step loop: <strong>Outline</strong> then <strong>Practice</strong>.</p>
+    <p style="margin:0 0 8px;font-size:.92em">20 unique subjects with <strong>directional shading, core shadows, bounce light, and cast shadows</strong> baked into every Final Pic.</p>
     <div class="lvl-grid" id="lvlGrid"></div>
     <div class="academy-stage">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
         <h3 style="margin:0" id="acadTitle">Level 1</h3>
-        <span class="tag" id="acadMedium"></span>
+        <div>
+          <span class="tag" id="acadMedium"></span>
+          <span class="tag light" id="acadLight"></span>
+        </div>
       </div>
       <div class="stage-grid">
-        <figure style="margin:0;text-align:center"><canvas id="acadFinal" width="240" height="190"></canvas><figcaption><small>Final Pic</small></figcaption></figure>
+        <figure style="margin:0;text-align:center"><canvas id="acadFinal" width="240" height="190"></canvas><figcaption><small>Final Pic (Shaded + Light Vector)</small></figcaption></figure>
         <figure style="margin:0;text-align:center"><canvas id="acadOutline" width="240" height="190"></canvas><figcaption><small>Outline Guide</small></figcaption></figure>
         <figure style="margin:0;text-align:center"><canvas id="acadPad" width="240" height="190"></canvas><figcaption><small>Practice Pad</small></figcaption></figure>
       </div>
       <div class="step-box">
         <div><strong>Step 1 — Outline:</strong> <span id="acadStep1"></span></div>
-        <div style="margin-top:6px"><strong>Step 2 — Practice:</strong> <span id="acadStep2"></span></div>
+        <div style="margin-top:6px"><strong>Step 2 — Shading & Practice:</strong> <span id="acadStep2"></span></div>
+        <div style="margin-top:6px"><strong>Critique Check:</strong> <span id="acadCritique"></span></div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
         <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:.9em">
-          <input type="checkbox" id="acadGhost" checked> Show faint outline under practice pad
+          <input type="checkbox" id="acadGhost" checked> Faint outline
+        </label>
+        <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:.9em">
+          <input type="checkbox" id="acadRays" checked> Light rays
         </label>
         <label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-size:.9em">
           Ink <input type="color" id="acadColor" value="#2b1b3d">
@@ -295,123 +303,81 @@ const T=[
 {n:"Grid method",l:"Medium",m:["Pencil","Ruler","Paper","A photo of your object"],s:["Draw a grid over a photo","Draw a matching light grid on paper","Copy one square at a time"],tip:"Draw the lines you see in each square.",x:"Grids isolate local angles and ratios so you can scale studies accurately."}
 ];
 
-/* 20 Unique Academy Levels — Zero Repeated Shapes */
+/* Shared Shading & Light-Vector Helper for Atelier Academy */
+function drawLightVector(c, angleDeg, label){
+  const rad=angleDeg*Math.PI/180;
+  const cx=36,cy=32,dx=Math.cos(rad)*24,dy=Math.sin(rad)*24;
+  c.save();
+  c.strokeStyle="#ffb703";c.fillStyle="#ffb703";c.lineWidth=2;
+  c.beginPath();c.moveTo(cx-dx,cy-dy);c.lineTo(cx+dx,cy+dy);c.stroke();
+  const a=Math.atan2(dy,dx);
+  c.beginPath();c.moveTo(cx+dx,cy+dy);
+  c.lineTo(cx+dx-8*Math.cos(a-.5),cy+dy-8*Math.sin(a-.5));
+  c.lineTo(cx+dx-8*Math.cos(a+.5),cy+dy-8*Math.sin(a+.5));
+  c.closePath();c.fill();
+  c.font="bold 10px sans-serif";c.fillText(label,10,14);
+  c.restore();
+}
+function shadeShape(c, path, outlineOnly, opts){
+  const {base="#e8d8c3",shadow="#2b1b3d",highlight="#fffdf5",lightAngle=35,hatch="hatch",castX=14,castY=168,castW=90,castH=14}=opts;
+  if(outlineOnly){
+    c.save();c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(path);c.restore();
+    return;
+  }
+  // Cast shadow on floor
+  c.save();
+  c.fillStyle="rgba(43,27,61,0.28)";
+  c.beginPath();c.ellipse(castX,castY,castW/2,castH/2,0,0,Math.PI*2);c.fill();
+  c.restore();
+  // Base + directional gradient inside shape
+  c.save();c.clip(path);
+  const rad=lightAngle*Math.PI/180;
+  const g=c.createLinearGradient(120-Math.cos(rad)*90,95-Math.sin(rad)*90,120+Math.cos(rad)*90,95+Math.sin(rad)*90);
+  g.addColorStop(0,highlight);g.addColorStop(0.32,base);g.addColorStop(0.78,"rgba(43,27,61,0.52)");g.addColorStop(1,"rgba(20,12,30,0.82)");
+  c.fillStyle=g;c.fillRect(0,0,240,190);
+  // Texture shading in core shadow zone
+  c.strokeStyle="rgba(25,15,38,0.45)";c.lineWidth=1.1;
+  if(hatch==="hatch"){
+    for(let x=115;x<250;x+=7){c.beginPath();c.moveTo(x,15);c.lineTo(x-55,180);c.stroke()}
+  }else if(hatch==="cross"){
+    for(let x=115;x<250;x+=8){c.beginPath();c.moveTo(x,15);c.lineTo(x-50,180);c.stroke();c.beginPath();c.moveTo(x-40,15);c.lineTo(x+45,180);c.stroke()}
+  }else if(hatch==="stipple"){
+    let s=19;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+    c.fillStyle="rgba(25,15,38,0.5)";
+    for(let i=0;i<360;i++){const x=125+r()*105,y=25+r()*145;c.fillRect(x,y,2,2)}
+  }
+  // Reflected bounce light on far edge
+  const bounce=c.createLinearGradient(230,95,165,95);
+  bounce.addColorStop(0,"rgba(255,245,220,0.32)");bounce.addColorStop(1,"rgba(255,245,220,0)");
+  c.fillStyle=bounce;c.fillRect(0,0,240,190);
+  c.restore();
+  // Crisp contour
+  c.save();c.strokeStyle="#2b1b3d";c.lineWidth=2.3;c.stroke(path);c.restore();
+  drawLightVector(c,lightAngle,"LIGHT");
+}
+
+/* 20 Advanced Academy Levels — Unique Shapes + Baked Shading */
 const LEVELS=[
-  {title:"1. Hourglass",medium:"Graphite",s1:"Plot top/bottom caps, then connect two opposing tapers to a waist.",s2:"Shade inside the lower cone first; leave a vertical highlight strip.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M75 30 L165 30 L125 95 L165 160 L75 160 L115 95 Z");
-    if(!outlineOnly){c.fillStyle="#e8d8c3";c.fill(p);c.fillStyle="#d4a373";c.beginPath();c.moveTo(120,95);c.lineTo(156,154);c.lineTo(84,154);c.closePath();c.fill()}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
-  }},
-  {title:"2. Crescent Moon",medium:"Gouache",s1:"Draw an outer circle, then offset a second arc to carve the crescent.",s2:"Paint warm gold edges and feather a soft inner shadow.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M145 32 A66 66 0 1 0 145 158 A50 50 0 1 1 145 32 Z");
-    if(!outlineOnly){c.fillStyle="#ffd166";c.fill(p)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
-  }},
-  {title:"3. Origami Crane Wing",medium:"Ink Line",s1:"Mark a central spine and fold sharp triangular facets outward.",s2:"Darken the lower facet to separate overlapping paper planes.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M38 148 L112 42 L134 106 L208 68 L154 152 Z");
-    if(!outlineOnly){c.fillStyle="#f1faee";c.fill(p);c.fillStyle="#a8dadc";c.beginPath();c.moveTo(112,42);c.lineTo(134,106);c.lineTo(154,152);c.closePath();c.fill()}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
-  }},
-  {title:"4. Spiral Shell",medium:"Sepia Pen",s1:"Start a tight center coil and expand its radius evenly each turn.",s2:"Reinforce the underside of each whorl with short radial ticks.",draw:(c,outlineOnly)=>{
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.beginPath();
-    for(let a=0;a<Math.PI*6.5;a+=0.15){const r=3+a*4.6,x=120+Math.cos(a)*r,y=95+Math.sin(a)*r;a===0?c.moveTo(x,y):c.lineTo(x,y)}
-    c.stroke();
-    if(!outlineOnly){c.strokeStyle="#b08968";c.lineWidth=1.2;for(let a=1;a<Math.PI*6;a+=0.4){const r=a*4.6;c.beginPath();c.moveTo(120+Math.cos(a)*(r-4),95+Math.sin(a)*(r-4));c.lineTo(120+Math.cos(a)*(r+4),95+Math.sin(a)*(r+4));c.stroke()}}
-  }},
-  {title:"5. Archway Bridge",medium:"Charcoal",s1:"Place two piers, then bridge them with a clean semicircular vault.",s2:"Cast a dark reflection band across the water below the span.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M30 120 L65 120 L65 78 A55 55 0 0 1 175 78 L175 120 L210 120 L210 132 L162 132 A42 42 0 0 0 78 132 L30 132 Z");
-    if(!outlineOnly){c.fillStyle="#9c89b8";c.fill(p);c.fillStyle="#6d597a";c.fillRect(30,138,180,10)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
-  }},
-  {title:"6. Feather Quill",medium:"Watercolor",s1:"Sweep a curved shaft, then flank it with a narrow barb envelope.",s2:"Wash cobalt along the upper barbs and lift a pale central rib.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M45 162 Q115 95 202 28 Q186 105 112 135 Z");
-    if(!outlineOnly){c.fillStyle="#72efdd";c.fill(p)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
-    c.beginPath();c.moveTo(32,175);c.quadraticCurveTo(115,95,202,28);c.stroke();
-  }},
-  {title:"7. Diamond Prism",medium:"Colored Pencil",s1:"Draw a tall kite silhouette, then split it into 4 triangular facets.",s2:"Color opposing facets with cool cyan and warm magenta.",draw:(c,outlineOnly)=>{
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;
-    const drawTri=(a,b,d,col)=>{c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.closePath();if(!outlineOnly){c.fillStyle=col;c.fill()}c.stroke()};
-    drawTri([120,22],[52,95],[120,95],"#90e0ef");
-    drawTri([120,22],[188,95],[120,95],"#48cae4");
-    drawTri([120,168],[52,95],[120,95],"#ffafcc");
-    drawTri([120,168],[188,95],[120,95],"#ff758f");
-  }},
-  {title:"8. Windmill Blades",medium:"Tempera",s1:"Find the hub center and radiate 4 angled rectangular sails.",s2:"Tint the leading edge of each sail brighter than the trailing edge.",draw:(c,outlineOnly)=>{
-    c.save();c.translate(120,95);
-    for(let i=0;i<4;i++){c.rotate(Math.PI/2);const p=new Path2D("M0 0 L16 -58 L46 -52 L32 0 Z");if(!outlineOnly){c.fillStyle=i%2?"#f4a261":"#e76f51";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p)}
-    c.restore();
-  }},
-  {title:"9. Four-Leaf Clover",medium:"Botanical Ink",s1:"Sketch four heart lobes meeting at a single stem junction.",s2:"Add tiny veins radiating from the center toward each notch.",draw:(c,outlineOnly)=>{
-    c.save();c.translate(120,92);
-    for(let i=0;i<4;i++){c.rotate(Math.PI/2);const p=new Path2D("M0 0 C-26 -24 -26 -56 0 -42 C26 -56 26 -24 0 0");if(!outlineOnly){c.fillStyle="#52b788";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p)}
-    c.restore();
-    c.beginPath();c.moveTo(120,92);c.quadraticCurveTo(124,142,106,174);c.stroke();
-  }},
-  {title:"10. Crown Diadem",medium:"Gold Foil Sketch",s1:"Set a curved baseline, then rise to three alternating peaks.",s2:"Place small jewel dots inside the band and shade the inner curve.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M42 138 L54 64 L92 104 L120 44 L148 104 L186 64 L198 138 Z");
-    if(!outlineOnly){c.fillStyle="#f9c74f";c.fill(p)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
-  }},
-  {title:"11. Wave Crest",medium:"Sumi Ink",s1:"Roll a rising S-curve up to a curled lip on the right.",s2:"Pull dry-brush foam streaks along the curling crest.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M25 148 Q78 132 108 72 Q132 30 184 44 Q162 66 174 90 Q196 112 216 148 Z");
-    if(!outlineOnly){c.fillStyle="#3a86ff";c.fill(p)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.5;c.stroke(p);
-  }},
-  {title:"12. Sandcastle Turret",medium:"Pastel",s1:"Stack a wide base trapezoid with a battlement tower.",s2:"Shade the left wall and carve merlon notches along the roof.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M55 162 L68 95 L84 95 L84 52 L102 52 L102 68 L114 68 L114 52 L126 52 L126 68 L138 68 L138 52 L156 52 L156 95 L172 95 L185 162 Z");
-    if(!outlineOnly){c.fillStyle="#e9c46a";c.fill(p)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p);
-  }},
-  {title:"13. Paper Airplane",medium:"Marker",s1:"Draw a sharp nose cone and sweep two delta wings back.",s2:"Darken the center fuselage crease to show wing dihedral.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M212 95 L34 38 L86 95 L34 152 Z");
-    if(!outlineOnly){c.fillStyle="#edf2f4";c.fill(p);c.fillStyle="#8d99ae";c.beginPath();c.moveTo(212,95);c.lineTo(86,95);c.lineTo(34,152);c.closePath();c.fill()}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.4;c.stroke(p);
-  }},
-  {title:"14. Compass Rose",medium:"Drafting Pen",s1:"Cross vertical and horizontal axes, then add 4 diagonal points.",s2:"Alternate dark and light halves on every star spike.",draw:(c,outlineOnly)=>{
-    c.save();c.translate(120,95);
-    for(let i=0;i<8;i++){c.rotate(Math.PI/4);const len=i%2===0?66:42,w=i%2===0?14:10;
-      const p=new Path2D(`M0 ${-len} L${w} 0 L0 12 L${-w} 0 Z`);
-      if(!outlineOnly){c.fillStyle=i%2===0?"#7b2ff7":"#ff5c8a";c.fill(p)}
-      c.strokeStyle="#2b1b3d";c.lineWidth=1.8;c.stroke(p);
-    }c.restore();
-  }},
-  {title:"15. Lotus Bloom",medium:"Watercolor",s1:"Place a central bud, then fan 3 rounded petals on each side.",s2:"Blend rose tips fading into pale cream at the base.",draw:(c,outlineOnly)=>{
-    const petals=["M120 152 Q85 95 120 34 Q155 95 120 152","M120 152 Q52 126 42 74 Q94 90 120 152","M120 152 Q188 126 198 74 Q146 90 120 152"];
-    petals.forEach((d,idx)=>{const p=new Path2D(d);if(!outlineOnly){c.fillStyle=idx===0?"#ff8fab":idx===1?"#ffc2d1":"#fb6f92";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p)});
-  }},
-  {title:"16. Accordion Bellows",medium:"Graphite",s1:"Draw parallel end plates, then zig-zag pleats between them.",s2:"Pack darker tone inside every inward fold crease.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M48 45 L72 45 L92 145 L112 45 L132 145 L152 45 L172 145 L192 45 L192 155 L164 155 L144 55 L124 155 L104 55 L84 155 L48 155 Z");
-    if(!outlineOnly){c.fillStyle="#cdb4db";c.fill(p)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p);
-  }},
-  {title:"17. Anchor Fluke",medium:"Ink Wash",s1:"Draw a vertical shank, cross-bar stock, and curved bottom flukes.",s2:"Thicken the outer curves where sea-spray hits the iron.",draw:(c,outlineOnly)=>{
-    c.strokeStyle="#2b1b3d";c.lineWidth=5;c.lineCap="round";
-    c.beginPath();c.moveTo(120,44);c.lineTo(120,162);c.moveTo(86,68);c.lineTo(154,68);
-    c.moveTo(56,124);c.quadraticCurveTo(120,186,184,124);c.stroke();
-    if(!outlineOnly){c.strokeStyle="#4a5759";c.lineWidth=2;c.beginPath();c.arc(120,34,10,0,Math.PI*2);c.stroke()}
-    else{c.lineWidth=2.5;c.beginPath();c.arc(120,34,10,0,Math.PI*2);c.stroke()}
-  }},
-  {title:"18. Sunburst Medallion",medium:"Acrylic",s1:"Ring a central disc with 12 short triangular rays.",s2:"Layer warm orange inside the ring and bright yellow on the tips.",draw:(c,outlineOnly)=>{
-    c.save();c.translate(120,95);
-    for(let i=0;i<12;i++){c.rotate(Math.PI/6);const p=new Path2D("M-7 -44 L0 -68 L7 -44 Z");if(!outlineOnly){c.fillStyle="#ffb703";c.fill(p)}c.strokeStyle="#2b1b3d";c.lineWidth=1.8;c.stroke(p)}
-    c.beginPath();c.arc(0,0,40,0,Math.PI*2);if(!outlineOnly){c.fillStyle="#fb8500";c.fill()}c.stroke();c.restore();
-  }},
-  {title:"19. Ribbon Knot",medium:"Satin Ink",s1:"Loop two overlapping figure-eights with trailing tails.",s2:"Add crisp white-gap highlights where the ribbon crosses over.",draw:(c,outlineOnly)=>{
-    const p=new Path2D("M55 72 C55 42 110 42 120 92 C130 42 185 42 185 72 C185 104 132 106 120 92 C108 106 55 104 55 72 M104 104 L68 168 L98 158 L120 120 L142 158 L172 168 L136 104");
-    if(!outlineOnly){c.fillStyle="#ff5c8a";c.fill(p)}
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;c.stroke(p);
-  }},
-  {title:"20. Staircase Helix",medium:"Perspective Ink",s1:"Draw a central post and step rising treads around it in perspective.",s2:"Shade the underside of each tread to lift the spiral off the page.",draw:(c,outlineOnly)=>{
-    c.strokeStyle="#2b1b3d";c.lineWidth=2.2;
-    c.beginPath();c.moveTo(120,26);c.lineTo(120,172);c.stroke();
-    for(let i=0;i<7;i++){
-      const y=156-i*18,ang=i*0.65,x2=120+Math.cos(ang)*62,y2=y+Math.sin(ang)*14;
-      const p=new Path2D(`M120 ${y} L${x2} ${y2} L${x2} ${y2+9} L120 ${y+9} Z`);
-      if(!outlineOnly){c.fillStyle=i%2===0?"#c9d7ff":"#a4b8f0";c.fill(p)}
-      c.stroke(p);
-    }
-  }}
+  {title:"1. Hourglass",medium:"Graphite Hatch",light:"Top-Left 35°",s1:"Plot top/bottom caps and waist pinch.",s2:"Layer parallel hatching on the right glass wall; keep a crisp highlight strip.",critique:"Core shadow sits inside the waist; cast shadow anchors the base.",draw:(c,o)=>{const p=new Path2D("M75 28 L165 28 L126 95 L165 162 L75 162 L114 95 Z");shadeShape(c,p,o,{base:"#e8d8c3",lightAngle:35,hatch:"hatch",castX:120,castY:170,castW:104,castH:12})}},
+  {title:"2. Crescent Moon",medium:"Gouache Value",light:"Upper-Left 28°",s1:"Intersect two arcs to carve the crescent.",s2:"Feather warm gold into a cool violet terminator.",critique:"No hard outline on the shadow cusp; soft rim bounce.",draw:(c,o)=>{const p=new Path2D("M148 28 A68 68 0 1 0 148 162 A50 50 0 1 1 148 28 Z");shadeShape(c,p,o,{base:"#ffd166",lightAngle:28,hatch:"stipple",castX:128,castY:172,castW:88,castH:10})}},
+  {title:"3. Origami Crane Wing",medium:"Cross-Hatch Ink",light:"Top 55°",s1:"Map the central spine and fold planes.",s2:"Cross-hatch the lower tucked facet to separate planes.",critique:"Facet edges stay razor sharp; dark core stays under the fold.",draw:(c,o)=>{const p=new Path2D("M34 148 L112 36 L136 104 L212 64 L154 154 Z");shadeShape(c,p,o,{base:"#a8dadc",lightAngle:55,hatch:"cross",castX:124,castY:168,castW:132,castH:12})}},
+  {title:"4. Spiral Shell",medium:"Sepia Stipple",light:"Top-Left 40°",s1:"Expand a logarithmic coil from the center.",s2:"Stipple inside each whorl opening to deepen occlusion.",critique:"Ambient occlusion is darkest right inside the shell mouth.",draw:(c,o)=>{const p=new Path2D();for(let a=0;a<Math.PI*6.5;a+=0.15){const r=3+a*4.6,x=120+Math.cos(a)*r,y=95+Math.sin(a)*r;a===0?p.moveTo(x,y):p.lineTo(x,y)}shadeShape(c,p,o,{base:"#ddb892",lightAngle:40,hatch:"stipple",castX:120,castY:174,castW:96,castH:10})}},
+  {title:"5. Archway Bridge",medium:"Charcoal Tone",light:"Left 20°",s1:"Anchor two piers and a semicircular vault.",s2:"Pull charcoal across the intrados soffit and water reflection.",critique:"Underside of the arch reads darker than the sunlit pier face.",draw:(c,o)=>{const p=new Path2D("M28 118 L66 118 L66 76 A54 54 0 0 1 174 76 L174 118 L212 118 L212 132 L160 132 A40 40 0 0 0 80 132 L28 132 Z");shadeShape(c,p,o,{base:"#b8b8ff",lightAngle:20,hatch:"hatch",castX:120,castY:166,castW:168,castH:12})}},
+  {title:"6. Feather Quill",medium:"Watercolor Wash",light:"Top-Left 30°",s1:"Sweep the rachis curve and outer barb envelope.",s2:"Drop dark value along the shadow side of the shaft.",critique:"Keep the central quill rib bright where light grazes it.",draw:(c,o)=>{const p=new Path2D("M42 162 Q115 92 204 26 Q188 108 112 138 Z");shadeShape(c,p,o,{base:"#72efdd",lightAngle:30,hatch:"hatch",castX:126,castY:172,castW:110,castH:10})}},
+  {title:"7. Diamond Prism",medium:"Faceted Value",light:"Top-Left 45°",s1:"Construct a kite and bisect into 4 facets.",s2:"Assign 4 distinct values—no two touching facets equal.",critique:"Facet shifts are crisp, not blended gradients.",draw:(c,o)=>{const p=new Path2D("M120 20 L190 95 L120 170 L50 95 Z");shadeShape(c,p,o,{base:"#90e0ef",lightAngle:45,hatch:"cross",castX:120,castY:178,castW:74,castH:10})}},
+  {title:"8. Windmill Blades",medium:"Tempera Study",light:"Upper-Left 35°",s1:"Locate the hub and radiate 4 angled sails.",s2:"Darken trailing sail faces to imply rotation depth.",critique:"Hub casts a subtle radial shadow onto the rear sails.",draw:(c,o)=>{const p=new Path2D();for(let i=0;i<4;i++){const a=i*Math.PI/2,c1=Math.cos(a),s1=Math.sin(a);const x1=120+c1*12-s1*12,y1=95+s1*12+c1*12,x2=120+c1*68-s1*28,y2=95+s1*68+c1*28;p.moveTo(120,95);p.lineTo(x1,y1);p.lineTo(x2,y2);p.closePath()}shadeShape(c,p,o,{base:"#f4a261",lightAngle:35,hatch:"hatch",castX:120,castY:172,castW:116,castH:12})}},
+  {title:"9. Four-Leaf Clover",medium:"Botanical Hatch",light:"Top-Left 40°",s1:"Place four heart lobes meeting at one node.",s2:"Follow leaf curvature with short hatching toward each stem.",critique:"Overlapping lobes darken where leaves tuck underneath.",draw:(c,o)=>{const p=new Path2D("M120 92 C94 64 94 34 120 48 C146 34 146 64 120 92 M120 92 C148 66 178 66 164 92 C178 118 148 118 120 92 M120 92 C146 118 146 148 120 134 C94 148 94 118 120 92 M120 92 C92 118 62 118 76 92 C62 66 92 66 120 92");shadeShape(c,p,o,{base:"#74c69d",lightAngle:40,hatch:"stipple",castX:120,castY:172,castW:92,castH:10})}},
+  {title:"10. Crown Diadem",medium:"Metallic Shading",light:"Top-Left 25°",s1:"Set a curved band and three alternating peaks.",s2:"Use high-contrast dark-to-bright bands for metal sheen.",critique:"Metallic value jumps abruptly instead of soft midtones.",draw:(c,o)=>{const p=new Path2D("M40 140 L54 62 L92 104 L120 40 L148 104 L186 62 L200 140 Z");shadeShape(c,p,o,{base:"#f9c74f",lightAngle:25,hatch:"cross",castX:120,castY:168,castW:150,castH:12})}},
+  {title:"11. Wave Crest",medium:"Sumi Wash",light:"Top-Left 38°",s1:"Roll a rising S-curve into a curled lip.",s2:"Shade under the overhang and leave foam highlights on top.",critique:"Under-lip shadow stays deep so the crest overhangs.",draw:(c,o)=>{const p=new Path2D("M24 148 Q78 130 108 68 Q134 26 186 42 Q162 66 174 92 Q198 114 218 148 Z");shadeShape(c,p,o,{base:"#4cc9f0",lightAngle:38,hatch:"hatch",castX:124,castY:170,castW:154,castH:12})}},
+  {title:"12. Sandcastle Turret",medium:"Architectural Tone",light:"Left 30°",s1:"Stack the tower base and merlon battlements.",s2:"Shade the right/back walls and drop merlon shadows.",critique:"Vertical planes stay consistent in value from top to base.",draw:(c,o)=>{const p=new Path2D("M54 162 L68 94 L84 94 L84 50 L102 50 L102 68 L114 68 L114 50 L126 50 L126 68 L138 68 L138 50 L156 50 L156 94 L172 94 L186 162 Z");shadeShape(c,p,o,{base:"#e9c46a",lightAngle:30,hatch:"hatch",castX:120,castY:172,castW:124,castH:10})}},
+  {title:"13. Paper Airplane",medium:"Plane Value",light:"Top 50°",s1:"Draw a sharp nose and two swept delta wings.",s2:"Darken the underside wing crease for dihedral depth.",critique:"Wing fold reads clearly without over-detailing.",draw:(c,o)=>{const p=new Path2D("M214 95 L34 36 L86 95 L34 154 Z");shadeShape(c,p,o,{base:"#edf2f4",lightAngle:50,hatch:"hatch",castX:122,castY:170,castW:140,castH:10})}},
+  {title:"14. Compass Rose",medium:"Drafting Contrast",light:"Top-Left 45°",s1:"Cross primary and secondary star axes.",s2:"Split each spike into lit and shaded halves.",critique:"Symmetry holds while value alternates around the hub.",draw:(c,o)=>{const p=new Path2D();for(let i=0;i<8;i++){const a=i*Math.PI/4,len=i%2===0?64:40,w=i%2===0?14:9;const pts=[[0,-len],[w,0],[0,12],[-w,0]].map(([x,y])=>[120+x*Math.cos(a)-y*Math.sin(a),95+x*Math.sin(a)+y*Math.cos(a)]);p.moveTo(...pts[0]);pts.slice(1).forEach(q=>p.lineTo(...q));p.closePath()}shadeShape(c,p,o,{base:"#c77dff",lightAngle:45,hatch:"cross",castX:120,castY:174,castW:110,castH:10})}},
+  {title:"15. Lotus Bloom",medium:"Glaze Shading",light:"Top-Left 32°",s1:"Fan outer petals around a central bud.",s2:"Soften inner petal shadows where overlapping edges meet.",critique:"Outer petals stay lighter than recessed inner cups.",draw:(c,o)=>{const p=new Path2D("M120 154 Q84 94 120 32 Q156 94 120 154 M120 154 Q48 126 38 72 Q92 88 120 154 M120 154 Q192 126 202 72 Q148 88 120 154");shadeShape(c,p,o,{base:"#ff8fab",lightAngle:32,hatch:"stipple",castX:120,castY:172,castW:132,castH:10})}},
+  {title:"16. Accordion Bellows",medium:"Pleat Value",light:"Left 25°",s1:"Align end plates with rhythmic zig-zag pleats.",s2:"Pack dark tone inside every inward accordion fold.",critique:"Rhythm stays even across all folds.",draw:(c,o)=>{const p=new Path2D("M46 44 L72 44 L92 146 L112 44 L132 146 L152 44 L172 146 L194 44 L194 156 L164 156 L144 54 L124 156 L104 54 L84 156 L46 156 Z");shadeShape(c,p,o,{base:"#cdb4db",lightAngle:25,hatch:"hatch",castX:120,castY:172,castW:138,castH:10})}},
+  {title:"17. Anchor Fluke",medium:"Ink & Wash",light:"Top-Left 35°",s1:"Lay out shank, stock, ring, and curved flukes.",s2:"Thicken shadow edges along the lower fluke curve.",critique:"Roundness reads on the ring and fluke tips.",draw:(c,o)=>{const p=new Path2D("M120 24 A11 11 0 1 0 120 46 A11 11 0 1 0 120 24 M112 46 L128 46 L128 64 L156 64 L156 76 L128 76 L128 152 Q154 146 184 120 L190 130 Q154 166 120 170 Q86 166 50 130 L56 120 Q86 146 112 152 L112 76 L84 76 L84 64 L112 64 Z");shadeShape(c,p,o,{base:"#90a4ae",lightAngle:35,hatch:"cross",castX:120,castY:178,castW:120,castH:10})}},
+  {title:"18. Sunburst Medallion",medium:"Radial Value",light:"Center-Out",s1:"Ring a disc with 12 evenly spaced rays.",s2:"Darken the outer rim of the disc to push the center forward.",critique:"Ray tips align cleanly with the center radial.",draw:(c,o)=>{const p=new Path2D();for(let i=0;i<12;i++){const a=i*Math.PI/6,pts=[[-7,-44],[0,-68],[7,-44]].map(([x,y])=>[120+x*Math.cos(a)-y*Math.sin(a),95+x*Math.sin(a)+y*Math.cos(a)]);p.moveTo(...pts[0]);pts.slice(1).forEach(q=>p.lineTo(...q));p.closePath()}p.arc(120,95,40,0,Math.PI*2);shadeShape(c,p,o,{base:"#ffb703",lightAngle:45,hatch:"stipple",castX:120,castY:174,castW:114,castH:10})}},
+  {title:"19. Ribbon Knot",medium:"Satin Shading",light:"Top-Left 30°",s1:"Loop two overlapping figure-eights with tails.",s2:"Place bright highlights on crowns and dark shadows under crossings.",critique:"Under-crossings are darker than over-crossings.",draw:(c,o)=>{const p=new Path2D("M54 72 C54 40 110 40 120 92 C130 40 186 40 186 72 C186 106 132 108 120 92 C108 108 54 106 54 72 M104 104 L66 168 L98 158 L120 120 L142 158 L174 168 L136 104");shadeShape(c,p,o,{base:"#ff5c8a",lightAngle:30,hatch:"hatch",castX:120,castY:176,castW:116,castH:10})}},
+  {title:"20. Staircase Helix",medium:"Perspective Value",light:"Top-Left 42°",s1:"Plot a central column and rising treads in perspective.",s2:"Shade the underside of every tread to lift the helix.",critique:"Step heights compress smoothly as they recede.",draw:(c,o)=>{const p=new Path2D();p.rect(114,24,12,148);for(let i=0;i<7;i++){const y=154-i*18,ang=i*0.65,x2=120+Math.cos(ang)*62,y2=y+Math.sin(ang)*14;p.moveTo(120,y);p.lineTo(x2,y2);p.lineTo(x2,y2+9);p.lineTo(120,y+9);p.closePath()}shadeShape(c,p,o,{base:"#c9d7ff",lightAngle:42,hatch:"cross",castX:124,castY:176,castW:118,castH:10})}}
 ];
 
 const SHOP=[
@@ -466,10 +432,15 @@ const readState=()=>({
 /* ---- Atelier Academy (20 Levels) ---- */
 const acadPad=$("acadPad");let apc;
 function resetAcadPad(){
+  const lv=LEVELS[acadIdx];
   apc=setup(acadPad,240,190);
   apc.fillStyle="#fffdf5";apc.fillRect(0,0,240,190);
+  if($("acadRays").checked){
+    const m=lv.light.match(/(\d+)/);const deg=m?+m[1]:35;
+    apc.save();apc.globalAlpha=0.2;drawLightVector(apc,deg,"RAY");apc.restore();
+  }
   if($("acadGhost").checked){
-    apc.save();apc.globalAlpha=0.22;LEVELS[acadIdx].draw(apc,true);apc.restore();
+    apc.save();apc.globalAlpha=0.22;lv.draw(apc,true);apc.restore();
   }
   apc.lineWidth=2.4;apc.lineCap=apc.lineJoin="round";apc.strokeStyle=$("acadColor").value;
 }
@@ -491,8 +462,10 @@ function renderAcademy(){
   const lv=LEVELS[acadIdx];
   $("acadTitle").textContent="Level "+lv.title;
   $("acadMedium").textContent=lv.medium;
+  $("acadLight").textContent="Light: "+lv.light;
   $("acadStep1").textContent=lv.s1;
   $("acadStep2").textContent=lv.s2;
+  $("acadCritique").textContent=lv.critique;
   $("acadMsg").textContent=S.acadDone.includes(acadIdx)?"✓ Level completed.":"";
 
   const fc=setup($("acadFinal"),240,190);fc.fillStyle="#fffdf5";fc.fillRect(0,0,240,190);lv.draw(fc,false);
@@ -504,7 +477,7 @@ const acadPoint=e=>{const r=acadPad.getBoundingClientRect();return[(e.clientX-r.
 acadPad.onpointerdown=e=>{acadDrawing=true;acadPad.setPointerCapture(e.pointerId);apc.strokeStyle=$("acadColor").value;const[x,y]=acadPoint(e);apc.beginPath();apc.moveTo(x,y);apc.lineTo(x+.1,y+.1);apc.stroke()};
 acadPad.onpointermove=e=>{if(!acadDrawing)return;const[x,y]=acadPoint(e);apc.lineTo(x,y);apc.stroke()};
 acadPad.onpointerup=acadPad.onpointercancel=()=>{acadDrawing=false};
-$("acadGhost").onchange=resetAcadPad;
+$("acadGhost").onchange=$("acadRays").onchange=resetAcadPad;
 $("acadClear").onclick=resetAcadPad;
 $("acadComplete").onclick=()=>{
   if(!S.acadDone.includes(acadIdx)){
@@ -518,28 +491,14 @@ $("acadComplete").onclick=()=>{
 };
 
 /* ---- Mini-Games ---- */
-window.showGame=(id,btn)=>{
-  ["palette","timeline","artist","medium"].forEach(g=>$("game-"+g).hidden=g!==id);
-  btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-};
+window.showGame=(id,btn)=>{["palette","timeline","artist","medium"].forEach(g=>$("game-"+g).hidden=g!==id);btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("active"));btn.classList.add("active")};
 let curPig=PIGMENTS[0];
 window.newPigment=()=>{curPig=PIGMENTS[Math.floor(Math.random()*PIGMENTS.length)];$("targetName").textContent=curPig.name;$("targetSwatch").style.background=`rgb(${curPig.r},${curPig.g},${curPig.b})`;$("mixMsg").textContent="";updateMix()};
 window.updateMix=()=>{const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;$("rVal").textContent=r;$("gVal").textContent=g;$("bVal").textContent=b;$("mixSwatch").style.background=`rgb(${r},${g},${b})`};
-window.submitMix=()=>{
-  const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;
-  const pct=Math.max(0,Math.round(100-(Math.hypot(r-curPig.r,g-curPig.g,b-curPig.b)/441)*100));
-  const reward=pct>=90?20:pct>=75?10:pct>=60?5:0;
-  if(reward>0){S.coins+=reward;keep("coins",S.coins);renderStudio()}
-  $("mixMsg").textContent=`Match: ${pct}%! `+(reward>0?`+${reward}🪙 earned!`:"Try 60%+ for coins.");
-};
+window.submitMix=()=>{const r=+$("rIn").value,g=+$("gIn").value,b=+$("bIn").value;const pct=Math.max(0,Math.round(100-(Math.hypot(r-curPig.r,g-curPig.g,b-curPig.b)/441)*100));const reward=pct>=90?20:pct>=75?10:pct>=60?5:0;if(reward>0){S.coins+=reward;keep("coins",S.coins);renderStudio()}$("mixMsg").textContent=`Match: ${pct}%! `+(reward>0?`+${reward}🪙 earned!`:"Try 60%+ for coins.")};
 let tlPicked=[];
 window.resetTimeline=()=>{tlPicked=[];$("tlSelected").textContent="";$("tlMsg").textContent="";$("tlPool").innerHTML=[...MOVEMENTS].sort(()=>Math.random()-.5).map(m=>`<button class="tl-item" onclick="pickEra(${m.order},'${m.name}',this)">${m.name}</button>`).join("")};
-window.pickEra=(order,name,btn)=>{
-  if(order!==tlPicked.length+1){$("tlMsg").textContent=`"${name}" is not next. Resetting...`;setTimeout(resetTimeline,900);return}
-  btn.disabled=true;btn.style.opacity=.4;tlPicked.push(name);$("tlSelected").textContent=tlPicked.join(" → ");
-  if(tlPicked.length===MOVEMENTS.length){S.coins+=25;keep("coins",S.coins);renderStudio();$("tlMsg").textContent="Perfect timeline! +25🪙 earned!"}
-};
+window.pickEra=(order,name,btn)=>{if(order!==tlPicked.length+1){$("tlMsg").textContent=`"${name}" is not next. Resetting...`;setTimeout(resetTimeline,900);return}btn.disabled=true;btn.style.opacity=.4;tlPicked.push(name);$("tlSelected").textContent=tlPicked.join(" → ");if(tlPicked.length===MOVEMENTS.length){S.coins+=25;keep("coins",S.coins);renderStudio();$("tlMsg").textContent="Perfect timeline! +25🪙 earned!"}};
 let curQuiz=null;
 window.newQuiz=()=>{curQuiz=QUIZ[Math.floor(Math.random()*QUIZ.length)];$("quizClue").textContent=curQuiz.q;$("quizMsg").textContent="";$("quizChoices").innerHTML=[...curQuiz.o].sort(()=>Math.random()-.5).map(o=>`<button onclick="answerQuiz('${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join("")};
 window.answerQuiz=(ans,btn)=>{$("quizChoices").querySelectorAll("button").forEach(b=>b.disabled=true);if(ans===curQuiz.a){S.coins+=15;keep("coins",S.coins);renderStudio();$("quizMsg").textContent="Correct! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}else{$("quizMsg").textContent="Answer: "+curQuiz.a;btn.style.background="#ff5c8a"}};
@@ -548,63 +507,27 @@ window.newMedium=()=>{curMed=MEDIUMS[Math.floor(Math.random()*MEDIUMS.length)];$
 window.answerMedium=(ans,btn)=>{$("medChoices").querySelectorAll("button").forEach(b=>b.disabled=true);$("medFact").hidden=false;$("medFact").textContent="Note: "+curMed.fact;if(ans===curMed.a){S.coins+=15;keep("coins",S.coins);renderStudio();$("medMsg").textContent="Spot on! +15🪙 earned!";btn.style.background="#06d6a0";btn.style.color="#043"}else{$("medMsg").textContent="Answer: "+curMed.a;btn.style.background="#ff5c8a"}};
 
 /* ---- 15-Day Board ---- */
-function taskFor(d){
-  const t=T[(d*3)%T.length],obj=objects[(d*5)%objects.length],featured=d%5===0;
-  return {day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,featured,secs:featured?60:(d<=5?60:180),noUndo:featured||d>12,reward:featured?30:15};
-}
+function taskFor(d){const t=T[(d*3)%T.length],obj=objects[(d*5)%objects.length],featured=d%5===0;return{day:d,name:t.n,idx:T.findIndex(x=>x.n===t.n),obj,featured,secs:featured?60:(d<=5?60:180),noUndo:featured||d>12,reward:featured?30:15}}
 function renderStudio(){
   const d=activeDay,tk=taskFor(d);
   $("hudDay").textContent=d;$("hudCoins").textContent=S.coins;$("hudCombo").textContent=S.combo;$("taskDay").textContent=d;
   const done=S.daysDone.includes(d);
-  $("tasks").innerHTML=`
-    <div class="task ${tk.featured?"vip":""} ${done?"done":""}">
-      <strong>${tk.featured?"⭐ Featured Task":"Day "+d+" Task"}</strong><br>
-      ${tk.name} · <i>${tk.obj}</i><br>
-      <small>${tk.secs/60}m${tk.noUndo?" · No-undo":""} · +${tk.reward}🪙</small><br>
-      <button onclick="openTask(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Start task"}</button>
-    </div>
-    <div class="task"><strong>Bonus Warm-Up</strong><br>Any wheel spin<br><small>+10🪙 per stamp</small></div>`;
-  let g="";
-  for(let i=1;i<=15;i++){
-    const cls=["day-btn"];if(S.daysDone.includes(i))cls.push("done");if(i===d)cls.push("active");if(i%5===0)cls.push("vip");
-    g+=`<button class="${cls.join(" ")}" onclick="selectDay(${i})">${i}</button>`;
-  }
+  $("tasks").innerHTML=`<div class="task ${tk.featured?"vip":""} ${done?"done":""}"><strong>${tk.featured?"⭐ Featured Task":"Day "+d+" Task"}</strong><br>${tk.name} · <i>${tk.obj}</i><br><small>${tk.secs/60}m${tk.noUndo?" · No-undo":""} · +${tk.reward}🪙</small><br><button onclick="openTask(${d})" style="margin:6px 0 0;padding:6px 12px">${done?"Replay":"Start task"}</button></div><div class="task"><strong>Bonus Warm-Up</strong><br>Any wheel spin<br><small>+10🪙 per stamp</small></div>`;
+  let g="";for(let i=1;i<=15;i++){const cls=["day-btn"];if(S.daysDone.includes(i))cls.push("done");if(i===d)cls.push("active");if(i%5===0)cls.push("vip");g+=`<button class="${cls.join(" ")}" onclick="selectDay(${i})">${i}</button>`}
   $("daysGrid").innerHTML=g;
-  $("shop").innerHTML=SHOP.map(it=>{
-    const own=S.owned.includes(it.id);
-    return `<div class="shop-item ${own?"owned":""}"><div style="font-size:1.4em">${it.icon}</div><strong>${it.name}</strong><br>${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}</div>`;
-  }).join("");
-  document.body.classList.toggle("lamp",S.owned.includes("lamp"));
-  $("plantDecor").hidden=!S.owned.includes("plant");
-  $("musicBtn").hidden=!S.owned.includes("music");
-  const entries=Object.entries(S.thumbs).slice(-8);
-  $("gallery").innerHTML=entries.length?entries.map(([k,u])=>`<div class="frame" title="${k}"><img src="${u}" alt="${k}"></div>`).join(""):'<div class="frame">Empty</div>';
+  $("shop").innerHTML=SHOP.map(it=>{const own=S.owned.includes(it.id);return`<div class="shop-item ${own?"owned":""}"><div style="font-size:1.4em">${it.icon}</div><strong>${it.name}</strong><br>${own?"<small>Owned</small>":`<button onclick="buy('${it.id}',${it.cost})" ${S.coins<it.cost?"disabled":""} style="padding:4px 10px;font-size:.85em">Buy ${it.cost}🪙</button>`}</div>`}).join("");
+  document.body.classList.toggle("lamp",S.owned.includes("lamp"));$("plantDecor").hidden=!S.owned.includes("plant");$("musicBtn").hidden=!S.owned.includes("music");
+  const entries=Object.entries(S.thumbs).slice(-8);$("gallery").innerHTML=entries.length?entries.map(([k,u])=>`<div class="frame" title="${k}"><img src="${u}" alt="${k}"></div>`).join(""):'<div class="frame">Empty</div>';
   renderAcademy();
 }
 window.selectDay=d=>{activeDay=d;renderStudio()};
-window.openTask=d=>{
-  activeDay=d;const tk=taskFor(d);activeTask=tk;
-  open(tk.idx,tk.featured?"Featured Task: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);
-  $("object").textContent=tk.obj;$("taskBadge").hidden=!tk.featured;setLength(tk.secs);
-  if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}
-};
+window.openTask=d=>{activeDay=d;const tk=taskFor(d);activeTask=tk;open(tk.idx,tk.featured?"Featured Task: "+tk.name+" ("+tk.secs+"s"+(tk.noUndo?", No-undo":"")+")":null);$("object").textContent=tk.obj;$("taskBadge").hidden=!tk.featured;setLength(tk.secs);if(tk.noUndo){$("noUndo").checked=true;$("wipe").disabled=true}};
 window.buy=(id,cost)=>{if(S.coins<cost||S.owned.includes(id))return;S.coins-=cost;S.owned.push(id);keep("coins",S.coins);keep("owned",S.owned);renderStudio()};
-
-$("musicBtn").onclick=()=>{
-  unlockAudio();if(!audio)return;
-  if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}
-  const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=220;g.gain.value=0.04;o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient";
-};
+$("musicBtn").onclick=()=>{unlockAudio();if(!audio)return;if(ambientOsc){ambientOsc.stop();ambientOsc.disconnect();ambientOsc=null;$("musicBtn").textContent="♪ Play Ambient";return}const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=220;g.gain.value=0.04;o.connect(g);g.connect(audio.destination);o.start();ambientOsc=o;$("musicBtn").textContent="■ Stop Ambient"};
 
 const DPR=window.devicePixelRatio||1;
 function setup(cv,w,h){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const c=cv.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);return c}
-function drawWheel(){
-  const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;
-  T.forEach((t,i)=>{
-    const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();
-    c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore();
-  });
-}
+function drawWheel(){const c=setup($("wheel"),560,560),a=2*Math.PI/T.length;T.forEach((t,i)=>{const s=-Math.PI/2+i*a;c.beginPath();c.moveTo(280,280);c.arc(280,280,275,s,s+a);c.fillStyle=colors[i%6];c.fill();c.save();c.translate(280,280);c.rotate(s+a/2);c.fillStyle="#1d1030";c.font="bold 22px sans-serif";c.textAlign="right";c.fillText(t.n,260,8);c.restore()})}
 function drawExample(i,cv=$("example")){
   const c=setup(cv,320,260),name=T[i].n;let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
   c.clearRect(0,0,320,260);c.strokeStyle=c.fillStyle="#222";c.lineWidth=2;c.lineCap="round";
@@ -639,14 +562,7 @@ const source=()=>hasPhoto||(hasPad?pad:null);
 function fit(c,img,w,h){const k=Math.min(w/img.width,h/img.height);c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k)}
 function compare(){const src=source();$("compare").hidden=!src;$("stamp").disabled=!src;if(!src)return;drawExample(current,$("ref"));const m=setup($("mine"),320,260);fit(m,src,320,260)}
 
-function open(i,boss){
-  clearTimeout(spinT);spinT=null;current=i;const t=T[i];
-  $("lesson").hidden=false;$("taskBadge").hidden=true;$("bossText").hidden=!boss;$("bossText").textContent=boss?"Boss challenge: "+boss:"";
-  $("name").textContent=t.n;$("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;
-  $("materials").innerHTML=t.m.map(x=>"<li>"+x+"</li>").join("");$("steps").innerHTML=t.s.map(x=>"<li>"+x+"</li>").join("");
-  $("stampMsg").textContent="";hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;$("noUndo").disabled=false;
-  resetPad();setLength(length);drawExample(i);compare();$("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth"});$("name").focus({preventScroll:true});
-}
+function open(i,boss){clearTimeout(spinT);spinT=null;current=i;const t=T[i];$("lesson").hidden=false;$("taskBadge").hidden=true;$("bossText").hidden=!boss;$("bossText").textContent=boss?"Boss challenge: "+boss:"";$("name").textContent=t.n;$("level").textContent=t.l;$("story").textContent=t.x;$("tip").textContent=t.tip;$("materials").innerHTML=t.m.map(x=>"<li>"+x+"</li>").join("");$("steps").innerHTML=t.s.map(x=>"<li>"+x+"</li>").join("");$("stampMsg").textContent="";hasPhoto=null;$("photo").value="";$("wipe").disabled=false;$("noUndo").checked=false;$("noUndo").disabled=false;resetPad();setLength(length);drawExample(i);compare();$("lesson").scrollIntoView({behavior:REDUCE?"auto":"smooth"});$("name").focus({preventScroll:true})}
 
 const images={};
 function thumb(n){const u=S.thumbs[n];if(!u)return null;if(!images[u]){const im=new Image();im.onload=drawCard;im.src=u;images[u]=im}return images[u].complete&&images[u].width?images[u]:null}
@@ -659,18 +575,9 @@ function drawCard(){
   x.fillStyle="#2b1b3d";x.font="bold 42px sans-serif";x.fillText(rank()+" · Day "+activeDay+"/15",60,170);
   x.font="30px sans-serif";x.fillText(new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" · "+S.done.length+"/"+T.length+" stamps · "+S.coins+" coins · "+S.acadDone.length+"/20 academy",60,222);
   x.fillStyle="#fff";x.fillRect(60,250,960,26);x.fillStyle="#7b2ff7";x.fillRect(60,250,960*pct/100,26);
-  T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);
-    x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);
-    if(got&&im)x.drawImage(im,px+25,py+5,260,195);else{x.fillStyle="#888";x.font="60px sans-serif";x.textAlign="center";x.fillText(got?"✓":"?",px+155,py+120);x.textAlign="left"}
-    x.fillStyle=got?"#065f46":"#666";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText((got?"✓ ":"")+t.n,px+155,py+222);x.textAlign="left"});
+  T.forEach((t,i)=>{const px=60+(i%cols)*325,py=310+Math.floor(i/cols)*250,got=S.done.includes(t.n),im=thumb(t.n);x.fillStyle=got?"#fffdf5":"#ffffff77";x.fillRect(px,py,310,235);if(got&&im)x.drawImage(im,px+25,py+5,260,195);else{x.fillStyle="#888";x.font="60px sans-serif";x.textAlign="center";x.fillText(got?"✓":"?",px+155,py+120);x.textAlign="left"}x.fillStyle=got?"#065f46":"#666";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText((got?"✓ ":"")+t.n,px+155,py+222);x.textAlign="left"})
 }
-function passport(){
-  $("passport").innerHTML="";
-  T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTask=null;open(i)};$("passport").append(b)});
-  $("bar").max=T.length;$("bar").value=S.done.length;$("count").textContent=S.done.length+" of "+T.length+" stamps. Rank: "+rank();
-  $("boss").disabled=S.done.length<3;$("boss").textContent=S.done.length<3?"Boss challenge (3 stamps)":"Boss challenge";
-  stats();renderStudio();drawCard();
-}
+function passport(){$("passport").innerHTML="";T.forEach((t,i)=>{const b=document.createElement("button"),d=S.done.includes(t.n);b.textContent=(d?"✓ ":"")+t.n;if(d)b.className="done";b.onclick=()=>{activeTask=null;open(i)};$("passport").append(b)});$("bar").max=T.length;$("bar").value=S.done.length;$("count").textContent=S.done.length+" of "+T.length+" stamps. Rank: "+rank();$("boss").disabled=S.done.length<3;$("boss").textContent=S.done.length<3?"Boss challenge (3 stamps)":"Boss challenge";stats();renderStudio();drawCard()}
 
 let audio=null;
 function unlockAudio(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
